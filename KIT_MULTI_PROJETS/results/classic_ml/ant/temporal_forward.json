@@ -1,0 +1,76 @@
+{
+  "classic_ml/base": {
+    "model": "LR/none",
+    "validation_releases": [
+      "1.5",
+      "1.6"
+    ],
+    "forward_validation_accuracy": {
+      "cv_threshold": 0.8088,
+      "fwd_threshold": 0.8238,
+      "flag_rate": 0.823
+    },
+    "flag_rate": 0.13,
+    "fwd_threshold": 0.5117,
+    "cv_threshold": 0.44,
+    "chosen_rule": "fwd_threshold",
+    "test": {
+      "accuracy": 0.808,
+      "precision_bug": 0.7143,
+      "recall_bug": 0.2711,
+      "f1_bug": 0.393,
+      "auc": 0.7997,
+      "threshold": 0.5117,
+      "confusion_matrix": {
+        "TN": 540,
+        "FP": 18,
+        "FN": 121,
+        "TP": 45
+      },
+      "baseline_always_clean": 0.7707,
+      "gain_over_baseline": 0.0373,
+      "accuracy_CI95": [
+        0.7793,
+        0.8367
+      ],
+      "test_set": "release 1.7 (trained on 1.3, 1.4, 1.5, 1.6), base features, rule fwd_threshold"
+    }
+  },
+  "classic_ml/history": {
+    "model": "XGB/none",
+    "validation_releases": [
+      "1.5",
+      "1.6"
+    ],
+    "forward_validation_accuracy": {
+      "cv_threshold": 0.8209,
+      "fwd_threshold": 0.8388,
+      "flag_rate": 0.8394
+    },
+    "flag_rate": 0.16,
+    "fwd_threshold": 0.3724,
+    "cv_threshold": 0.4109,
+    "chosen_rule": "flag_rate",
+    "test": {
+      "accuracy": 0.826,
+      "precision_bug": 0.6724,
+      "recall_bug": 0.4699,
+      "f1_bug": 0.5532,
+      "auc": 0.808,
+      "threshold": 0.3542,
+      "confusion_matrix": {
+        "TN": 520,
+        "FP": 38,
+        "FN": 88,
+        "TP": 78
+      },
+      "baseline_always_clean": 0.7707,
+      "gain_over_baseline": 0.0553,
+      "accuracy_CI95": [
+        0.7984,
+        0.8536
+      ],
+      "test_set": "release 1.7 (trained on 1.3, 1.4, 1.5, 1.6), history features, rule flag_rate"
+    }
+  }
+}

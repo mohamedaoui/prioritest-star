@@ -24,7 +24,7 @@ from train import load, choose_flag_rate  # noqa
 
 def train_net(cfg, hp, data, keys, epochs, seed):
     set_seed(seed)
-    net = build_net(cfg, data[keys[0]]['x'].shape[-1], 'cpu')
+    net = build_net(cfg, data[keys[0]]['x'].shape[-1], data[keys[0]]['x'].device)   # device of the data (cpu / cuda)
     opt = torch.optim.Adam(net.parameters(), lr=hp['lr'], weight_decay=hp['weight_decay'])
     for _ in range(epochs):
         net.train(); opt.zero_grad()
@@ -35,15 +35,15 @@ def train_net(cfg, hp, data, keys, epochs, seed):
 
 def star_scores(nets, cfg, d):
     with torch.no_grad():
-        return np.mean([rank01(score_of(n(d['x'], d['edges']), cfg).numpy()) for n in nets], axis=0)
+        return np.mean([rank01(score_of(n(d['x'], d['edges']), cfg).cpu().numpy()) for n in nets], axis=0)
 
 
 def tab_X(d):
-    x = d['x'].numpy(); return np.c_[x[:, -1], x[:, -1] - x[:, -2]]   # dernière version + Δ (déjà signed_log)
+    x = d['x'].cpu().numpy(); return np.c_[x[:, -1], x[:, -1] - x[:, -2]]   # dernière version + Δ (déjà signed_log)
 
 
 def fit_tab(data, keys, seed, C):
-    X = np.concatenate([tab_X(data[k]) for k in keys]); y = np.concatenate([data[k]['y'].numpy() for k in keys])
+    X = np.concatenate([tab_X(data[k]) for k in keys]); y = np.concatenate([data[k]['y'].cpu().numpy() for k in keys])
     lr = LogisticRegression(C=C, class_weight='balanced', max_iter=5000).fit(X, y)
     et = ExtraTreesClassifier(500, min_samples_leaf=3, class_weight='balanced_subsample', random_state=seed, n_jobs=2).fit(X, y)
     return {'LR': lr, 'ET': et}
@@ -55,15 +55,16 @@ def main():
     p.add_argument('--groups', type=int, default=5, help='répétitions indépendantes de toute la procédure')
     p.add_argument('--ens', type=int, default=10, help='graines par ensemble STAR')
     p.add_argument('--out', default=str(ROOT / 'results' / 'star_r'))
+    p.add_argument('--device', default='cpu', help="'cuda' to train STAR on the GPU (measured slower than CPU on Ant: tiny full-batch nets)")
     a = p.parse_args(); torch.set_num_threads(2)
     conf = json.loads(Path(a.config).read_text())
     cfg = {**VARIANTS['A6_STAR_full'], **conf['model']}; hp = conf['hp']; E = conf['epochs']; C = conf['lr_C']
     rel = releases_of(a.project); assert len(rel) >= 3
     tr, val, te = rel
-    data = {v: load(ROOT / 'data' / a.project / f'{a.project}-{v}.npz', 'cpu') for v in rel}
+    data = {v: load(ROOT / 'data' / a.project / f'{a.project}-{v}.npz', a.device) for v in rel}
     for d in data.values(): d['x'] = signed_log(d['x'])
     out = Path(a.out) / a.project; out.mkdir(parents=True, exist_ok=True)
-    yv = data[val]['y'].numpy()
+    yv = data[val]['y'].cpu().numpy()
     candidates = {'STAR_R': ['STAR'], 'STAR_R+LR': ['STAR', 'LR'], 'STAR_R+ET': ['STAR', 'ET'],
                   'STAR_R+LR+ET': ['STAR', 'LR', 'ET'], 'LR': ['LR'], 'ET': ['ET']}
     groups = []; t_all = time.time()
@@ -94,7 +95,7 @@ def main():
         if g == 0:   # sauvegarde des modèles finaux du premier groupe + scores
             torch.save({'config': cfg, 'hp': hp, 'epochs': E, 'seeds': seeds, 'n_features': data[tr]['x'].shape[-1],
                         'preprocessing': 'signed_log(z-score fit on first window)', 'trained_on': [tr, val],
-                        'state_dicts': [n.state_dict() for n in nets]}, out / 'star_r_ensemble.pt')
+                        'state_dicts': [{k: v.cpu() for k, v in n.state_dict().items()} for n in nets], 'trained_on_device': a.device}, out / 'star_r_ensemble.pt')
             joblib.dump(tabf, out / 'tabular_models.joblib')
             sc = out / 'final_test_scores.csv'; sc.unlink(missing_ok=True)
             export_scores(sc, 'test', data[te], np.mean([fin[k] for k in candidates[choice]], axis=0))
@@ -107,7 +108,7 @@ def main():
         summ[c] = {m: [round(float(np.mean([gr['test'][c][m] for gr in groups])), 4),
                        round(float(np.std([gr['test'][c][m] for gr in groups], ddof=1)), 4) if len(groups) > 1 else 0.]
                    for m in groups[0]['test'][c] if isinstance(groups[0]['test'][c][m], (int, float))}
-    report = {'project': a.project, 'train': tr, 'validation': val, 'test': te, 'config': conf,
+    report = {'project': a.project, 'train': tr, 'validation': val, 'test': te, 'config': conf, 'device': a.device,
               'protocol': 'decisions on validation (train-only models); refit train+val; single test evaluation',
               'total_seconds': round(time.time() - t_all, 1), 'groups': groups, 'summary_mean_std': summ}
     (out / 'final_metrics.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))

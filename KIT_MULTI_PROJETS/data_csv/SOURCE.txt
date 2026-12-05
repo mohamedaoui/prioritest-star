@@ -1,0 +1,6 @@
+Raw labelled PROMISE CSVs (Jureczko & Madeyski metrics), 11 projects, 41 releases.
+Downloaded 2026-12-04 from https://github.com/hjx-zhans/promise-backup (folder bug-data/).
+Verified against this kit: for all 16 windows of data/manifest_multi.json, the row counts equal
+`target_labels`, every label of the strict .npz files matches (bug > 0), and the raw metrics equal
+`features_raw_v2` of the *_graph_temporal.npz files exactly (max |diff| = 0).
+Used by classic_ml/train_classic.py.

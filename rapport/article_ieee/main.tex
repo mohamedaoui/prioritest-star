@@ -41,10 +41,10 @@
 \title{\textcolor{ieeeblue}{Priorisation des classes Java à risque de défaut par représentations spatio-temporelles,
 fusion guidée par similarité et apprentissage contrastif : PRIORITEST-STAR}}
 
-\author{\IEEEauthorblockN{Ayman El Garnaoui, mohamed aouijil , abdelghafoura mikali , Diae-Eddine Abou Ameur}
+\author{\IEEEauthorblockN{Ayman El Garnaoui, Mohamed Aouijil, Abdelghafour Mikali, Diae-Eddine Abou Ameur}
 \IEEEauthorblockA{École Marocaine des Sciences de l'Ingénieur (EMSI) Marrakech\\
 Filière Informatique et Réseaux, option Data \& IA -- 2026/2027\\
-Encadrement : [à compléter]}}
+Encadrement : Mme Oumayma Ouedrhiri}}
 
 \maketitle
 
@@ -61,7 +61,10 @@ mécanisme de STAR n'apporte de gain significatif : toutes les variantes font je
 (précision moyenne $\approx0{,}80$). Sur Camel, la plus grande version de test, STAR avec le graphe d'imports dépasse la
 régression logistique d'environ $+0{,}09$ de précision moyenne ($p\le0{,}01$), grâce à un signal de connectivité que
 les métriques ne contiennent pas. Trier les classes par risque par ligne de code trouve 2,5 fois plus de défauts à
-budget égal. La valeur de STAR dépend donc du projet, et le protocole permet d'expliquer quand elle apparaît.
+budget égal. La valeur de STAR dépend donc du projet, et le protocole permet d'expliquer quand elle apparaît. En
+complément, des classifieurs classiques réglés par Optuna prédisent «~bug ou non~» avec 83 à 85\,\% d'accuracy
+(référence : 77\,\%) ; des métriques de processus extraites du dépôt git d'Ant améliorent le classement (AUC 0,825
+sur la version 1.7). Un tableau de bord analyse une classe Java collée par l'utilisateur et explique sa prédiction.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -79,13 +82,16 @@ défectueuses, mais elles coûtent aussi plus cher à inspecter~\cite{mende2010,
 \emph{historique} (l'évolution de ses métriques d'une version à l'autre) et une \emph{position} dans l'architecture (les
 classes qu'elle importe).
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{app_screenshot.png}
-\caption{Application de priorisation développée : un testeur choisit un budget en lignes de code et obtient la liste des
-classes à inspecter en premier, avec leur score de risque.}
-\label{fig:app}
-\end{figure}
+\includegraphics[width=0.495\textwidth]{dashboard_clair.png}\hfill
+\includegraphics[width=0.495\textwidth]{dashboard_sombre.png}
+\caption{Tableau de bord développé. À gauche (mode clair), une classe très complexe est jugée «~RISQUÉE~»
+(65\,\%) : sa taille et le nombre de méthodes appelées augmentent le risque (barres orange). À droite (mode sombre),
+une petite classe immuable est jugée «~PAS RISQUÉE~» (probabilité de bug de 4\,\%). Le panneau de droite donne la
+performance du modèle sur le jeu de test verrouillé.}
+\label{fig:dashboard}
+\end{figure*}
 
 \subsect{Problématique}
 Une fusion guidée par la similarité entre une vue temporelle et une vue structurelle, renforcée par un alignement
@@ -96,8 +102,9 @@ contrastif inter-vues, améliore-t-elle le classement sensible à l'effort des c
 Notre travail apporte : (i) le modèle STAR à deux vues, avec fusion guidée par l'accord cosinus ; (ii) un protocole
 chronologique sans fuite, où chaque modèle reçoit le même budget de réglage sur la seule validation ; (iii) une ablation
 qui ajoute un mécanisme à la fois, avec intervalles de confiance et tests statistiques ; (iv) une généralisation à
-quatre projets et une explication de l'apport du graphe ; (v) une application de visualisation
-(figure~\ref{fig:app}).
+quatre projets et une explication de l'apport du graphe ; (v) une application de priorisation sous budget ; (vi) une étude de classifieurs classiques, enrichie de métriques de processus git, et un
+tableau de bord qui prédit et explique le risque d'une classe Java à partir de son code source
+(figure~\ref{fig:dashboard}).
 
 % ------------------------------------------------------------ II. État de l'art
 \sect{État de l'art}
@@ -258,7 +265,7 @@ La perte totale, avec une entropie croisée pondérée par $w_+=N_-/N_+$, est
 
 \subsect{Évaluation sensible à l'effort}
 Les classes sont inspectées par ordre de densité de risque $p_i/\mathrm{LOC}_i$. $P_{\mathrm{opt}}$ normalise l'aire sous
-la courbe « défauts trouvés en fonction de la part de code inspectée »~\cite{kamei2013} :
+la courbe «~défauts trouvés en fonction de la part de code inspectée~»~\cite{kamei2013} :
 \begin{equation}
 P_{\mathrm{opt}}=1-\frac{\Delta_{\mathrm{opt}}-\Delta_{\mathrm{m}}}{\Delta_{\mathrm{opt}}-\Delta_{\mathrm{pire}}},
 \end{equation}
@@ -295,6 +302,27 @@ Mélange STAR + LR + ET  & 0,806 & [0,724 ; 0,874] & 0,721 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsect{Le mélange STAR + LR + ET}
+Le «~mélange~» est un ensemble simple de trois modèles qui notent les mêmes classes :
+\begin{itemize}
+  \item \textbf{STAR} (variante A6) : moyenne des scores de 10 réseaux entraînés avec 10 graines ;
+  \item \textbf{LR} : régression logistique, classes équilibrées ;
+  \item \textbf{ET} : ExtraTrees, 500 arbres «~extrêmement aléatoires~», classes équilibrées.
+\end{itemize}
+LR et ET reçoivent les 20 métriques de la version cible et leur variation depuis la version précédente ; leur
+hyperparamètre ($C$ pour LR, taille minimale des feuilles pour ET) est choisi sur la validation. Chaque score est
+d'abord converti en rang normalisé dans $[0,1]$, puis les trois rangs sont moyennés :
+\begin{equation}
+s_i^{\text{mél}}=\tfrac13\big(\mathrm{rang}(s_i^{\mathrm{STAR}})+\mathrm{rang}(s_i^{\mathrm{LR}})
++\mathrm{rang}(s_i^{\mathrm{ET}})\big).
+\end{equation}
+Le passage par les rangs rend les trois échelles comparables. Pour le tri par densité de risque, où il faut une
+probabilité et non un rang, on moyenne les probabilités. L'intérêt est la \emph{diversité} : un réseau à deux vues,
+un modèle linéaire et un ensemble d'arbres ne font pas les mêmes erreurs, et leur moyenne lisse les erreurs de
+chacun. Le gain est faible mais régulier : $+0{,}008$ de $P_{\mathrm{opt}}$ sur Ant ($p=0{,}006$), et sur Camel
+$+0{,}065$ d'AP ($p=0{,}002$) et $+0{,}020$ de $P_{\mathrm{opt}}$ ($p=0{,}010$). C'est le modèle recommandé pour
+l'inspection sensible à l'effort.
 
 \subsect{Effort d'inspection}
 Trié par risque brut, le modèle fait moins bien que le hasard à budget fixé, car les classes défectueuses sont beaucoup
@@ -368,13 +396,98 @@ Masquer les faux négatifs de l'InfoNCE ou ajouter un contraste supervisé ne ch
 l'entropie de la porte fait utiliser les deux vues de façon équilibrée (poids temporel de 0,63 à 0,55) sans perte de
 performance ; elle est retenue pour l'interprétabilité.
 
+% ------------------------------------------------------------ Classifieurs classiques
+\sect{Classification binaire et métriques de processus}
+\subsect{Protocole}
+Pour répondre à la question plus directe «~cette classe a-t-elle au moins un bug ?~», nous avons entraîné des
+classifieurs classiques sur les CSV PROMISE d'Ant (versions 1.3 à 1.7). Après retrait de 195 doublons exacts,
+il reste 1\,497 classes, dont 23\,\% avec bug : un modèle qui répond toujours «~sans bug~» obtient déjà
+76,7\,\% d'accuracy. Un test stratifié de 20\,\% (300 classes) est verrouillé avant toute recherche. Six familles
+(LR, Random Forest, XGBoost, LightGBM, SVM, MLP sur GPU) et trois traitements du déséquilibre (aucun, SMOTE, poids
+de classes) sont réglés par Optuna, soit environ 3\,600 essais en validation croisée à 10 plis. Le seuil de
+décision est choisi sur les prédictions hors pli. Un second test, \emph{temporel}, entraîne sur 1.3--1.6 et
+prédit 1.7.
+
+Trois jeux de variables sont comparés : les 20 métriques (\emph{base}) ; ces métriques plus leur valeur dans la
+version précédente et le fait que la classe avait un bug (\emph{historique}) ; et l'historique plus dix
+\emph{métriques de processus}~\cite{moser2008} extraites du dépôt git d'Apache Ant jusqu'au tag de chaque version
+(commits, lignes ajoutées et supprimées, auteurs, commits correctifs, âge, temps depuis la dernière modification).
+1\,684 des 1\,692 classes sont retrouvées dans git. Ces compteurs dépendent de la durée de chaque version : ils sont
+donc exprimés en rang au sein de leur version.
+
+\subsect{Résultats}
+Le tableau~\ref{tab:classic} résume les résultats. Toutes les familles convergent vers $\approx0{,}80$ en
+validation croisée : le choix du modèle compte peu, l'information disponible beaucoup. Les métriques git donnent la
+meilleure accuracy (85,0\,\%) et la meilleure AUC, aussi bien sur le test aléatoire que sur le test temporel ; les
+commits et les lignes ajoutées arrivent juste après la taille dans l'importance SHAP. Sur le test temporel, le
+seuil appris sur les anciennes versions était trop strict (rappel de 14\,\%). La règle de décision est donc choisie
+par une validation «~vers l'avant~» (1.3--1.4$\to$1.5, puis 1.3--1.5$\to$1.6), ce qui ramène le F1 de 0,24 à 0,57.
+L'objectif de 89\,\% d'accuracy n'est pas atteint : la borne haute de l'IC du meilleur modèle vaut 0,89, et le
+test temporel, plus réaliste, plafonne à 82,6\,\%.
+
+\begin{table}[t]
+\centering
+\caption{Classification «~bug ou non~» sur Ant (accuracy, F1 de la classe bug, AUC)}
+\label{tab:classic}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Variables & Modèle & Acc. & F1 & AUC \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Test aléatoire 20\,\% (référence 0,767)}} \\
+Base       & LR (L1)    & 0,833 & \textbf{0,603} & 0,847 \\
+Historique & XGBoost    & 0,843 & 0,552 & 0,836 \\
++ git      & XGBoost    & \textbf{0,850} & 0,579 & \textbf{0,858} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Test temporel 1.3--1.6 $\to$ 1.7 (référence 0,771)}} \\
+Base       & LR         & 0,808 & 0,393 & 0,800 \\
+Historique & XGBoost    & \textbf{0,826} & 0,553 & 0,808 \\
++ git      & XGBoost    & 0,814 & \textbf{0,571} & \textbf{0,825} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % ------------------------------------------------------------ VII. Réalisations
 \sect{Réalisations logicielles}
 Le dépôt contient le modèle et les pertes (\code{src/model.py}), les métriques et les tests statistiques
 (\code{src/stats.py}), un script par étude (comparaison équitable, effort, données inter-projets, transfert, réglage
 par projet, analyse du graphe), 36 tests unitaires dont quatre tests anti-fuite, et une application Streamlit
-(figure~\ref{fig:app}) qui affiche le Top-$k$ sous un budget en lignes de code. Chaque étude se relance en une commande
+qui affiche le Top-$k$ sous un budget en lignes de code. Chaque étude se relance en une commande
 et en quelques minutes sur CPU.
+
+\subsect{Page «~Prédiction des bugs~»}
+Une seconde page de l'application (figure~\ref{fig:page2}) utilise les classifieurs classiques sauvegardés. Elle
+prédit une version d'Ant ou un CSV PROMISE importé, classe les classes par probabilité de bug avec un seuil
+réglable, et affiche accuracy, rappel, F1, AUC et matrice de confusion quand le label est connu. Un onglet permet de
+saisir les 20 métriques d'une classe, un autre résume les résultats de l'entraînement.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{page_prediction.png}
+\caption{Page «~Prédiction des bugs~» : classes d'Ant 1.7 triées par probabilité de bug, indicateurs et répartition
+des probabilités.}
+\label{fig:page2}
+\end{figure}
+
+\subsect{Tableau de bord de démonstration}
+Le tableau de bord (figure~\ref{fig:dashboard}) répond à une question simple : \emph{cette classe Java risque-t-elle
+de contenir un bug ?} L'utilisateur colle du code ou dépose un fichier \code{.java}, ou choisit l'un de trois exemples
+(petite, moyenne et très complexe). Les métriques sont calculées par l'outil CK, puis ramenées sur l'échelle de
+PROMISE. Cette conversion est nécessaire : PROMISE a été mesuré par ckjm sur le bytecode compilé, alors que CK lit le
+code source. Une régression par métrique, ajustée sur les 745 classes d'Ant 1.7, fait la correspondance ($R^2$ de
+0,98 pour WMC, 0,96 pour RFC, 0,91 pour LOC). Les métriques qu'une classe seule ne permet pas de calculer (couplage
+entrant, nombre d'enfants, métriques d'héritage) prennent la médiane d'Ant et sont marquées «~estimées~». Ces
+approximations changent à peine le modèle : sur Ant 1.7, l'AUC vaut 0,827 avec les métriques CK contre 0,831 avec
+celles de PROMISE.
+
+Le modèle affiché est la régression logistique de la section précédente (accuracy 83,3\,\%, AUC 0,847). Il est
+chargé une seule fois et n'est jamais réentraîné. Le résultat est un verdict «~RISQUÉ~» ou «~PAS RISQUÉ~» avec sa
+confiance, et les cinq métriques qui ont le plus pesé, d'après leurs valeurs SHAP. Pour un modèle linéaire, ces
+valeurs se calculent exactement : $\phi_j=w_j\,(z_j-\bar z_j)$, où $\bar z_j$ est la moyenne d'entraînement. Le
+panneau de droite rappelle la performance mesurée sur le test : indicateurs avec leur référence, matrice de
+confusion, courbe ROC et importance globale. Un mode sombre est proposé. Sur les trois exemples, le verdict suit la
+complexité : probabilité de bug de 4\,\%, 22\,\% puis 65\,\%.
 
 \begin{table}[t]
 \centering
@@ -401,7 +514,11 @@ Le protocole est volontairement strict, ce qui révèle ses propres limites. Ant
 d'entraînement, et une seule version de test par projet donne des intervalles de confiance larges. Les classes nouvelles
 sont exclues des fenêtres, d'où un biais de sélection, et le graphe d'imports est partiel. Il s'agit d'une détection sur
 la version observée, pas d'une prévision. Enfin, l'explication de l'apport du graphe repose sur trois projets
-informatifs : elle est corrélationnelle.
+informatifs : elle est corrélationnelle. Pour la classification binaire, le test aléatoire mélange les versions, si
+bien qu'une classe proche d'une classe d'entraînement peut s'y retrouver : le test temporel est la mesure réaliste.
+Le choix de convertir les métriques git en rangs a été fait après un premier essai temporel, ce qui affaiblit un peu
+ce résultat. Enfin, le tableau de bord n'analyse qu'une classe à la fois et estime donc les métriques qui dépendent
+du reste du projet.
 
 % ------------------------------------------------------------ IX. Conclusion
 \sect{Conclusion}
@@ -409,7 +526,9 @@ STAR combine l'historique des métriques et la structure des imports dans un mod
 la réponse à la question de recherche est nuancée : sur Ant, aucun mécanisme n'apporte de gain mesurable ; sur Camel,
 la vue structurelle dépasse nettement les références grâce au signal de connectivité ; et le tri par densité de risque
 reste le levier le plus fort pour l'effort d'inspection. Les références à base d'arbres restent des concurrents à
-toujours inclure.
+toujours inclure. En classification binaire, aucun modèle ne dépasse nettement 85\,\% d'accuracy avec les métriques
+de code ; les métriques de processus git sont la seule source qui améliore encore le classement. Le tableau de bord
+rend le modèle utilisable sur n'importe quelle classe Java, avec une explication de chaque prédiction.
 
 % ------------------------------------------------------------ X. Travaux futurs
 \sect{Travaux futurs}
@@ -422,8 +541,10 @@ Tirer parti des données d'autres projets par adaptation de domaine, et étudier
 l'archive PROMISE complète.
 
 \subsect{Métriques de processus}
-Ajouter des métriques de changement (modifications, auteurs)~\cite{moser2008} pour mieux détecter les petites classes
-défectueuses, que les métriques structurelles ne distinguent pas.
+Les métriques de changement (modifications, auteurs)~\cite{moser2008} sont désormais extraites pour Ant et aident
+les classifieurs classiques. Il reste à les extraire pour Camel et POI, à les donner en entrée de STAR, et à
+analyser des projets entiers dans le tableau de bord, afin de calculer le couplage entrant et l'héritage au lieu de
+les estimer.
 
 % ------------------------------------------------------------ Références
 \begin{thebibliography}{99}

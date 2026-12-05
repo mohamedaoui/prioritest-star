@@ -1,7 +1,7 @@
 """PRIORITEST-STAR — application de visualisation du Top-k (Streamlit).
 
 Prérequis : python train_final.py --project ant   puis   python analyse_star.py --project ant
-Lancement : streamlit run app.py
+Lancement : streamlit run app.py   (page 2 « Prédiction des bugs » : modèles classiques, pages/2_Prediction_des_bugs.py)
 """
 import json
 from pathlib import Path

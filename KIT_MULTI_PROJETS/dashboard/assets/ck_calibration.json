@@ -1,0 +1,316 @@
+{
+  "fitted_on": "Apache Ant 1.7 (ANT_170), 745 classes, each file analysed alone with CK",
+  "map": {
+    "wmc": {
+      "kind": "log",
+      "a": 0.22393794300131553,
+      "b": 0.9395960296976845,
+      "range": [
+        0.0,
+        120.0
+      ]
+    },
+    "dit": {
+      "kind": "log",
+      "a": 0.2755104363350138,
+      "b": 0.8843124066434149,
+      "range": [
+        1.0,
+        7.0
+      ]
+    },
+    "cbo": {
+      "kind": "log",
+      "a": 1.0123407995254414,
+      "b": 0.6576370324253782,
+      "range": [
+        0.0,
+        499.0
+      ]
+    },
+    "rfc": {
+      "kind": "log",
+      "a": 0.41424794131950593,
+      "b": 0.9317577948945804,
+      "range": [
+        0.0,
+        288.0
+      ]
+    },
+    "lcom": {
+      "kind": "log",
+      "a": 0.2013370567910147,
+      "b": 0.9322722225051906,
+      "range": [
+        0.0,
+        6692.0
+      ]
+    },
+    "ce": {
+      "kind": "log",
+      "a": 0.00016494857633184818,
+      "b": 1.0071000515229542,
+      "range": [
+        0.0,
+        37.0
+      ]
+    },
+    "npm": {
+      "kind": "log",
+      "a": 0.5488965927150311,
+      "b": 0.7857936719215093,
+      "range": [
+        0.0,
+        103.0
+      ]
+    },
+    "lcom3": {
+      "kind": "linear",
+      "a": 1.4253759557111718,
+      "b": -0.8194890851499953,
+      "range": [
+        0.0,
+        2.0
+      ]
+    },
+    "loc": {
+      "kind": "log",
+      "a": -0.03740098594091277,
+      "b": 1.202824214112892,
+      "range": [
+        0.0,
+        4541.0
+      ]
+    },
+    "dam": {
+      "kind": "linear",
+      "a": 0.0036553761294205495,
+      "b": 0.9686593832390272,
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "moa": {
+      "kind": "log",
+      "a": -0.0022430676348611464,
+      "b": 0.9065334470035238,
+      "range": [
+        0.0,
+        11.0
+      ]
+    },
+    "cam": {
+      "kind": "linear",
+      "a": 0.30225875875661956,
+      "b": 0.571627776064831,
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "amc": {
+      "kind": "log",
+      "a": -0.08607134656775323,
+      "b": 1.3821148847673856,
+      "range": [
+        0.0,
+        2052.0
+      ]
+    },
+    "max_cc": {
+      "kind": "log",
+      "a": 0.18180677024499128,
+      "b": 0.6885038936769123,
+      "range": [
+        0.0,
+        53.0
+      ]
+    },
+    "avg_cc": {
+      "kind": "log",
+      "a": 0.2557870196284274,
+      "b": 0.490427769303826,
+      "range": [
+        0.0,
+        6.7778
+      ]
+    }
+  },
+  "quality": {
+    "wmc": {
+      "spearman_raw_vs_promise": 0.989,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.976
+    },
+    "dit": {
+      "spearman_raw_vs_promise": 0.751,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.422
+    },
+    "noc": {
+      "spearman_raw_vs_promise": 0.076,
+      "n": 745,
+      "mapping": "none (estimated or constant)"
+    },
+    "cbo": {
+      "spearman_raw_vs_promise": 0.704,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.387
+    },
+    "rfc": {
+      "spearman_raw_vs_promise": 0.984,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.964
+    },
+    "lcom": {
+      "spearman_raw_vs_promise": 0.894,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.866
+    },
+    "ca": {
+      "spearman_raw_vs_promise": 0.124,
+      "n": 745,
+      "mapping": "none (estimated or constant)"
+    },
+    "ce": {
+      "spearman_raw_vs_promise": 0.915,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.835
+    },
+    "npm": {
+      "spearman_raw_vs_promise": 0.96,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.88
+    },
+    "lcom3": {
+      "spearman_raw_vs_promise": -0.152,
+      "n": 745,
+      "mapping": "linear",
+      "r2_after_mapping": 0.238
+    },
+    "loc": {
+      "spearman_raw_vs_promise": 0.965,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.911
+    },
+    "dam": {
+      "spearman_raw_vs_promise": 0.96,
+      "n": 745,
+      "mapping": "linear",
+      "r2_after_mapping": 0.955
+    },
+    "moa": {
+      "spearman_raw_vs_promise": 0.952,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.912
+    },
+    "mfa": {
+      "spearman_raw_vs_promise": null,
+      "n": 250,
+      "mapping": "none (estimated or constant)"
+    },
+    "cam": {
+      "spearman_raw_vs_promise": 0.625,
+      "n": 745,
+      "mapping": "linear",
+      "r2_after_mapping": 0.341
+    },
+    "ic": {
+      "spearman_raw_vs_promise": null,
+      "n": 250,
+      "mapping": "none (estimated or constant)"
+    },
+    "cbm": {
+      "spearman_raw_vs_promise": null,
+      "n": 250,
+      "mapping": "none (estimated or constant)"
+    },
+    "amc": {
+      "spearman_raw_vs_promise": 0.933,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.789
+    },
+    "max_cc": {
+      "spearman_raw_vs_promise": 0.705,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.544
+    },
+    "avg_cc": {
+      "spearman_raw_vs_promise": 0.562,
+      "n": 745,
+      "mapping": "log",
+      "r2_after_mapping": 0.348
+    }
+  },
+  "medians": {
+    "all": {
+      "wmc": 7.0,
+      "dit": 2.0,
+      "noc": 0.0,
+      "cbo": 7.0,
+      "rfc": 23.0,
+      "lcom": 5.0,
+      "ca": 1.0,
+      "ce": 4.0,
+      "npm": 5.0,
+      "lcom3": 0.8,
+      "loc": 150.0,
+      "dam": 1.0,
+      "moa": 0.0,
+      "mfa": 0.6538180490000001,
+      "cam": 0.444444444,
+      "ic": 0.0,
+      "cbm": 0.0,
+      "amc": 18.72727273,
+      "max_cc": 3.0,
+      "avg_cc": 1.11805
+    },
+    "with_parent": {
+      "wmc": 8.0,
+      "dit": 3.0,
+      "noc": 0.0,
+      "cbo": 7.0,
+      "rfc": 27.0,
+      "lcom": 4.0,
+      "ca": 1.0,
+      "ce": 6.0,
+      "npm": 6.0,
+      "lcom3": 0.7861904765000001,
+      "loc": 172.0,
+      "dam": 1.0,
+      "moa": 0.0,
+      "mfa": 0.840909091,
+      "cam": 0.416666667,
+      "ic": 1.0,
+      "cbm": 1.0,
+      "amc": 20.30952381,
+      "max_cc": 3.0,
+      "avg_cc": 1.1667
+    }
+  },
+  "end_to_end": {
+    "note": "Ant 1.7 classes (part of them were in the training split): only the GAP between the two rows is meaningful",
+    "promise_metrics": {
+      "auc": 0.8314,
+      "accuracy": 0.8282
+    },
+    "ck_metrics": {
+      "auc": 0.827,
+      "accuracy": 0.8228
+    },
+    "spearman_scores": 0.933,
+    "n": 745
+  }
+}

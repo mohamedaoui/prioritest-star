@@ -1,0 +1,297 @@
+{
+  "project": "ant",
+  "versions": [
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.6",
+    "1.7"
+  ],
+  "feature_sets": {
+    "process": [
+      "wmc",
+      "dit",
+      "noc",
+      "cbo",
+      "rfc",
+      "lcom",
+      "ca",
+      "ce",
+      "npm",
+      "lcom3",
+      "loc",
+      "dam",
+      "moa",
+      "mfa",
+      "cam",
+      "ic",
+      "cbm",
+      "amc",
+      "max_cc",
+      "avg_cc",
+      "prev_wmc",
+      "prev_dit",
+      "prev_noc",
+      "prev_cbo",
+      "prev_rfc",
+      "prev_lcom",
+      "prev_ca",
+      "prev_ce",
+      "prev_npm",
+      "prev_lcom3",
+      "prev_loc",
+      "prev_dam",
+      "prev_moa",
+      "prev_mfa",
+      "prev_cam",
+      "prev_ic",
+      "prev_cbm",
+      "prev_amc",
+      "prev_max_cc",
+      "prev_avg_cc",
+      "prev_bug",
+      "is_new",
+      "commits",
+      "added",
+      "deleted",
+      "authors",
+      "fix_commits",
+      "commits_all",
+      "fixes_all",
+      "authors_all",
+      "age_days",
+      "idle_days"
+    ]
+  },
+  "counts": [
+    {
+      "set": "ant all releases (raw)",
+      "n": 1692,
+      "bug": 350,
+      "clean": 1342,
+      "baseline_always_clean": 0.7931
+    },
+    {
+      "set": "ant all releases (deduplicated)",
+      "n": 1497,
+      "bug": 349,
+      "clean": 1148,
+      "baseline_always_clean": 0.7669
+    }
+  ],
+  "duplicates_removed": 195,
+  "rows_with_conflicting_labels": 38,
+  "baseline_warning": null,
+  "split": {
+    "train": {
+      "set": "train 80 %",
+      "n": 1197,
+      "bug": 279,
+      "clean": 918,
+      "baseline_always_clean": 0.7669
+    },
+    "test": {
+      "set": "test 20 %",
+      "n": 300,
+      "bug": 70,
+      "clean": 230,
+      "baseline_always_clean": 0.7667
+    }
+  },
+  "search": {
+    "seconds": 2218.1,
+    "n_trials": 1800,
+    "stopped_early_by_target": null,
+    "gpu": {
+      "xgb": "cpu",
+      "mlp": "cuda"
+    },
+    "trials_per_study": {
+      "process/LGBM/none": 100,
+      "process/LGBM/smote": 100,
+      "process/LGBM/weights": 100,
+      "process/LR/none": 100,
+      "process/LR/smote": 100,
+      "process/LR/weights": 100,
+      "process/MLP/none": 100,
+      "process/MLP/smote": 100,
+      "process/MLP/weights": 100,
+      "process/RF/none": 100,
+      "process/RF/smote": 100,
+      "process/RF/weights": 100,
+      "process/SVM/none": 100,
+      "process/SVM/smote": 100,
+      "process/SVM/weights": 100,
+      "process/XGB/none": 100,
+      "process/XGB/smote": 100,
+      "process/XGB/weights": 100
+    }
+  },
+  "best": {
+    "process": {
+      "model": "XGB",
+      "strategy": "weights",
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 8,
+        "learning_rate": 0.011007909287397637,
+        "subsample": 0.9903562931281125,
+        "colsample_bytree": 0.5201897629873777,
+        "min_child_weight": 6.4916328983380085,
+        "reg_lambda": 0.3587096763538238,
+        "gamma": 3.404086196555782
+      },
+      "cv": {
+        "cv_accuracy": 0.812,
+        "cv_acc_lower95": 0.7963,
+        "cv_f1_bug": 0.5077,
+        "cv_precision_bug": 0.6517,
+        "cv_recall_bug": 0.4158,
+        "cv_auc": 0.7995,
+        "threshold": 0.67678
+      }
+    }
+  },
+  "test_random_split": {
+    "process": {
+      "accuracy": 0.85,
+      "precision_bug": 0.8378,
+      "recall_bug": 0.4429,
+      "f1_bug": 0.5794,
+      "auc": 0.8577,
+      "threshold": 0.6768,
+      "confusion_matrix": {
+        "TN": 224,
+        "FP": 6,
+        "FN": 39,
+        "TP": 31
+      },
+      "baseline_always_clean": 0.7667,
+      "gain_over_baseline": 0.0833,
+      "accuracy_CI95": [
+        0.8096,
+        0.8904
+      ],
+      "test_set": "stratified 20 % hold-out, process features",
+      "method": "mean |SHAP| on the test set",
+      "top5": [
+        {
+          "feature": "rfc",
+          "importance": 0.3938
+        },
+        {
+          "feature": "loc",
+          "importance": 0.2326
+        },
+        {
+          "feature": "commits",
+          "importance": 0.2254
+        },
+        {
+          "feature": "added",
+          "importance": 0.0862
+        },
+        {
+          "feature": "amc",
+          "importance": 0.0706
+        }
+      ]
+    }
+  },
+  "temporal": {
+    "train_releases": [
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "test_release": "1.7",
+    "train": {
+      "set": "older releases",
+      "n": 820,
+      "bug": 183,
+      "clean": 637,
+      "baseline_always_clean": 0.7768
+    },
+    "test": {
+      "set": "release 1.7",
+      "n": 724,
+      "bug": 166,
+      "clean": 558,
+      "baseline_always_clean": 0.7707
+    },
+    "results": {
+      "process": {
+        "model": "XGB",
+        "strategy": "weights",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 4,
+          "learning_rate": 0.011910785781883823,
+          "subsample": 0.7500965556418038,
+          "colsample_bytree": 0.5169092798048971,
+          "min_child_weight": 1.756003802422153,
+          "reg_lambda": 0.12751327688010053,
+          "gamma": 4.259249005232929
+        },
+        "cv_accuracy": 0.8061,
+        "test": {
+          "accuracy": 0.7901,
+          "precision_bug": 0.7059,
+          "recall_bug": 0.1446,
+          "f1_bug": 0.24,
+          "auc": 0.8251,
+          "threshold": 0.6615,
+          "confusion_matrix": {
+            "TN": 548,
+            "FP": 10,
+            "FN": 142,
+            "TP": 24
+          },
+          "baseline_always_clean": 0.7707,
+          "gain_over_baseline": 0.0194,
+          "accuracy_CI95": [
+            0.7604,
+            0.8198
+          ],
+          "test_set": "release 1.7 (trained on 1.3, 1.4, 1.5, 1.6), process features",
+          "method": "mean |SHAP| on the test set",
+          "top5": [
+            {
+              "feature": "rfc",
+              "importance": 0.1922
+            },
+            {
+              "feature": "loc",
+              "importance": 0.1147
+            },
+            {
+              "feature": "ce",
+              "importance": 0.1083
+            },
+            {
+              "feature": "idle_days",
+              "importance": 0.0951
+            },
+            {
+              "feature": "added",
+              "importance": 0.0767
+            }
+          ]
+        }
+      }
+    },
+    "seconds": 66.1
+  },
+  "total_seconds": 2418.8,
+  "environment": {
+    "python": "3.12.10",
+    "torch": "2.11.0+cu128",
+    "gpu_name": "NVIDIA GeForce RTX 3080",
+    "cpu_workers": 11,
+    "gpu_used_for": {
+      "xgb": "cpu",
+      "mlp": "cuda"
+    }
+  }
+}

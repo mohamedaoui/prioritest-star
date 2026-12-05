@@ -1,0 +1,23 @@
+Métriques de processus (historique git) pour Ant, extraites le 04/12/2026.
+
+Source : https://github.com/apache/ant (clone complet, 15 184 commits), copie locale D:/dev/data/ant-git.
+Commande : python classic_ml/process_metrics.py --repo D:/dev/data/ant-git --project ant
+
+Tags utilisés : 1.3 = ANT_13 (2001-03-01), 1.4 = ANT_14 (2001-09-03), 1.5 = ANT_15_FINAL (2002-07-09),
+1.6 = ANT_160 (2003-12-18), 1.7 = ANT_170 (2007-10-29).
+
+Pour la version R, seuls les commits accessibles depuis le tag de R sont lus. Ils sont donc tous antérieurs à la
+sortie de R. Le label PROMISE compte les bugs trouvés après la sortie, donc il ne fuit pas.
+
+Métriques sur la fenêtre (commits depuis la version précédente) :
+  commits, added, deleted, authors, fix_commits
+Métriques cumulées (tout l'historique jusqu'au tag) :
+  commits_all, fixes_all, authors_all, age_days, idle_days
+
+Un commit est compté comme correctif si son message contient fix, bug, PR <numéro>, bugzilla, defect ou « patch for ».
+
+Correspondance : 1 684 classes PROMISE sur 1 692 sont retrouvées dans l'arbre source principal. Les 8 autres sont à 0
+(colonne matched = 0).
+
+Dans train_classic.py (jeu de variables « process »), chaque métrique est convertie en rang percentile au sein de sa
+version. La fenêtre 1.6 → 1.7 couvre en effet 4 ans, contre environ 1 an pour les autres.
