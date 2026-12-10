@@ -1,0 +1,389 @@
+{
+  "project": "ant",
+  "device": "cuda",
+  "tcn": "STAR temporal branch: causal Conv1D k=2, dilations 1,2, inputs = 20 metrics x releases v-2..v + causal delta + presence flag, d=32",
+  "feature_sets": [
+    "history",
+    "history+tcn",
+    "process",
+    "process+tcn"
+  ],
+  "search": {
+    "models": [
+      "LR",
+      "XGB",
+      "LGBM"
+    ],
+    "strategies": [
+      "none",
+      "weights"
+    ],
+    "trials": 80
+  },
+  "tcn_random": {
+    "params": {
+      "epochs": 20,
+      "wd": 0.1,
+      "lr": 0.003,
+      "dropout": 0.1
+    },
+    "oof_auc": 0.7625,
+    "oof_accuracy": 0.7878,
+    "threshold": 0.7131735980510712,
+    "seconds": 29.2,
+    "test_alone": {
+      "accuracy": 0.8367,
+      "precision_bug": 0.7234,
+      "recall_bug": 0.4857,
+      "f1_bug": 0.5812,
+      "auc": 0.845,
+      "threshold": 0.7132
+    }
+  },
+  "best": {
+    "history": {
+      "model": "LGBM",
+      "strategy": "none",
+      "params": {
+        "n_estimators": 100,
+        "num_leaves": 6,
+        "learning_rate": 0.028932209351217143,
+        "min_child_samples": 7,
+        "subsample": 0.5812354195717683,
+        "colsample_bytree": 0.695498609807542,
+        "reg_lambda": 0.41871027557147267
+      },
+      "cv_accuracy": 0.8062,
+      "cv_auc": 0.7722
+    },
+    "history+tcn": {
+      "model": "XGB",
+      "strategy": "none",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 3,
+        "learning_rate": 0.01289749901319762,
+        "subsample": 0.6956568207412489,
+        "colsample_bytree": 0.6087235516769486,
+        "min_child_weight": 2.976302753138185,
+        "reg_lambda": 0.07596305931391831,
+        "gamma": 2.8153301931251633
+      },
+      "cv_accuracy": 0.807,
+      "cv_auc": 0.7726
+    },
+    "process": {
+      "model": "XGB",
+      "strategy": "weights",
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 8,
+        "learning_rate": 0.011007909287397637,
+        "subsample": 0.9903562931281125,
+        "colsample_bytree": 0.5201897629873777,
+        "min_child_weight": 6.4916328983380085,
+        "reg_lambda": 0.3587096763538238,
+        "gamma": 3.404086196555782
+      },
+      "cv_accuracy": 0.812,
+      "cv_auc": 0.7995
+    },
+    "process+tcn": {
+      "model": "XGB",
+      "strategy": "none",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 2,
+        "learning_rate": 0.025726702074263537,
+        "subsample": 0.54737953017321,
+        "colsample_bytree": 0.7220792396441126,
+        "min_child_weight": 2.6555398538468054,
+        "reg_lambda": 1.3311561750744085,
+        "gamma": 2.1251513460028333
+      },
+      "cv_accuracy": 0.807,
+      "cv_auc": 0.7908
+    }
+  },
+  "test_random_split": {
+    "history": {
+      "accuracy": 0.84,
+      "precision_bug": 0.7895,
+      "recall_bug": 0.4286,
+      "f1_bug": 0.5556,
+      "auc": 0.8389,
+      "threshold": 0.4648,
+      "confusion_matrix": {
+        "TN": 222,
+        "FP": 8,
+        "FN": 40,
+        "TP": 30
+      },
+      "baseline_always_clean": 0.7667,
+      "gain_over_baseline": 0.0733,
+      "accuracy_CI95": [
+        0.7985,
+        0.8815
+      ],
+      "test_set": "random 20 % test, history",
+      "tcn_rank": null
+    },
+    "history+tcn": {
+      "accuracy": 0.8467,
+      "precision_bug": 0.8158,
+      "recall_bug": 0.4429,
+      "f1_bug": 0.5741,
+      "auc": 0.8423,
+      "threshold": 0.4537,
+      "confusion_matrix": {
+        "TN": 223,
+        "FP": 7,
+        "FN": 39,
+        "TP": 31
+      },
+      "baseline_always_clean": 0.7667,
+      "gain_over_baseline": 0.08,
+      "accuracy_CI95": [
+        0.8059,
+        0.8875
+      ],
+      "test_set": "random 20 % test, history+tcn",
+      "tcn_rank": {
+        "rank": 3,
+        "of": 43,
+        "top5": [
+          "rfc",
+          "loc",
+          "tcn_score",
+          "ce",
+          "d_lcom3"
+        ]
+      }
+    },
+    "process": {
+      "accuracy": 0.85,
+      "precision_bug": 0.8378,
+      "recall_bug": 0.4429,
+      "f1_bug": 0.5794,
+      "auc": 0.8577,
+      "threshold": 0.6768,
+      "confusion_matrix": {
+        "TN": 224,
+        "FP": 6,
+        "FN": 39,
+        "TP": 31
+      },
+      "baseline_always_clean": 0.7667,
+      "gain_over_baseline": 0.0833,
+      "accuracy_CI95": [
+        0.8096,
+        0.8904
+      ],
+      "test_set": "random 20 % test, process",
+      "tcn_rank": null
+    },
+    "process+tcn": {
+      "accuracy": 0.86,
+      "precision_bug": 0.85,
+      "recall_bug": 0.4857,
+      "f1_bug": 0.6182,
+      "auc": 0.8606,
+      "threshold": 0.4837,
+      "confusion_matrix": {
+        "TN": 224,
+        "FP": 6,
+        "FN": 36,
+        "TP": 34
+      },
+      "baseline_always_clean": 0.7667,
+      "gain_over_baseline": 0.0933,
+      "accuracy_CI95": [
+        0.8207,
+        0.8993
+      ],
+      "test_set": "random 20 % test, process+tcn",
+      "tcn_rank": {
+        "rank": 4,
+        "of": 53,
+        "top5": [
+          "rfc",
+          "commits",
+          "loc",
+          "tcn_score",
+          "added"
+        ]
+      }
+    }
+  },
+  "tcn_temporal": {
+    "params": {
+      "epochs": 20,
+      "wd": 0.1,
+      "lr": 0.003,
+      "dropout": 0.1
+    },
+    "oof_auc": 0.7526,
+    "oof_accuracy": 0.8012,
+    "threshold": 0.7286198437213898,
+    "seconds": 26.8,
+    "test_alone": {
+      "accuracy": 0.808,
+      "precision_bug": 0.6915,
+      "recall_bug": 0.3916,
+      "f1_bug": 0.5,
+      "auc": 0.7968,
+      "threshold": 0.7286
+    }
+  },
+  "temporal": {
+    "train_releases": [
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "test_release": "1.7",
+    "results": {
+      "history": {
+        "model": "LGBM",
+        "strategy": "none",
+        "params": {
+          "n_estimators": 150,
+          "num_leaves": 63,
+          "learning_rate": 0.010788251200536034,
+          "min_child_samples": 42,
+          "subsample": 0.5185981969329011,
+          "colsample_bytree": 0.7941981034600234,
+          "reg_lambda": 0.867158311549508
+        },
+        "test": {
+          "accuracy": 0.8095,
+          "precision_bug": 0.6796,
+          "recall_bug": 0.4217,
+          "f1_bug": 0.5204,
+          "auc": 0.8036,
+          "threshold": 0.4081,
+          "confusion_matrix": {
+            "TN": 478,
+            "FP": 33,
+            "FN": 96,
+            "TP": 70
+          },
+          "baseline_always_clean": 0.7548,
+          "gain_over_baseline": 0.0547,
+          "accuracy_CI95": [
+            0.7799,
+            0.8391
+          ],
+          "test_set": "release 1.7, history"
+        }
+      },
+      "history+tcn": {
+        "model": "XGB",
+        "strategy": "none",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 5,
+          "learning_rate": 0.011240768803005551,
+          "subsample": 0.954660201039391,
+          "colsample_bytree": 0.6293899908000085,
+          "min_child_weight": 4.597505784732165,
+          "reg_lambda": 0.017654048052495083,
+          "gamma": 2.600340105889054
+        },
+        "test": {
+          "accuracy": 0.8095,
+          "precision_bug": 0.7079,
+          "recall_bug": 0.3795,
+          "f1_bug": 0.4941,
+          "auc": 0.7886,
+          "threshold": 0.4335,
+          "confusion_matrix": {
+            "TN": 485,
+            "FP": 26,
+            "FN": 103,
+            "TP": 63
+          },
+          "baseline_always_clean": 0.7548,
+          "gain_over_baseline": 0.0547,
+          "accuracy_CI95": [
+            0.7799,
+            0.8391
+          ],
+          "test_set": "release 1.7, history+tcn"
+        }
+      },
+      "process": {
+        "model": "XGB",
+        "strategy": "weights",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 4,
+          "learning_rate": 0.014053903747256019,
+          "subsample": 0.771288892201443,
+          "colsample_bytree": 0.5609492777468775,
+          "min_child_weight": 1.6891804901445948,
+          "reg_lambda": 0.01292077805789138,
+          "gamma": 4.693195200013234
+        },
+        "test": {
+          "accuracy": 0.7755,
+          "precision_bug": 0.6667,
+          "recall_bug": 0.1687,
+          "f1_bug": 0.2692,
+          "auc": 0.8112,
+          "threshold": 0.6822,
+          "confusion_matrix": {
+            "TN": 497,
+            "FP": 14,
+            "FN": 138,
+            "TP": 28
+          },
+          "baseline_always_clean": 0.7548,
+          "gain_over_baseline": 0.0207,
+          "accuracy_CI95": [
+            0.7441,
+            0.8069
+          ],
+          "test_set": "release 1.7, process"
+        }
+      },
+      "process+tcn": {
+        "model": "XGB",
+        "strategy": "none",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 2,
+          "learning_rate": 0.013318437804250146,
+          "subsample": 0.605239844200735,
+          "colsample_bytree": 0.6944626019761255,
+          "min_child_weight": 2.275391031372168,
+          "reg_lambda": 2.3673878531786796,
+          "gamma": 3.747678279691552
+        },
+        "test": {
+          "accuracy": 0.805,
+          "precision_bug": 0.7024,
+          "recall_bug": 0.3554,
+          "f1_bug": 0.472,
+          "auc": 0.8228,
+          "threshold": 0.3889,
+          "confusion_matrix": {
+            "TN": 486,
+            "FP": 25,
+            "FN": 107,
+            "TP": 59
+          },
+          "baseline_always_clean": 0.7548,
+          "gain_over_baseline": 0.0502,
+          "accuracy_CI95": [
+            0.7752,
+            0.8348
+          ],
+          "test_set": "release 1.7, process+tcn"
+        }
+      }
+    }
+  },
+  "total_seconds": 844.7
+}

@@ -58,10 +58,12 @@ guide leur fusion, et le modèle est entraîné avec une entropie croisée, une 
 perte de classement RankNet. L'évaluation sur PROMISE suit un protocole chronologique strict, avec un réglage à budget
 égal pour tous les modèles, 10 graines, des intervalles de confiance par bootstrap et des tests appariés. Sur Ant, aucun
 mécanisme de STAR n'apporte de gain significatif : toutes les variantes font jeu égal avec une régression logistique
-(précision moyenne $\approx0{,}80$). Sur Camel, la plus grande version de test, STAR avec le graphe d'imports dépasse la
-régression logistique d'environ $+0{,}09$ de précision moyenne ($p\le0{,}01$), grâce à un signal de connectivité que
-les métriques ne contiennent pas. Trier les classes par risque par ligne de code trouve 2,5 fois plus de défauts à
-budget égal. La valeur de STAR dépend donc du projet, et le protocole permet d'expliquer quand elle apparaît. En
+(précision moyenne $\approx0{,}80$). Sur Camel, les variantes de STAR dépassent la
+régression logistique en précision moyenne ($+0{,}056$ pour le TCN seul, $+0{,}081$ à $+0{,}091$ avec le graphe ;
+écarts appariés, $p<0{,}05$), mais l'ajout du graphe au TCN n'est pas significatif ($+0{,}025$, $p=0{,}30$) et aucun
+modèle ne trouve plus de défauts que la régression logistique à 20\,\% des lignes de code. Trier les classes par
+risque par ligne de code trouve 2,5 fois plus de défauts à budget égal. Le gain de STAR porte donc sur la détection,
+pas encore sur la priorisation sous budget. En
 complément, des classifieurs classiques réglés par Optuna prédisent «~bug ou non~» avec 83 à 85\,\% d'accuracy
 (référence : 77\,\%) ; des métriques de processus extraites du dépôt git d'Ant améliorent le classement (AUC 0,825
 sur la version 1.7). Un tableau de bord analyse une classe Java collée par l'utilisateur et explique sa prédiction.
@@ -237,7 +239,9 @@ L'accord entre les vues est $a_i=\cos(z_T^{(i)},z_S^{(i)})$. Un MLP produit les 
 (\alpha_i,\beta_i)=\mathrm{softmax}\big(\mathrm{MLP}([z_T^{(i)},z_S^{(i)},a_i])\big),
 \end{equation}
 puis la représentation fusionnée est $z_i=\alpha_i z_T^{(i)}+\beta_i z_S^{(i)}$.
-Deux têtes linéaires donnent un logit de risque $r_i$ et un score de classement $s_i$. Le modèle compte
+Deux têtes linéaires donnent un logit de risque $r_i$ et un score de classement $s_i$. La tête $s_i$ n'est
+entraînée et utilisée que dans la variante A6 (RankNet) ; dans toutes les autres variantes, et pour tous les tableaux
+de résultats, le score de risque est la probabilité $p_i=\sigma(r_i)$, moyennée sur les 10 graines. Le modèle compte
 12\,644 paramètres et s'entraîne sur CPU en quelques secondes.
 
 % ------------------------------------------------------------ V. Fondements théoriques
@@ -249,10 +253,12 @@ h_i^{(l+1)}=\mathrm{ReLU}\Big(W_s^{(l)}h_i^{(l)}+W_n^{(l)}\frac{1}{|\mathcal{N}(
 \end{equation}
 
 \subsect{Fonction de perte}
-L'InfoNCE symétrique de température $\tau$ prend $(z_T^{(i)},z_S^{(i)})$ comme paire positive :
+L'InfoNCE de température $\tau$ prend $(z_T^{(i)},z_S^{(i)})$ comme paire positive ; les autres classes de la
+même version d'entraînement sont les négatifs. Avec $c_{ij}=\cos(z_T^{(i)},z_S^{(j)})/\tau$, le code
+(\code{cross\_view\_infonce}) moyenne les deux directions, temporelle$\to$structurelle et inverse :
 \begin{equation}
-\mathcal{L}_{\mathrm{NCE}}=-\frac{1}{N}\sum_{i=1}^{N}\log
-\frac{\exp\big(\cos(z_T^{(i)},z_S^{(i)})/\tau\big)}{\sum_{j}\exp\big(\cos(z_T^{(i)},z_S^{(j)})/\tau\big)}.
+\mathcal{L}_{\mathrm{NCE}}=-\frac{1}{2N}\sum_{i=1}^{N}\Big[\log\frac{e^{c_{ii}}}{\sum_{j}e^{c_{ij}}}
++\log\frac{e^{c_{ii}}}{\sum_{j}e^{c_{ji}}}\Big].
 \end{equation}
 RankNet compare des paires (défectueuse $i$, saine $j$) de la même version :
 \begin{equation}
@@ -277,28 +283,34 @@ classes~\cite{efron1993}, et les comparaisons par bootstrap apparié et test de 
 \sect{Résultats expérimentaux}
 \subsect{Ablation à réglage égal sur Ant}
 Chaque modèle reçoit la même grille de réglage sur Ant 1.6, puis est testé une fois sur Ant 1.7
-(tableau~\ref{tab:fair}). Aucun mécanisme n'a d'effet significatif sur l'AP ; RankNet dégrade légèrement les
-résultats (A5$\to$A6 : $-0{,}008$, $p=0{,}049$). L'intervalle de confiance d'environ $\pm0{,}07$ ne permet pas de
-détecter un effet inférieur à 0,03. En classement sensible à l'effort, Random Forest ($+0{,}036$, $p=0{,}007$) et le
-mélange STAR + LR + ET ($+0{,}008$, $p=0{,}006$) dépassent la régression logistique.
+(tableau~\ref{tab:fair}). Tous les scores sont la probabilité moyenne des 10 graines ; les écarts sont appariés
+(bootstrap sur les 292 classes, 2\,000 tirages). Aucune étape de l'ablation n'a d'effet significatif sur l'AP, le rappel
+à 20\,\% des LOC ou $P_{\mathrm{opt}}$. RankNet baisse l'AP de $0{,}009$ (A5$\to$A6) : cet écart est régulier d'une
+graine à l'autre (Wilcoxon sur 10 graines, $p=0{,}049$), mais pas significatif sur les classes ($p=0{,}40$) ; RankNet est
+conservé comme ablation. En classement sensible à l'effort, Random Forest ($+0{,}036$ de $P_{\mathrm{opt}}$,
+$p=0{,}007$), ExtraTrees ($+0{,}024$, $p<0{,}001$) et le mélange STAR + LR + ET ($+0{,}008$, $p=0{,}006$) dépassent la
+régression logistique ; aucun écart de rappel à 20\,\% des LOC n'est significatif.
 
 \begin{table}[t]
 \centering
-\caption{Ant 1.7, réglage égal, 10 graines}
+\caption{Ant 1.7 (292 classes, 102 défectueuses), réglage égal, probabilité moyenne de 10 graines.
+$\Delta$AP : écart apparié contre LR. R@20 : rappel des classes défectueuses à 20\,\% des LOC.}
 \label{tab:fair}
 \footnotesize
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Modèle & AP & IC 95\,\% & $P_{\mathrm{opt}}$ \\
+Modèle & AP & $\Delta$AP vs LR ($p$) & R@20 & $P_{\mathrm{opt}}$ \\
 \midrule
-A2 TCN + BCE            & 0,801 & [0,725 ; 0,865] & 0,708 \\
-A3 + graphe             & 0,799 & [0,728 ; 0,866] & 0,711 \\
-A4 + fusion cosinus     & 0,801 & [0,734 ; 0,866] & 0,713 \\
-A5 + InfoNCE            & 0,802 & [0,734 ; 0,866] & 0,717 \\
-A6 + RankNet (STAR)     & 0,794 & [0,717 ; 0,866] & 0,711 \\
-Régression logistique   & 0,798 & [0,721 ; 0,865] & 0,714 \\
-Random Forest           & \textbf{0,809} & [0,725 ; 0,880] & \textbf{0,750} \\
-Mélange STAR + LR + ET  & 0,806 & [0,724 ; 0,874] & 0,721 \\
+A2 TCN + BCE            & 0,802 & $+0{,}003$ (0,79) & 0,284 & 0,709 \\
+A3 + graphe             & 0,801 & $+0{,}003$ (0,80) & 0,294 & 0,714 \\
+A4 + fusion cosinus     & 0,805 & $+0{,}007$ (0,61) & 0,294 & 0,717 \\
+A5 + InfoNCE            & 0,805 & $+0{,}007$ (0,61) & 0,294 & 0,718 \\
+A6 + RankNet            & 0,796 & $-0{,}002$ (0,91) & 0,275 & 0,711 \\
+Régression logistique   & 0,798 & --- & 0,324 & 0,714 \\
+Random Forest           & \textbf{0,810} & $+0{,}012$ (0,49) & 0,363 & \textbf{0,750} \\
+ExtraTrees              & 0,807 & $+0{,}009$ (0,50) & \textbf{0,373} & 0,738 \\
+Mélange STAR + LR + ET  & 0,807 & $+0{,}009$ (0,27) & 0,333 & 0,721 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -339,36 +351,46 @@ risque brut.}
 \end{figure}
 
 \subsect{Généralisation à Camel, POI et JEdit}
-Réglé à l'intérieur de sa version d'entraînement, STAR dépasse nettement la régression logistique sur Camel
-(tableau~\ref{tab:camel}), alors que RankNet dégrade de nouveau ($-0{,}041$, $p=0{,}011$). Sur POI, avec les réglages
+Réglé à l'intérieur de sa version d'entraînement, STAR dépasse la régression logistique en AP sur Camel
+(tableau~\ref{tab:camel}), et ce dès le TCN seul (A2, $+0{,}056$, $p=0{,}047$). Les étapes suivantes de l'ablation ne
+sont pas significatives en AP (A2$\to$A3 : $+0{,}025$ [$-0{,}022$ ; $+0{,}075$], $p=0{,}30$). Sous budget, aucun modèle
+ne dépasse la régression logistique au rappel à 20\,\% des LOC. RankNet dégrade de nouveau (A5$\to$A6 : $-0{,}038$
+d'AP, $p=0{,}007$ ; $-0{,}108$ de $P_{\mathrm{opt}}$, $p<0{,}001$). Sur POI, avec les réglages
 d'Ant, les variantes avec graphe s'effondrent, mais STAR entraîné avec les autres projets y est le meilleur modèle
 (AP 0,920) ; il exploite mieux qu'une régression logistique les données d'autres projets (Ant, POI). JEdit 4.3, avec
 5 défauts, n'est pas interprétable.
 
 \begin{table}[t]
 \centering
-\caption{Camel 1.6, réglage interne à Camel 1.4, écart contre LR}
+\caption{Camel 1.6 (565 classes, 127 défectueuses), réglage interne à Camel 1.4, probabilité moyenne de 10 graines.
+$\Delta$AP : écart apparié contre LR. R@20 : rappel à 20\,\% des LOC.}
 \label{tab:camel}
 \footnotesize
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Modèle & AP & $\Delta$AP vs LR & $p$ \\
+Modèle & AP & $\Delta$AP vs LR ($p$) & R@20 & $P_{\mathrm{opt}}$ \\
 \midrule
-Régression logistique  & 0,452 & --- & --- \\
-ExtraTrees             & 0,486 & $+0{,}035$ & 0,16 \\
-A3 + graphe            & 0,498 & $+0{,}086$ & 0,009 \\
-A5 + InfoNCE           & \textbf{0,507} & $\mathbf{+0{,}088}$ & \textbf{0,003} \\
-A6 + RankNet           & 0,462 & $+0{,}047$ & 0,14 \\
-Mélange STAR + LR + ET & 0,517 & $+0{,}065$ & 0,002 \\
+A2 TCN + BCE           & 0,507 & $+0{,}056$ (0,047) & \textbf{0,567} & 0,810 \\
+A3 + graphe            & 0,533 & $+0{,}081$ (0,015) & 0,528 & 0,796 \\
+A4 + fusion cosinus    & \textbf{0,542} & $\mathbf{+0{,}091}$ \textbf{(0,007)} & 0,528 & 0,777 \\
+A5 + InfoNCE           & 0,539 & $+0{,}087$ (0,002) & 0,520 & \textbf{0,814} \\
+A6 + RankNet           & 0,501 & $+0{,}049$ (0,13) & 0,465 & 0,706 \\
+Régression logistique  & 0,452 & --- & 0,559 & 0,784 \\
+Random Forest          & 0,479 & $+0{,}027$ (0,41) & 0,559 & 0,781 \\
+ExtraTrees             & 0,486 & $+0{,}035$ (0,16) & 0,551 & 0,790 \\
+Mélange STAR + LR + ET & 0,517 & $+0{,}066$ (0,006) & 0,559 & 0,803 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsect{Pourquoi le graphe aide sur Camel}
+\subsect{Le graphe d'imports : une piste à confirmer}
 Sur Camel, une classe isolée dans le graphe d'imports n'est presque jamais défectueuse (1,3\,\% contre 26\,\% pour une
-classe connectée), et tout le gain du graphe porte sur les classes connectées ($+0{,}052$ d'AP). Sur Ant, ce contraste
-est faible et le graphe n'ajoute rien (figure~\ref{fig:graph}). Les classes défectueuses ne s'importent pas davantage
-entre elles : le signal est la connectivité elle-même, que les métriques de couplage ne reflètent qu'en partie.
+classe connectée), et l'écart A2$\to$A3 porte sur les classes connectées ($+0{,}052$ d'AP). Sur Ant, ce contraste
+est faible (figure~\ref{fig:graph}). Ce contraste suggère que la connectivité elle-même porte un signal, mais l'apport
+du graphe n'est pas démontré : l'écart apparié A2$\to$A3 n'est significatif ni sur Camel ($p=0{,}30$) ni sur Ant
+($p=0{,}95$). Il sera testé contre des descripteurs simples (degrés, isolement, moyennes des voisins) et contre un
+graphe aux arêtes réordonnées préservant les degrés.
 
 \begin{figure}[t]
 \centering
@@ -387,14 +409,15 @@ entre elles : le signal est la connectivité elle-même, que les métriques de c
 \end{axis}
 \end{tikzpicture}
 \caption{Taux de défauts des classes isolées et connectées dans le graphe d'imports : le contraste est maximal sur
-Camel, là où le graphe apporte un gain.}
+Camel.}
 \label{fig:graph}
 \end{figure}
 
 \subsect{Amélioration de la fusion}
 Masquer les faux négatifs de l'InfoNCE ou ajouter un contraste supervisé ne change rien. Une régularisation par
-l'entropie de la porte fait utiliser les deux vues de façon équilibrée (poids temporel de 0,63 à 0,55) sans perte de
-performance ; elle est retenue pour l'interprétabilité.
+l'entropie de la porte rapproche les poids des deux vues (poids temporel moyen de 0,63 à 0,55) sans perte de
+performance. Des poids proches de 0,5 ne mesurent toutefois pas l'apport de chaque vue : cet apport doit être
+établi par retrait de vue et par des écarts appariés, pas lu dans les poids.
 
 % ------------------------------------------------------------ Classifieurs classiques
 \sect{Classification binaire et métriques de processus}
@@ -406,7 +429,17 @@ il reste 1\,497 classes, dont 23\,\% avec bug : un modèle qui répond toujours 
 (LR, Random Forest, XGBoost, LightGBM, SVM, MLP sur GPU) et trois traitements du déséquilibre (aucun, SMOTE, poids
 de classes) sont réglés par Optuna, soit environ 3\,600 essais en validation croisée à 10 plis. Le seuil de
 décision est choisi sur les prédictions hors pli. Un second test, \emph{temporel}, entraîne sur 1.3--1.6 et
-prédit 1.7.
+prédit 1.7 ; les doublons y sont retirés séparément dans les anciennes versions et dans 1.7, qui garde 724 classes
+(166 avec bug, référence 77,1\,\%).
+
+\textbf{Deux populations distinctes.} Cette étude ne porte pas sur la même population que les sections
+précédentes. La priorisation STAR utilise la \emph{fenêtre stricte} : seules les classes présentes dans les trois
+versions $v_{t-2}$, $v_{t-1}$, $v_t$ sont gardées, soit 292 classes d'Ant 1.7 sur 745, dont 102 défectueuses
+(classe majoritaire 65,1\,\%). Ici, toutes les classes de 1.3 à 1.7 sont gardées, et un doublon est une ligne
+dont les 20 métriques \emph{et} le label sont identiques à une autre, toutes versions confondues (195 lignes
+retirées). Le test aléatoire de 300 classes mélange les versions : une classe peut figurer dans l'entraînement à une
+version et dans le test à une autre. Le test temporel est donc la mesure réaliste, et les accuracies des deux
+études ne sont pas comparables entre elles.
 
 Trois jeux de variables sont comparés : les 20 métriques (\emph{base}) ; ces métriques plus leur valeur dans la
 version précédente et le fait que la classe avait un bug (\emph{historique}) ; et l'historique plus dix
@@ -524,7 +557,8 @@ du reste du projet.
 \sect{Conclusion}
 STAR combine l'historique des métriques et la structure des imports dans un modèle compact. Avec un protocole équitable,
 la réponse à la question de recherche est nuancée : sur Ant, aucun mécanisme n'apporte de gain mesurable ; sur Camel,
-la vue structurelle dépasse nettement les références grâce au signal de connectivité ; et le tri par densité de risque
+STAR dépasse la régression logistique en détection (AP), dès le TCN seul, sans gain démontré du graphe ni gain de
+rappel sous budget ; et le tri par densité de risque
 reste le levier le plus fort pour l'effort d'inspection. Les références à base d'arbres restent des concurrents à
 toujours inclure. En classification binaire, aucun modèle ne dépasse nettement 85\,\% d'accuracy avec les métriques
 de code ; les métriques de processus git sont la seule source qui améliore encore le classement. Le tableau de bord

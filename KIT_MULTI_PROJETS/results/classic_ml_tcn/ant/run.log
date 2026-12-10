@@ -1,0 +1,55 @@
+  TCN grid {'epochs': 20, 'wd': 0.01, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7629
+  TCN grid {'epochs': 20, 'wd': 0.1, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7629
+  TCN grid {'epochs': 50, 'wd': 0.01, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7585
+  TCN grid {'epochs': 50, 'wd': 0.1, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7585
+  TCN grid {'epochs': 100, 'wd': 0.01, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.7616
+  TCN grid {'epochs': 100, 'wd': 0.1, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.7619
+  TCN grid {'epochs': 200, 'wd': 0.01, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.6978
+  TCN grid {'epochs': 200, 'wd': 0.1, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.6926
+[random] TCN params {'epochs': 20, 'wd': 0.1, 'lr': 0.003, 'dropout': 0.1}  OOF AUC 0.7625  (29.2 s)
+[random] TCN alone on test: {'accuracy': 0.8367, 'precision_bug': 0.7234, 'recall_bug': 0.4857, 'f1_bug': 0.5812, 'auc': 0.845, 'threshold': 0.7132}
+search: 24 studies x <= 80 trials, 23.5 min
+   features model strategy  cv_accuracy  cv_f1_bug  cv_auc
+    process   XGB  weights       0.8120     0.5077  0.7995
+    process  LGBM     none       0.8095     0.5086  0.7974
+    process  LGBM  weights       0.8079     0.4956  0.7931
+process+tcn   XGB     none       0.8070     0.4832  0.7908
+    process   XGB     none       0.8070     0.4855  0.7929
+history+tcn   XGB     none       0.8070     0.4738  0.7726
+    history   XGB     none       0.8062     0.4751  0.7740
+    history  LGBM     none       0.8062     0.5064  0.7722
+    process    LR     none       0.8045     0.4935  0.7803
+process+tcn   XGB  weights       0.8045     0.4429  0.7828
+process+tcn  LGBM  weights       0.8045     0.4935  0.7953
+process+tcn    LR     none       0.8037     0.5011  0.7812
+    process    LR  weights       0.8037     0.5053  0.7800
+    history  LGBM  weights       0.8037     0.5214  0.7713
+history+tcn  LGBM  weights       0.8028     0.4562  0.7735
+history+tcn    LR  weights       0.8028     0.4381  0.7709
+process+tcn    LR  weights       0.8028     0.4936  0.7796
+    history    LR     none       0.8028     0.4272  0.7693
+history+tcn    LR     none       0.8020     0.3907  0.7703
+process+tcn  LGBM     none       0.8020     0.4601  0.7871
+history+tcn   XGB  weights       0.8020     0.4552  0.7792
+history+tcn  LGBM     none       0.8020     0.4577  0.7693
+    history   XGB  weights       0.8012     0.4516  0.7751
+    history    LR  weights       0.8003     0.4213  0.7687
+TEST random [history] LGBM/none: acc 0.84 F1 0.5556 AUC 0.8389 {'TN': 222, 'FP': 8, 'FN': 40, 'TP': 30}  tcn_rank=None
+TEST random [history+tcn] XGB/none: acc 0.8467 F1 0.5741 AUC 0.8423 {'TN': 223, 'FP': 7, 'FN': 39, 'TP': 31}  tcn_rank={'rank': 3, 'of': 43, 'top5': ['rfc', 'loc', 'tcn_score', 'ce', 'd_lcom3']}
+TEST random [process] XGB/weights: acc 0.85 F1 0.5794 AUC 0.8577 {'TN': 224, 'FP': 6, 'FN': 39, 'TP': 31}  tcn_rank=None
+TEST random [process+tcn] XGB/none: acc 0.86 F1 0.6182 AUC 0.8606 {'TN': 224, 'FP': 6, 'FN': 36, 'TP': 34}  tcn_rank={'rank': 4, 'of': 53, 'top5': ['rfc', 'commits', 'loc', 'tcn_score', 'added']}
+  TCN grid {'epochs': 20, 'wd': 0.01, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7520
+  TCN grid {'epochs': 20, 'wd': 0.1, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7521
+  TCN grid {'epochs': 50, 'wd': 0.01, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7001
+  TCN grid {'epochs': 50, 'wd': 0.1, 'lr': 0.003, 'dropout': 0.1}: OOF AUC 0.7000
+  TCN grid {'epochs': 100, 'wd': 0.01, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.7078
+  TCN grid {'epochs': 100, 'wd': 0.1, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.7079
+  TCN grid {'epochs': 200, 'wd': 0.01, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.6549
+  TCN grid {'epochs': 200, 'wd': 0.1, 'lr': 0.001, 'dropout': 0.1}: OOF AUC 0.6533
+[temporal] TCN params {'epochs': 20, 'wd': 0.1, 'lr': 0.003, 'dropout': 0.1}  OOF AUC 0.7526  (26.8 s)
+[temporal] TCN alone on 1.7: {'accuracy': 0.808, 'precision_bug': 0.6915, 'recall_bug': 0.3916, 'f1_bug': 0.5, 'auc': 0.7968, 'threshold': 0.7286}
+TEST temporal [history] LGBM/none: acc 0.8095 F1 0.5204 AUC 0.8036 {'TN': 478, 'FP': 33, 'FN': 96, 'TP': 70}
+TEST temporal [history+tcn] XGB/none: acc 0.8095 F1 0.4941 AUC 0.7886 {'TN': 485, 'FP': 26, 'FN': 103, 'TP': 63}
+TEST temporal [process] XGB/weights: acc 0.7755 F1 0.2692 AUC 0.8112 {'TN': 497, 'FP': 14, 'FN': 138, 'TP': 28}
+TEST temporal [process+tcn] XGB/none: acc 0.805 F1 0.472 AUC 0.8228 {'TN': 486, 'FP': 25, 'FN': 107, 'TP': 59}
+done in 14.1 min -> C:\Users\ayman\OneDrive\Desktop\prioritest-star-pfa-main\KIT_MULTI_PROJETS\results\classic_ml_tcn\ant
