@@ -10,6 +10,9 @@ C'est le projet PFA (capstone) de 5e année, option Data & IA, à l'EMSI Marrake
 > Plan directeur et avancement : [`ARCHITECTURE.md`](ARCHITECTURE.md) · Résultats détaillés : `KIT_MULTI_PROJETS/*RESULTS*.md`
 > · Rapport : `rapport/rapport_prioritest_star.pdf`
 
+> **Version complète du projet (étapes 1 à 5, rapport IEEE, application en cinq pages) : branche [`etape3`](../../tree/etape3).**
+> La branche `main` contient l'étape 1.
+
 ---
 
 ## 1. Le problème, simplement
