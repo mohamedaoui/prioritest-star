@@ -22,7 +22,14 @@ import pandas as pd
 
 KIT = Path(__file__).resolve().parent.parent
 TAGS = {'ant': {'1.3': 'ANT_13', '1.4': 'ANT_14', '1.5': 'ANT_15_FINAL', '1.6': 'ANT_160', '1.7': 'ANT_170'},
-        'camel': {'1.0': 'camel-1.0.0', '1.2': 'camel-1.2.0', '1.4': 'camel-1.4.0', '1.6': 'camel-1.6.0'}}
+        'camel': {'1.0': 'camel-1.0.0', '1.2': 'camel-1.2.0', '1.4': 'camel-1.4.0', '1.6': 'camel-1.6.0'},
+        # projets réservés pour la confirmation finale (étape 5) : jamais consultés avant
+        'xalan': {'2.4': 'xalan-j_2_4_0', '2.5': 'xalan-j_2_5_0', '2.6': 'xalan-j_2_6_0', '2.7': 'xalan-j_2_7_0'},
+        'xerces': {'1.1': 'Xerces-J_1_1_0', '1.2': 'Xerces-J_1_2_0', '1.3': 'Xerces-J_1_3_0', '1.4.4': 'Xerces-J_1_4_4'},
+        'synapse': {'1.0': '1.0', '1.1': '1.1', '1.2': '1.2'},
+        'velocity': {'1.4': 'VEL_1_4', '1.5': 'Velocity_1.5', '1.6': '1.6'},
+        'log4j': {'1.0': 'v_1_0', '1.1': 'v_1_1', '1.2': 'v1_2final'},
+        'poi': {'1.5': 'REL_1_5_0', '2.0': 'REL_2_0_RC1', '2.5': 'REL_2_5_1', '3.0': 'REL_3_0'}}
 FIX = re.compile(r'\b(fix(e[sd]|ing)?|bugs?|pr\s*[:#]?\s*\d{3,}|bugzilla|defect|patch(ed)? for)\b', re.I)
 PROCESS = ['commits', 'added', 'deleted', 'authors', 'fix_commits',
            'commits_all', 'fixes_all', 'authors_all', 'age_days', 'idle_days']
