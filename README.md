@@ -7,8 +7,13 @@ contenir un défaut. En inspectant le haut du classement, on trouve le plus de d
 d'inspection fixé, mesuré en lignes de code.
 C'est le projet PFA (capstone) de 5e année, option Data & IA, à l'EMSI Marrakech.
 
-> Plan directeur et avancement : [`ARCHITECTURE.md`](ARCHITECTURE.md) · Résultats détaillés : `KIT_MULTI_PROJETS/*RESULTS*.md`
-> · Rapport : `rapport/rapport_prioritest_star.pdf`
+> **Où lire quoi**
+> - Rapport final au format IEEE (10 pages) : [`rapport/rapport_ieee/main.tex`](rapport/rapport_ieee/main.tex), aussi sur Overleaf (« PRIORITEST-STAR — Rapport final (IEEE) »)
+> - Rapport complet (46 pages) : [`rapport_prioritest_star.pdf`](rapport_prioritest_star.pdf) · article IEEE : [`rapport/article_ieee/main.tex`](rapport/article_ieee/main.tex)
+> - Validation demandée par l'encadrante, étape par étape : [section 5 bis](#5-bis-validation-progressive-fiche-de-remarques) ci-dessous
+> - Plan directeur : [`ARCHITECTURE.md`](ARCHITECTURE.md) · résultats détaillés : `KIT_MULTI_PROJETS/*.md`
+>
+> **Branches** : `main` = étape 1 (corrections) · `etape2-rhazi` = + étape 2 · **`etape3` = projet complet (étapes 1 à 5)**.
 
 ---
 
@@ -110,6 +115,28 @@ Rien n'est réglé sur la version de test : quatre tests automatiques le vérifi
 Sur un petit projet comme Ant (118 classes d'entraînement), des modèles simples font aussi bien. C'est présenté
 honnêtement plutôt que caché.
 
+## 5 bis. Validation progressive (fiche de remarques)
+
+L'encadrante a demandé de valider les améliorations **une à une, dans cet ordre**. Chaque étape garde les mêmes
+classes, le même réglage sur une version de validation et des écarts appariés (bootstrap sur les classes).
+
+| Étape | Ce qui a été fait | Résultat | Compte rendu |
+|---|---|---|---|
+| **1. Corrections** | Tableaux recalculés avec la probabilité moyenne des 10 graines (et non le rang moyen), InfoNCE écrite symétrique, tests sur les classes et non sur les graines | Aucun modèle ne bat la régression logistique au rappel à 20 % des LOC ; l'apport du graphe devient « à confirmer » | `CORRECTIONS_ETAPE1.md` |
+| **2. Rhazi et al.** | Méthode réimplémentée (D = 64, attention 4 têtes, cosine embedding loss, SMOTE, vote des N voisins) sur nos partitions chronologiques | Meilleure que STAR sur Ant (rappel à 20 % des LOC +0,069, p = 0,037), moins bonne sur Camel (AP −0,098, p = 0,001). Enrichie par Git et le graphe sur toutes les classes d'Ant : +0,138 d'AP | `KIT_MULTI_PROJETS/RHAZI_RESULTS.md` |
+| **3a. TCN ou variations ?** | Mêmes classifieurs, seules changent les variables temporelles (T0 aucune, T1 versions brutes, T2 différences, T3 TCN) | Aucune variable temporelle n'améliore le rappel sous budget ; le TCN ne bat pas l'approche simple | `KIT_MULTI_PROJETS/TCN_VS_DELTAS.md` |
+| **3b. Historique Git** | Dépôts Apache clonés ; activité, développeurs, défauts antérieurs, co-modification, calculés avant chaque tag | Sur toutes les classes : **+0,04 à +0,09 d'AP** sur Ant et Camel (p ≤ 0,01) ; l'activité de modification porte le gain | `KIT_MULTI_PROJETS/GIT_ABLATION.md` |
+| **3c. Graphe d'imports** | Descripteurs simples et GraphSAGE, chacun contre un graphe réordonné à degrés constants | Sur Camel, les descripteurs captent un vrai signal de voisinage (+0,069 d'AP) ; GraphSAGE non ; rien sur Ant | `KIT_MULTI_PROJETS/GRAPH_TEST.md` |
+| **3d. TabPFN, CodeBERT** | Script TabPFN prêt | Non exécuté : poids sur Hugging Face, inaccessible depuis l'environnement de calcul. CodeBERT reporté à la demande de l'encadrante | `KIT_MULTI_PROJETS/tabpfn_compare.py` |
+| **4. Fusion adaptative** | Trois vues (statique, évolutive, relationnelle) avec masques, fusion adaptative, SupCon, alignement fixe ou pondéré | Aucun gain significatif sur les fusions simples ni sur ExtraTrees avec les mêmes entrées | `KIT_MULTI_PROJETS/ADAPTIVE_FUSION.md` |
+| **5. Confirmation** | Six projets réservés (Xalan, Xerces, POI, Synapse, Velocity, Log4j), protocole versionné **avant** les résultats | **Aucun modèle ne bat de façon fiable la régression logistique** ; à classifieur égal, l'enrichissement aide ExtraTrees en moyenne (+0,025 d'AP, IC 95 % [+0,006 ; +0,044]) | `KIT_MULTI_PROJETS/PROTOCOLE_CONFIRMATION.md`, `CONFIRMATION.md` |
+
+**Conclusion du projet.** Trier les classes par risque par ligne de code compte plus que le choix du modèle (2,5 fois
+plus de défauts trouvés à 20 % du code). Une régression logistique bien réglée sur les 20 métriques reste la référence
+la plus stable entre projets. L'historique Git est l'information nouvelle la plus utile, mais son apport dépend du
+projet. Recommandation : régression logistique triée par densité de risque, complétée par ExtraTrees sur les trois
+vues quand l'historique Git est disponible.
+
 ## 6. Plan du dépôt
 
 ```
@@ -133,7 +160,17 @@ KIT_MULTI_PROJETS/
 ├── transfer_study.py        étape 6.3 — Camel, POI, JEdit avec réglages figés depuis Ant
 ├── retune_project.py        étape 5.5 — réglage à l'intérieur de la version d'entraînement de chaque projet
 ├── graph_analysis.py        étape 7.3 — statistiques des graphes et apport du graphe
-├── sk_rank.py               étape 6.2 — classement Scott-Knott ESD (à exécuter)
+├── sk_rank.py               étape 6.2 — classement Scott-Knott ESD
+├── corrections_etape1.py    validation 1 — tableaux recalculés à partir des probabilités sauvegardées
+├── rhazi.py, compare_rhazi.py, rhazi_full.py   validation 2 — Rhazi et al. (fenêtres, puis toutes les classes)
+├── tcn_vs_deltas.py         validation 3a — TCN contre variations simples (T0–T3)
+├── classic_ml/git_features.py, classic_ml/import_graph.py   validation 3b/3c — extraction Git et graphe par tag
+├── git_ablation.py, git_ablation_full.py       validation 3b — ablation des familles Git
+├── graph_test.py            validation 3c — descripteurs, GraphSAGE et graphe réordonné
+├── tabpfn_compare.py        validation 3d — comparaison avec TabPFN (prêt, non exécuté)
+├── adaptive_fusion.py       validation 4 — fusion adaptative à trois vues, SupCon, alignement
+├── confirm.py               validation 5 — confirmation sur six projets réservés
+├── pages/                   pages Streamlit : prédiction des bugs, modèle final (huit projets)
 ├── analyse_star.py          figures : courbe effort–rappel, poids de fusion, liste priorisée
 ├── app.py                   application Streamlit : explorer le Top-k sous un budget en LOC
 ├── tests/                   36 tests unitaires (modèle, métriques, statistiques, absence de fuite)
@@ -174,7 +211,18 @@ python retune_project.py --projects camel poi # étape 5.5 (~6 min par projet)
 python graph_analysis.py                      # étape 7.3 (15 s)
 python sk_rank.py                             # étape 6.2 (quelques secondes, après 5.5)
 python train_final.py --project ant --groups 5 --ens 10 && python analyse_star.py --project ant
-streamlit run app.py                          # l'application
+streamlit run app.py                          # l'application (pages : priorisation, prédiction des bugs, modèle final)
+
+# Validation progressive (fiche de remarques)
+python corrections_etape1.py                                  # 1 — secondes
+python compare_rhazi.py --project ant                         # 2 — idem camel ; rhazi_full.py pour toutes les classes
+python tcn_vs_deltas.py --project ant                         # 3a — idem camel
+python classic_ml/git_features.py --repo <clone.git> --project ant   # 3b — extraction (clone Apache nécessaire)
+python git_ablation_full.py --project ant                     # 3b — idem camel
+python graph_test.py --project camel                          # 3c
+python adaptive_fusion.py --project ant                       # 4 — ~40 min sur 1 cœur ; idem camel
+python confirm.py --project velocity --models all             # 5 — idem pour les cinq autres projets réservés
+python confirm.py --report                                    # 5 — tableaux et hypothèses
 ```
 
 Lancer la phase 1 en premier : les phases 2, 3 et 6.3 lisent ses réglages figés. Aucun GPU n'est nécessaire ; chaque
@@ -184,13 +232,17 @@ Lancer la phase 1 en premier : les phases 2, 3 et 6.3 lisent ses réglages figé
 
 - **Détection, pas prévision** : les métriques de la version t servent à trouver les défauts de la version t.
 - Le graphe d'imports est **partiel** : imports explicites seulement, sans appels de méthodes ni arêtes d'héritage.
-- **Les classes nouvelles sont exclues** (pas d'historique sur 3 versions), ce qui biaise l'échantillon. Leurs labels
-  nécessitent l'archive PROMISE complète.
-- Un seul projet principal et une seule version de test par projet : avec un intervalle de confiance d'environ
-  ±0,07 d'AP, les petits effets ne sont pas détectables.
+- Les fenêtres strictes **excluent les classes nouvelles** ; les études 3b à 5 évaluent donc aussi sur toutes les
+  classes. Les classes nouvelles restent le point dur (AP ≈ 0,30 sur Ant).
+- Une seule version de validation par projet rend le réglage fragile (la fusion adaptative gagnait en validation,
+  pas en test).
+- Deux versions de test réservées (Xalan 2.7, Log4j 1.2) ont plus de 90 % de classes défectueuses ; le source de 65 %
+  des classes de Xerces 1.4.4 n'est pas retrouvé au tag. Avec six projets, un test de Wilcoxon a peu de puissance.
+- Les défauts antérieurs sont repérés par mots-clés dans les commits, sans lien avec le gestionnaire de tickets.
 
 ## 10. Références
 
+- Moser, Pedrycz, Succi (2008) : métriques de changement. Zimmermann et Nagappan (2008) : graphes de dépendances.
 - Rhazi, Banouar, Toure, Raghay (2026). *Software defect prediction via contrastive similarity learning and inter-sample attention.* Science of Computer Programming 254, 103534.
 - Kamei et al. (2013), Mende et Koschke (2010) : prédiction de défauts sensible à l'effort (Popt).
 - Bai, Kolter, Koltun (2018) : réseaux convolutifs temporels. Hamilton, Ying, Leskovec (2017) : GraphSAGE.
