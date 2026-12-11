@@ -26,8 +26,8 @@ if not exist "%DEST%\.venv\Scripts\python.exe" python -m venv "%DEST%\.venv"
 set PY="%DEST%\.venv\Scripts\python.exe"
 %PY% -m pip install -q --upgrade pip
 %PY% -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-%PY% -m pip install -q numpy scipy scikit-learn pandas matplotlib joblib streamlit altair
-%PY% -c "import torch, sklearn, streamlit; print('Dependances OK, torch', torch.__version__)" >> "%LOG%" 2>&1
+%PY% -m pip install -q numpy scipy scikit-learn pandas matplotlib joblib streamlit altair optuna xgboost lightgbm imbalanced-learn
+%PY% -c "import torch, sklearn, streamlit, optuna, xgboost, lightgbm, imblearn; print('Dependances OK, torch', torch.__version__)" >> "%LOG%" 2>&1
 type "%LOG%"
 
 echo === 3/6 Tests unitaires ===
