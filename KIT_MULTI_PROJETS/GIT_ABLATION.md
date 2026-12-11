@@ -52,7 +52,8 @@ Tableau complet : [`GIT_ABLATION_ANT.md`](GIT_ABLATION_ANT.md). Relancer : `pyth
    trois classifieurs (+0,011 à +0,012 ; p de 0,09 à 0,12). C'est cohérent avec l'étude de classification, où le
    gain de l'« historique » venait du label de bug de la version précédente.
 3. **La co-modification n'aide pas** : seule, elle baisse l'AP avec les trois classifieurs, et la retirer de
-   l'ensemble l'améliore (+0,011 à +0,012, p ≈ 0,08). Selon la fiche, le graphe de co-modification n'est à construire
+   l'ensemble l'améliore avec la régression logistique et ExtraTrees (+0,012 et +0,011, p = 0,09 et 0,08 ;
+   +0,001 avec Random Forest). Selon la fiche, le graphe de co-modification n'est à construire
    que si son information marginale est démontrée : ce n'est pas le cas ici.
 4. Ajouter plusieurs familles à la fois dilue le signal (C3 à C5 ≈ C1) : avec 285 classes d'entraînement, trop de
    variables corrélées à la taille.
