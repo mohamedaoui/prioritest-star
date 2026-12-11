@@ -88,9 +88,10 @@ défectueuses, mais elles coûtent aussi plus cher à inspecter~\cite{mende2010,
 
 \begin{figure}[t]
 \centering
-\fcolorbox{black!15}{white}{\includegraphics[width=0.96\columnwidth]{dashboard_verdict.png}}
-\caption{Tableau de bord développé, pour une classe très complexe (\texttt{PipelineScheduler}) : verdict «~RISQUÉ~»
-(probabilité de bug de 65\,\%, seuil 41\,\%) et les cinq métriques qui ont le plus pesé d'après leurs valeurs SHAP.}
+\fcolorbox{black!15}{white}{\includegraphics[width=0.96\columnwidth]{app_code.jpg}}
+\caption{Page «~Analyser du code~» de l'application, pour une classe très complexe (\texttt{PipelineScheduler}) :
+code collé, verdict «~RISQUÉ~» (probabilité de bug de 65\,\%, seuil 41\,\%) et les cinq métriques qui ont le plus
+pesé d'après leurs valeurs SHAP.}
 \label{fig:dashboard}
 \end{figure}
 
@@ -894,9 +895,29 @@ Historique & XGBoost    & \textbf{0,826} & 0,553 & 0,808 \\
 \sect{Réalisations logicielles}
 Le dépôt contient le modèle et les pertes (\code{src/model.py}), les métriques et les tests statistiques
 (\code{src/stats.py}), un script par étude (comparaison équitable, effort, données inter-projets, transfert, réglage
-par projet, analyse du graphe), 36 tests unitaires dont quatre tests anti-fuite, et une application Streamlit
-qui affiche le Top-$k$ sous un budget en lignes de code. Chaque étude se relance en une commande
-et en quelques minutes sur CPU.
+par projet, analyse du graphe), 36 tests unitaires dont quatre tests anti-fuite, et une application Streamlit. Chaque étude se relance en une
+commande et en quelques minutes sur CPU ; sous Windows, le script \code{run\_prioritest.bat} installe
+l'environnement, relance les tests et les calculs principaux puis ouvre l'application.
+
+\subsect{Une application en cinq pages}
+L'application regroupe tout le projet dans une seule interface, avec un menu latéral et un mode sombre
+(figure~\ref{fig:app}). La page d'accueil oriente l'utilisateur vers trois usages (préparer une campagne de test,
+vérifier une version ou son propre code, comparer les modèles sur huit projets) et résume les trois résultats du
+projet. La page «~Priorisation~» applique le modèle STAR-R à Ant~1.7 : l'utilisateur choisit l'ordre d'inspection
+(risque par ligne ou risque brut) et le budget, en pourcentage du code ou en nombre de classes ; la page donne la
+liste des classes à inspecter, le rappel et la précision obtenus, la courbe effort--rappel et, pour chaque classe,
+ses métriques comparées à la médiane du projet. Les tableaux, les indicateurs et les nombres sont écrits en
+français (virgule décimale) et lisibles en clair comme en sombre.
+
+\begin{figure*}[!t]
+\centering
+\fcolorbox{black!15}{white}{\includegraphics[width=0.47\textwidth]{app_accueil.jpg}}\hfill
+\fcolorbox{black!15}{white}{\includegraphics[width=0.47\textwidth]{app_priorisation.jpg}}
+\caption{Interface de l'application. À gauche, l'accueil : menu des cinq pages, trois usages et les trois résultats
+principaux du projet. À droite, la page «~Priorisation~» sur Ant~1.7 : budget de 20\,\% des lignes de code, classes à
+inspecter dans l'ordre, défauts trouvés et détail d'une classe.}
+\label{fig:app}
+\end{figure*}
 
 \subsect{Page «~Prédiction des bugs~»}
 Une seconde page de l'application (figure~\ref{fig:page2}) utilise les classifieurs classiques sauvegardés. Elle
@@ -904,16 +925,16 @@ prédit une version d'Ant ou un CSV PROMISE importé, classe les classes par pro
 réglable, et affiche accuracy, rappel, F1, AUC et matrice de confusion quand le label est connu. Un onglet permet de
 saisir les 20 métriques d'une classe, un autre résume les résultats de l'entraînement.
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=\linewidth]{page_prediction.png}
-\caption{Page «~Prédiction des bugs~» : classes d'Ant 1.7 triées par probabilité de bug, indicateurs et répartition
-des probabilités.}
+\fcolorbox{black!15}{white}{\includegraphics[width=0.96\linewidth]{app_prediction.jpg}}
+\caption{Page «~Prédiction des bugs~» : classes d'Ant 1.7 triées par probabilité de bug (seuil 0,35), indicateurs
+(accuracy 83,0\,\%, F1 0,55, AUC 0,81) et répartition des probabilités.}
 \label{fig:page2}
 \end{figure}
 
-\subsect{Tableau de bord de démonstration}
-Le tableau de bord (figure~\ref{fig:dashboard}) répond à une question simple : \emph{cette classe Java risque-t-elle
+\subsect{Page «~Analyser du code~»}
+Cette page (figure~\ref{fig:dashboard}, et figure~\ref{fig:dark} en mode sombre) répond à une question simple : \emph{cette classe Java risque-t-elle
 de contenir un bug ?} L'utilisateur colle du code ou dépose un fichier \code{.java}, ou choisit l'un de trois exemples
 (petite, moyenne et très complexe). Les métriques sont calculées par l'outil CK, puis ramenées sur l'échelle de
 PROMISE. Cette conversion est nécessaire : PROMISE a été mesuré par ckjm sur le bytecode compilé, alors que CK lit le
@@ -929,14 +950,32 @@ confiance, et les cinq métriques qui ont le plus pesé, d'après leurs valeurs 
 valeurs se calculent exactement : $\phi_j=w_j\,(z_j-\bar z_j)$, où $\bar z_j$ est la moyenne d'entraînement. Le
 panneau de droite rappelle la performance mesurée sur le test : indicateurs avec leur référence, matrice de
 confusion, courbe ROC et importance globale. Un mode sombre est proposé. Sur les trois exemples, le verdict suit la
-complexité : probabilité de bug de 4\,\%, 22\,\% puis 65\,\%.
+complexité : probabilité de bug de 4\,\%, 22\,\% puis 65\,\%. L'analyse demande Java (pour CK) et le paquet
+\code{javalang} ; s'ils manquent, la page le dit et les autres pages restent utilisables.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{app_code_dark.jpg}
+\caption{La même analyse en mode sombre : la zone de code, le verdict et le graphique restent lisibles.}
+\label{fig:dark}
+\end{figure}
 
 
 \subsect{Page «~Modèle final~»}
 Une troisième page affiche, pour les huit projets, la priorisation par les modèles de l'étape~5 : fusion adaptative,
 ExtraTrees sur les trois vues et régression logistique. L'utilisateur choisit le budget en lignes de code et l'ordre
 d'inspection ; la page affiche les classes à inspecter, le rappel et la précision obtenus, la courbe effort--rappel
-comparée à la référence, et signale les versions où plus de 70\,\% des classes sont défectueuses.
+comparée à la référence, et signale les versions où plus de 70\,\% des classes sont défectueuses
+(figure~\ref{fig:final}). Un tableau rappelle, pour le projet choisi, la précision moyenne des huit modèles de
+l'étape~5.
+
+\begin{figure}[!htb]
+\centering
+\fcolorbox{black!15}{white}{\includegraphics[width=0.96\linewidth]{app_modele_final.jpg}}
+\caption{Page «~Modèle final~» : ExtraTrees sur les trois vues, Ant~1.7, budget de 20\,\% des lignes de code
+(472 classes à inspecter, 28\,\% des défauts trouvés).}
+\label{fig:final}
+\end{figure}
 
 \begin{table}[t]
 \centering
