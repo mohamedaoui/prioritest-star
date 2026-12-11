@@ -21,7 +21,8 @@ from pathlib import Path
 import pandas as pd
 
 KIT = Path(__file__).resolve().parent.parent
-TAGS = {'ant': {'1.3': 'ANT_13', '1.4': 'ANT_14', '1.5': 'ANT_15_FINAL', '1.6': 'ANT_160', '1.7': 'ANT_170'}}
+TAGS = {'ant': {'1.3': 'ANT_13', '1.4': 'ANT_14', '1.5': 'ANT_15_FINAL', '1.6': 'ANT_160', '1.7': 'ANT_170'},
+        'camel': {'1.0': 'camel-1.0.0', '1.2': 'camel-1.2.0', '1.4': 'camel-1.4.0', '1.6': 'camel-1.6.0'}}
 FIX = re.compile(r'\b(fix(e[sd]|ing)?|bugs?|pr\s*[:#]?\s*\d{3,}|bugzilla|defect|patch(ed)? for)\b', re.I)
 PROCESS = ['commits', 'added', 'deleted', 'authors', 'fix_commits',
            'commits_all', 'fixes_all', 'authors_all', 'age_days', 'idle_days']

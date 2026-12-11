@@ -26,16 +26,20 @@ from git_features import FAMILIES  # noqa: E402
 from git_ablation import GIT_BASE, EXTRA, RATIO, METS  # noqa: E402
 import stats as S  # noqa: E402
 
-VERS = ['1.3', '1.4', '1.5', '1.6', '1.7']; TR, VA, TE = VERS[:3], ['1.6'], '1.7'
+PROJECT = 'ant'
+VERS_OF = {'ant': ['1.3', '1.4', '1.5', '1.6', '1.7'], 'camel': ['1.0', '1.2', '1.4', '1.6']}
+VERS = VERS_OF[PROJECT]; TR, VA, TE = VERS[:-2], [VERS[-2]], VERS[-1]
 FEAT = ['wmc', 'dit', 'noc', 'cbo', 'rfc', 'lcom', 'ca', 'ce', 'npm', 'lcom3', 'loc', 'dam', 'moa', 'mfa', 'cam', 'ic', 'cbm',
         'amc', 'max_cc', 'avg_cc']
 slog = lambda a: np.sign(a) * np.log1p(np.abs(a))
 
 
 def table():
+    global VERS, TR, VA, TE
+    VERS = VERS_OF[PROJECT]; TR, VA, TE = VERS[:-2], [VERS[-2]], VERS[-1]
     fr = []
     for v in VERS:
-        d = pd.read_csv(ROOT / 'data_csv' / 'ant' / f'ant-{v}.csv'); d['version'] = v; d['row'] = range(len(d)); fr.append(d)
+        d = pd.read_csv(ROOT / 'data_csv' / PROJECT / f'{PROJECT}-{v}.csv'); d['version'] = v; d['row'] = range(len(d)); fr.append(d)
     d = pd.concat(fr, ignore_index=True); d['y'] = (d['bug'] > 0).astype(int)
     d[FEAT] = slog(d[FEAT].astype(float)); d['loc_raw'] = np.expm1(d['loc'].abs())
     one = d.drop_duplicates(['name', 'version']).set_index(['name', 'version'])[FEAT]
@@ -49,7 +53,7 @@ def table():
             d[[f'd1_{f}' for f in FEAT]] = np.where(ok[:, None], d[FEAT].to_numpy() - P, 0); P1, ok1 = P, ok
         else:
             d[[f'd2_{f}' for f in FEAT]] = np.where((ok & ok1)[:, None], P1 - P, 0)
-    g = pd.read_csv(ROOT / 'data_csv' / 'git' / 'ant.csv', dtype={'version': str}).drop_duplicates(['name', 'version'])
+    g = pd.read_csv(ROOT / 'data_csv' / 'git' / f'{PROJECT}.csv', dtype={'version': str}).drop_duplicates(['name', 'version'])
     d = d.merge(g, on=['name', 'version'], how='left')
     gcols = [c for f in FAMILIES.values() for c in f] + ['matched']
     d[gcols] = d[gcols].fillna(0)
@@ -60,6 +64,9 @@ def table():
 
 
 def main():
+    global PROJECT
+    if len(sys.argv) > 2 and sys.argv[1] == '--project':
+        PROJECT = sys.argv[2]
     t0 = time.time(); d = table(); VAR = [f'd1_{f}' for f in FEAT] + [f'd2_{f}' for f in FEAT] + ['new_1', 'new_2']
     fam = {k: v + (['matched'] if k != 'activite' else []) for k, v in FAMILIES.items()}
     allg = [c for f in FAMILIES.values() for c in f] + ['matched']
@@ -100,16 +107,17 @@ def main():
     new = te['new_1'].to_numpy() == 1
     sub = {k: {'AP_nouvelles': ap_(p[new], y[new]), 'AP_anciennes': ap_(p[~new], y[~new])} for k, p in P.items()}
     out = ROOT / 'results' / 'git_ablation'; out.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out / 'ant_full_test_scores.npz', names=te['name'].to_numpy(), y=y, loc=loc, new=new, **{k.replace('|', '__'): v for k, v in P.items()})
-    (out / 'ant_full.json').write_text(json.dumps({'C5_base': base, 'tuning': tuning, 'test': rows, 'pairs': pairs, 'by_age': sub,
+    np.savez_compressed(out / f'{PROJECT}_full_test_scores.npz', names=te['name'].to_numpy(), y=y, loc=loc, new=new, **{k.replace('|', '__'): v for k, v in P.items()})
+    (out / f'{PROJECT}_full.json').write_text(json.dumps({'C5_base': base, 'tuning': tuning, 'test': rows, 'pairs': pairs, 'by_age': sub,
                                                    'n_test': int(len(y)), 'defective': int(y.sum()), 'new_classes': int(new.sum()),
                                                    'defective_new': int(y[new].sum()), 'seconds': round(time.time() - t0)}, indent=1))
     fr = lambda x, sg=False: (f'{x:+.3f}' if sg else f'{x:.3f}').replace('.', ',')
     order = ['C1', 'C2', 'C3', 'C4', 'C5'] + [f'+{k}' for k in FAMILIES] + ['tout'] + [f'tout-{k}' for k in FAMILIES]
-    md = [f'# Étape 3b — ablation Git sur toutes les classes d\'Ant 1.7 ({len(y)} classes, {int(y.sum())} défectueuses ; '
+    md = [f'# Étape 3b — ablation Git sur toutes les classes de {PROJECT} {TE} ({len(y)} classes, {int(y.sum())} défectueuses ; '
           f'{int(new.sum())} nouvelles, dont {int(y[new].sum())} défectueuses)', '',
-          f'Entraînement 1.3–1.5, validation 1.6, test 1.7. C5 part de {base}. Écarts appariés contre C1, sauf « tout − famille » '
-          '(contre « tout »). AP nouv. / anc. : AP sur les classes nouvelles en 1.7 et sur les autres. Généré par `python git_ablation_full.py`.', '']
+          f'Entraînement {TR[0]}–{TR[-1]}, validation {VA[0]}, test {TE}. C5 part de {base}. Écarts appariés contre C1, sauf « tout − famille » '
+          '(contre « tout »). AP nouv. / anc. : AP sur les classes nouvelles dans la version de test et sur les autres. '
+          f'Généré par `python git_ablation_full.py --project {PROJECT}`.', '']
     for m in ['LR', 'ET', 'RF']:
         md += [f'## {m}', '', '| Config. | AP | AP nouv. / anc. | R@10 % LOC | R@20 % LOC | R@30 % LOC | Popt | ΔAP (p) | ΔR@20 (p) | ΔPopt (p) |',
                '|---|---|---|---|---|---|---|---|---|---|']
@@ -119,7 +127,7 @@ def main():
             md.append(f"| {c} | {fr(r['AP'])} | {fr(sub[k]['AP_nouvelles'])} / {fr(sub[k]['AP_anciennes'])} | {fr(r['R@10'])} | "
                       f"{fr(r['R@20'])} | {fr(r['R@30'])} | {fr(r['Popt'])} | {dd} |")
         md.append('')
-    (ROOT / 'GIT_ABLATION_ANT_FULL.md').write_text('\n'.join(md), encoding='utf-8'); print('\n'.join(md)); print(f'{round(time.time() - t0)}s')
+    (ROOT / f'GIT_ABLATION_{PROJECT.upper()}_FULL.md').write_text('\n'.join(md), encoding='utf-8'); print('\n'.join(md)); print(f'{round(time.time() - t0)}s')
 
 
 if __name__ == '__main__':

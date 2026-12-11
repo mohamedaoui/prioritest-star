@@ -89,6 +89,31 @@ Tableau complet : [`GIT_ABLATION_ANT_FULL.md`](GIT_ABLATION_ANT_FULL.md). Relanc
 5. **Pourquoi l'effet n'apparaissait pas sur les fenêtres** : sur des classes anciennes et stables, l'historique
    varie peu ; sur la population complète, il distingue les classes actives des classes figées.
 
+## Confirmation sur Camel (toutes les classes de Camel 1.6)
+
+Extraction Git sur l'historique d'Apache Camel jusqu'à la version 1.6 (2 994 commits) ; 96,7 à 100 % des classes
+retrouvées. Entraînement 1.0–1.2, validation 1.4, test 1.6 (965 classes, 188 défectueuses, 108 nouvelles dont 17
+défectueuses). Tableau complet : [`GIT_ABLATION_CAMEL_FULL.md`](GIT_ABLATION_CAMEL_FULL.md) ; relancer :
+`python git_ablation_full.py --project camel`.
+
+| Configuration | LR : AP (ΔAP, p) | ExtraTrees : AP (ΔAP, p) | Random Forest : AP (ΔAP, p) |
+|---|---|---|---|
+| C1 statiques | 0,371 | 0,424 | 0,379 |
+| C2 + variations | 0,344 (−0,027 ; 0,21) | 0,447 (+0,023 ; 0,19) | 0,386 (+0,007 ; 0,78) |
+| **C3 + Git** | **0,421 (+0,050 ; 0,010)** | **0,499 (+0,075 ; 0,002)** | **0,471 (+0,092 ; 0,001)** |
+| C4 + variations + Git | 0,364 (−0,007 ; 0,81) | 0,441 (+0,017 ; 0,49) | 0,412 (+0,033 ; 0,25) |
+| C5 = C3 + défauts antérieurs + ownership | 0,409 (+0,038 ; 0,085) | 0,469 (+0,045 ; 0,024) | 0,456 (+0,077 ; 0,002) |
+
+- **Le gain de Git se confirme** : +0,050 à +0,092 d'AP (p ≤ 0,01) avec les trois classifieurs.
+- **L'activité est de nouveau une famille utile** (+0,031 à +0,070, p ≤ 0,024). Sur Camel, les développeurs (LR, RF)
+  et la **co-modification** (ExtraTrees +0,050, RF +0,079, p < 0,001) aident aussi. La co-modification donne le
+  seul gain significatif de rappel à 20 % des LOC de toute l'étude (ExtraTrees : +0,032, p = 0,03).
+- **Différences avec Ant** : les variations entre versions n'aident pas sur Camel, et les ajouter à Git (C4) annule
+  une partie du gain. Les défauts antérieurs n'apportent rien sur Camel.
+- **Conclusion sur deux projets** : les variables Git, surtout l'activité, améliorent nettement la détection ; leur
+  effet sous budget reste faible. La meilleure combinaison dépend du projet (C4 sur Ant, C3 sur Camel), d'où
+  l'intérêt d'une fusion qui pondère les sources classe par classe (étape 4).
+
 ## Ce qu'il faut faire ensuite
 
 - Confirmer sur un second projet : cloner Apache Camel et relancer les deux scripts (seuls les tags changent).
