@@ -1,0 +1,1047 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+% ============================================================ Paquets
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage[english]{babel}}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../figures/}}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{pgfplots.groupplots}
+\usepackage{cite}
+\usepackage{url}
+\AtBeginDocument{\renewcommand{\IEEEkeywordsname}{Mots-clés}}
+% Placement des flottants : moins de blancs en bas de colonne
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+% Couleurs du modèle : titre et intertitres en bleu
+\definecolor{ieeeblue}{HTML}{1F4E79}
+\definecolor{boxblue}{HTML}{DCEBF7}
+\definecolor{boxgreen}{HTML}{DFF0E3}
+\definecolor{boxviolet}{HTML}{E9E1F5}
+\definecolor{boxorange}{HTML}{FCE8D0}
+\definecolor{seriesblue}{HTML}{257DE0}
+\definecolor{seriesorange}{HTML}{F47230}
+\newcommand{\sect}[1]{\section{\textcolor{ieeeblue}{#1}}}
+\newcommand{\subsect}[1]{\subsection{\textcolor{ieeeblue}{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+
+\begin{document}
+
+\title{\textcolor{ieeeblue}{PRIORITEST-STAR : priorisation des classes Java à risque de défaut.\\
+Modèle à deux vues, historique Git et validation progressive sur huit projets}}
+
+\author{\IEEEauthorblockN{Ayman El Garnaoui, Mohamed Aouijil, Abdelghafour Mikali, Diae-Eddine Abou Ameur}
+\IEEEauthorblockA{École Marocaine des Sciences de l'Ingénieur (EMSI) Marrakech\\
+Filière Informatique et Réseaux, option Data \& IA -- 2026/2027\\
+Encadrement : Mme Oumayma Ouedrhiri\\
+Rapport final -- décembre 2026}}
+
+\maketitle
+
+% ------------------------------------------------------------ Résumé
+\begin{abstract}
+Le budget de test étant limité, une équipe doit choisir quelles classes inspecter en priorité. PRIORITEST-STAR classe
+les classes Java d'une version selon leur risque de contenir un défaut. Le modèle de départ, STAR, combine une vue
+temporelle (20 métriques sur trois versions, encodées par un réseau convolutif temporel) et une vue structurelle (le
+graphe des \code{import}, encodé par GraphSAGE), fusionnées selon leur accord cosinus et entraînées avec une perte
+contrastive InfoNCE. Sur PROMISE, avec un protocole chronologique, un réglage égal pour tous les modèles et des tests
+appariés, STAR fait jeu égal avec une régression logistique sur Ant et la dépasse en précision moyenne (AP) sur Camel
+($+0{,}056$ à $+0{,}091$), sans gain au rappel sous budget. Suivant les remarques de l'encadrante, les améliorations
+ont ensuite été validées une à une. (1) Les tableaux ont été corrigés. (2) La méthode de Rhazi et al., reproduite sur
+nos partitions, est meilleure sur Ant et moins bonne sur Camel. (3) Le TCN n'apporte pas plus que de simples
+variations entre versions ; l'historique Git, surtout l'activité de modification, améliore nettement la détection sur
+toutes les classes ($+0{,}04$ à $+0{,}09$ d'AP, $p\le0{,}01$) ; pour le graphe, des descripteurs simples valent mieux
+que GraphSAGE. (4) Une fusion adaptative à trois vues avec contraste supervisé n'apporte aucun gain mesurable. (5) Sur
+six projets réservés, évalués selon un protocole fixé à l'avance, aucun modèle ne bat de façon fiable la régression
+logistique, mais l'enrichissement améliore ExtraTrees en moyenne ($+0{,}025$ d'AP). Trier les classes par risque par
+ligne de code reste le levier le plus fort : 2,5 fois plus de défauts trouvés à budget égal. Un tableau de bord rend
+ces modèles utilisables et explique chaque prédiction.
+\end{abstract}
+
+\begin{IEEEkeywords}
+prédiction de défauts logiciels, priorisation des tests, historique Git, graphe de dépendances, fusion de vues,
+apprentissage contrastif, évaluation sensible à l'effort, validation multi-projets.
+\end{IEEEkeywords}
+
+% ------------------------------------------------------------ I. Introduction
+\sect{Introduction}
+Un défaut découvert tard dans le cycle de développement coûte cher, et une équipe ne peut pas tester toutes les classes
+avec le même soin. La \emph{prédiction de défauts} oriente l'effort de test vers les classes les plus susceptibles d'être
+défectueuses à partir de mesures du code~\cite{menzies2007}. Deux difficultés rendent le problème plus exigeant qu'une
+simple classification. D'abord, il s'agit d'un \emph{classement sous budget} : les grandes classes sont plus souvent
+défectueuses, mais elles coûtent aussi plus cher à inspecter~\cite{mende2010,kamei2013}. Ensuite, une classe a un
+\emph{historique} (l'évolution de ses métriques et de ses modifications) et une \emph{position} dans l'architecture
+(les classes qu'elle importe).
+
+\begin{figure}[t]
+\centering
+\fcolorbox{black!15}{white}{\includegraphics[width=0.96\columnwidth]{dashboard_verdict.png}}
+\caption{Tableau de bord développé, pour une classe très complexe (\texttt{PipelineScheduler}) : verdict «~RISQUÉ~»
+(probabilité de bug de 65\,\%, seuil 41\,\%) et les cinq métriques qui ont le plus pesé d'après leurs valeurs SHAP.}
+\label{fig:dashboard}
+\end{figure}
+
+\subsect{Questions de recherche}
+Le projet répond à cinq questions, dans l'ordre fixé par la fiche de remarques de l'encadrante :
+\begin{itemize}
+  \item \textbf{QR1} -- Une fusion de la vue temporelle et de la vue structurelle, guidée par leur accord et renforcée
+        par un alignement contrastif, améliore-t-elle le classement des classes défectueuses ?
+  \item \textbf{QR2} -- Comment se compare-t-elle à la méthode de Rhazi et al.~\cite{rhazi2026}, sur les mêmes données
+        et avec le même protocole ?
+  \item \textbf{QR3} -- Le TCN apporte-t-il plus que de simples variations entre versions ? L'historique Git et le
+        graphe d'imports apportent-ils une information utile ?
+  \item \textbf{QR4} -- Une fusion adaptative des vues, avec contraste supervisé, fait-elle mieux qu'une fusion simple ?
+  \item \textbf{QR5} -- Les conclusions tiennent-elles sur des projets qui n'ont servi à aucun choix ?
+\end{itemize}
+
+\subsect{Contributions}
+Notre travail apporte : (i) le modèle STAR à deux vues et son ablation contrôlée ; (ii) un protocole chronologique sans
+fuite, où chaque modèle reçoit le même budget de réglage sur la seule validation ; (iii) une reproduction de Rhazi et
+al.\ sur nos partitions ; (iv) l'extraction de variables Git et du graphe d'imports pour huit projets Apache, datées
+avant chaque version ; (v) une confirmation sur six projets réservés selon un protocole versionné avant les résultats ;
+(vi) une application de priorisation sous budget et un tableau de bord qui prédit et explique le risque d'une classe
+Java (figure~\ref{fig:dashboard}).
+
+
+% ------------------------------------------------------------ II. État de l'art
+\sect{État de l'art}
+\subsect{Métriques et classifieurs}
+La suite de Chidamber et Kemerer~\cite{ck1994} et ses extensions~\cite{jureczko2010} fournissent les 20 métriques du
+jeu PROMISE. Lessmann et al.~\cite{lessmann2008} observent que les écarts entre bons classifieurs sont souvent faibles,
+et Tantithamthavorn et al.~\cite{tantithamthavorn2016} montrent que le réglage des hyperparamètres modifie le classement
+des méthodes : une référence simple et bien réglée est indispensable.
+
+\subsect{Similarité, graphes et effort}
+Rhazi et al.~\cite{rhazi2026} apprennent la similarité \emph{entre classes} par attention inter-échantillons et vote des
+plus proches voisins, avec un découpage aléatoire au sein d'une version et un F1 pondéré. Zimmermann et
+Nagappan~\cite{zimmermann2008} exploitent les graphes de dépendances ; GraphSAGE~\cite{hamilton2017} en apprend des
+représentations. Les TCN~\cite{bai2018} modélisent de courtes séquences, InfoNCE~\cite{oord2018} aligne des vues, et
+RankNet~\cite{burges2005} apprend un ordre. Mende et Koschke~\cite{mende2010} et Kamei et al.~\cite{kamei2013}
+évaluent les modèles en tenant compte de l'effort d'inspection.
+
+\begin{table}[t]
+\centering
+\caption{Synthèse des travaux étudiés}
+\label{tab:sota}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}@{}}
+\toprule
+Travail & Approche & Apport pour notre étude \\
+\midrule
+Lessmann~\cite{lessmann2008} & 22 classifieurs & Références simples fortes \\
+Rhazi~\cite{rhazi2026} & Similarité entre classes & Principe des similarités \\
+Zimmermann~\cite{zimmermann2008} & Graphe de dépendances & Vue structurelle \\
+Kamei~\cite{kamei2013} & Évaluation par effort & Métrique $P_{\mathrm{opt}}$ \\
+\textbf{STAR} & Deux vues d'une même classe, fusion par accord & Protocole et ablation contrôlés \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsect{Positionnement}
+STAR reprend le principe d'apprentissage des similarités, mais la similarité relie deux vues d'une \emph{même} classe et
+sert à guider leur fusion ; ce n'est pas une reproduction de~\cite{rhazi2026}. L'évaluation est chronologique et
+sensible à l'effort.
+
+% ------------------------------------------------------------ III. Données
+\sect{Données et protocole}
+\subsect{Jeu PROMISE et fenêtres}
+Pour une version cible $v_t$, une \emph{fenêtre stricte} réunit les classes présentes en $v_{t-2}$, $v_{t-1}$ et $v_t$ :
+l'entrée temporelle est $X\in\mathbb{R}^{N\times3\times20}$, le label vaut 1 si la classe a au moins un défaut en $v_t$,
+le graphe contient une arête $(i,j)$ si $i$ importe $j$, et le coût d'inspection est le nombre de lignes de code (LOC).
+La normalisation est ajustée sur la seule fenêtre d'entraînement (tableau~\ref{tab:data}).
+
+\begin{table}[t]
+\centering
+\caption{Fenêtres utilisées ($N$ : classes ; $P$ : défectueuses)}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Projet & Rôle (version) & $N$ & $P$ & \% déf. \\
+\midrule
+Ant   & entraînement (1.5) & 118 & 20  & 16,9 \\
+Ant   & validation (1.6)   & 167 & 60  & 35,9 \\
+Ant   & test (1.7)         & 292 & 102 & 34,9 \\
+Camel & entraînement (1.4) & 252 & 57  & 22,6 \\
+Camel & test (1.6)         & 565 & 127 & 22,5 \\
+POI   & entraînement (2.5) & 224 & 153 & 68,3 \\
+POI   & test (3.0)         & 311 & 202 & 65,0 \\
+JEdit & test (4.3)         & 179 & 5   & 2,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsect{Protocole sans fuite}
+Il s'agit d'une \emph{détection} des défauts de la version observée, non d'une prédiction de la version suivante. Tous
+les choix (époque, poids des pertes, seuil, mélange) sont faits sur la validation, puis le test est évalué une seule fois.
+Quatre tests automatiques vérifient que les scripts de recherche n'ouvrent jamais la version de test. La
+figure~\ref{fig:pipeline} résume la chaîne de traitement.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=2.2mm,
+  st/.style={draw=ieeeblue!70, fill=boxblue, rounded corners=2pt, minimum width=5.6cm, minimum height=5.2mm,
+             font=\footnotesize, align=center},
+  ar/.style={-{Stealth[length=1.6mm]}, ieeeblue!80}]
+  \node[st] (a) {Archive PROMISE : métriques, labels, sources Java};
+  \node[st, below=of a] (b) {Fenêtres de 3 versions, graphe d'imports, LOC};
+  \node[st, below=of b] (c) {Normalisation ajustée sur l'entraînement};
+  \node[st, below=of c] (d) {Réglage sur la validation seule (test non chargé)};
+  \node[st, below=of d] (e) {Réentraînement sur entraînement + validation, 10 graines};
+  \node[st, below=of e, fill=boxgreen, draw=green!50!black] (f) {Test unique, bootstrap et tests appariés};
+  \node[st, below=of f, fill=boxgreen, draw=green!50!black] (g) {Tri par risque / LOC et application Top-$k$};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f,f/g} \draw[ar] (\u) -- (\v);
+\end{tikzpicture}
+\caption{Chaîne de traitement et protocole d'évaluation.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsect{Deux populations et projets réservés}
+Les fenêtres strictes excluent les classes nouvelles. À partir de l'étape~3, nous évaluons aussi sur \emph{toutes} les
+classes de la version de test : Ant 1.3--1.5 / 1.6 / 1.7 (745 classes, 166 défectueuses, 395 nouvelles) et Camel
+1.0--1.2 / 1.4 / 1.6 (965 classes, 188 défectueuses, 108 nouvelles). Six autres projets PROMISE sont \emph{réservés}
+à la confirmation finale (tableau~\ref{tab:reserved}) ; ils n'ont servi à aucun choix. L'historique Git de chaque
+projet est reconstruit à partir des tags officiels Apache. Ivy et Lucene sont écartés faute de tags correspondant aux
+versions PROMISE.
+
+\begin{table}[t]
+\centering
+\caption{Projets réservés à la confirmation (version de test, toutes les classes). Git : part des classes dont le
+source est retrouvé au tag.}
+\label{tab:reserved}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Projet & Entr. / val. / test & $N$ & \% déf. & Git \\
+\midrule
+Xalan    & 2.4--2.5 / 2.6 / 2.7  & 909 & 98,8 & 99\,\% \\
+Xerces   & 1.1--1.2 / 1.3 / 1.4.4 & 588 & 74,3 & 35\,\% \\
+POI      & 1.5--2.0 / 2.5 / 3.0  & 442 & 63,6 & 99\,\% \\
+Synapse  & 1.0 / 1.1 / 1.2       & 256 & 33,6 & 100\,\% \\
+Velocity & 1.4 / 1.5 / 1.6       & 229 & 34,1 & 100\,\% \\
+Log4j    & 1.0 / 1.1 / 1.2       & 205 & 92,2 & 83\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ------------------------------------------------------------ IV. Architecture
+\sect{Architecture proposée}
+\subsect{Deux encodeurs}
+La vue temporelle passe dans deux convolutions 1D causales (noyau 2, dilatations 1 et 2, 32 canaux) : la sortie à la
+version $t$ ne voit que les versions $\le t$, et le dernier état donne $z_T\in\mathbb{R}^{32}$. La vue structurelle
+part des métriques de $v_t$ et applique deux agrégations \emph{mean} sur le graphe d'imports pour obtenir
+$z_S\in\mathbb{R}^{32}$ (figure~\ref{fig:archi}).
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=3mm and 4mm,
+  bx/.style={draw=#1!60!black, fill=#1, rounded corners=2pt, align=center, font=\scriptsize,
+             minimum height=7mm, inner sep=2pt},
+  ar/.style={-{Stealth[length=1.5mm]}, black!65}]
+  \node[bx=boxblue] (h) {Historique\\ $3\times20$};
+  \node[bx=boxblue, right=of h] (tcn) {TCN causal\\ dil. 1, 2};
+  \node[bx=boxblue, right=of tcn] (zt) {$z_T$};
+  \node[bx=boxorange, below=6mm of h] (g) {Graphe\\ d'imports};
+  \node[bx=boxorange, right=of g] (sage) {GraphSAGE\\ 2 couches};
+  \node[bx=boxorange, right=of sage] (zs) {$z_S$};
+  \node[bx=boxviolet, right=5mm of $(zt)!0.5!(zs)$] (fus) {Fusion\\ $\alpha z_T+\beta z_S$\\ guidée par\\ $\cos(z_T,z_S)$};
+  \node[bx=boxgreen, right=of fus, yshift=5mm] (r) {Risque\\ (BCE)};
+  \node[bx=boxgreen, right=of fus, yshift=-5mm] (k) {Rang\\ (RankNet)};
+  \draw[ar] (h)--(tcn); \draw[ar] (tcn)--(zt); \draw[ar] (g)--(sage); \draw[ar] (sage)--(zs);
+  \draw[ar] (zt)--(fus); \draw[ar] (zs)--(fus); \draw[ar] (fus)--(r); \draw[ar] (fus)--(k);
+  \draw[{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]}, dashed, black!50] (zt)--node[right,font=\tiny]{InfoNCE}(zs);
+\end{tikzpicture}}
+\caption{Architecture STAR : la flèche pointillée indique la perte contrastive inter-vues.}
+\label{fig:archi}
+\end{figure}
+
+\subsect{Fusion guidée par la similarité}
+L'accord entre les vues est $a_i=\cos(z_T^{(i)},z_S^{(i)})$. Un MLP produit les poids de fusion
+\begin{equation}
+(\alpha_i,\beta_i)=\mathrm{softmax}\big(\mathrm{MLP}([z_T^{(i)},z_S^{(i)},a_i])\big),
+\end{equation}
+puis la représentation fusionnée est $z_i=\alpha_i z_T^{(i)}+\beta_i z_S^{(i)}$.
+Deux têtes linéaires donnent un logit de risque $r_i$ et un score de classement $s_i$. La tête $s_i$ n'est
+entraînée et utilisée que dans la variante A6 (RankNet) ; dans toutes les autres variantes, et pour tous les tableaux
+de résultats, le score de risque est la probabilité $p_i=\sigma(r_i)$, moyennée sur les 10 graines. Le modèle compte
+12\,644 paramètres et s'entraîne sur CPU en quelques secondes.
+
+% ------------------------------------------------------------ V. Fondements théoriques
+\sect{Fondements théoriques}
+\subsect{Agrégation sur le graphe}
+Pour la couche $l$, avec $\mathcal{N}(i)$ les classes importées par $i$ :
+\begin{equation}
+h_i^{(l+1)}=\mathrm{ReLU}\Big(W_s^{(l)}h_i^{(l)}+W_n^{(l)}\frac{1}{|\mathcal{N}(i)|}\sum_{j\in\mathcal{N}(i)}h_j^{(l)}\Big).
+\end{equation}
+
+\subsect{Fonction de perte}
+L'InfoNCE de température $\tau$ prend $(z_T^{(i)},z_S^{(i)})$ comme paire positive ; les autres classes de la
+même version d'entraînement sont les négatifs. Avec $c_{ij}=\cos(z_T^{(i)},z_S^{(j)})/\tau$, le code
+(\code{cross\_view\_infonce}) moyenne les deux directions, temporelle$\to$structurelle et inverse :
+\begin{equation}
+\mathcal{L}_{\mathrm{NCE}}=-\frac{1}{2N}\sum_{i=1}^{N}\Big[\log\frac{e^{c_{ii}}}{\sum_{j}e^{c_{ij}}}
++\log\frac{e^{c_{ii}}}{\sum_{j}e^{c_{ji}}}\Big].
+\end{equation}
+RankNet compare des paires (défectueuse $i$, saine $j$) de la même version :
+\begin{equation}
+\mathcal{L}_{\mathrm{Rank}}=\frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}}\log\big(1+e^{-(s_i-s_j)}\big).
+\end{equation}
+La perte totale, avec une entropie croisée pondérée par $w_+=N_-/N_+$, est
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{BCE}}+\lambda_c\,\mathcal{L}_{\mathrm{NCE}}+\lambda_r\,\mathcal{L}_{\mathrm{Rank}}.
+\end{equation}
+
+\subsect{Évaluation sensible à l'effort}
+Les classes sont inspectées par ordre de densité de risque $p_i/\mathrm{LOC}_i$. $P_{\mathrm{opt}}$ normalise l'aire sous
+la courbe «~défauts trouvés en fonction de la part de code inspectée~»~\cite{kamei2013} :
+\begin{equation}
+P_{\mathrm{opt}}=1-\frac{\Delta_{\mathrm{opt}}-\Delta_{\mathrm{m}}}{\Delta_{\mathrm{opt}}-\Delta_{\mathrm{pire}}},
+\end{equation}
+où $\Delta$ désigne l'aire sous la courbe de l'ordre optimal, du modèle et du pire ordre (1 = oracle, 0,5 $\approx$
+hasard). La précision moyenne (AP) mesure la détection. Les incertitudes sont estimées par bootstrap sur les
+classes~\cite{efron1993}, et les comparaisons par bootstrap apparié et test de Wilcoxon~\cite{wilcoxon1945}.
+
+% ------------------------------------------------------------ VI. Résultats
+\sect{Résultats du modèle STAR}
+\subsect{Ablation à réglage égal sur Ant}
+Chaque modèle reçoit la même grille de réglage sur Ant 1.6, puis est testé une fois sur Ant 1.7
+(tableau~\ref{tab:fair}). Tous les scores sont la probabilité moyenne des 10 graines ; les écarts sont appariés
+(bootstrap sur les 292 classes, 2\,000 tirages). Aucune étape de l'ablation n'a d'effet significatif sur l'AP, le rappel
+à 20\,\% des LOC ou $P_{\mathrm{opt}}$. RankNet baisse l'AP de $0{,}009$ (A5$\to$A6) : cet écart est régulier d'une
+graine à l'autre (Wilcoxon sur 10 graines, $p=0{,}049$), mais pas significatif sur les classes ($p=0{,}40$) ; RankNet est
+conservé comme ablation. En classement sensible à l'effort, Random Forest ($+0{,}036$ de $P_{\mathrm{opt}}$,
+$p=0{,}007$), ExtraTrees ($+0{,}024$, $p<0{,}001$) et le mélange STAR + LR + ET ($+0{,}008$, $p=0{,}006$) dépassent la
+régression logistique ; aucun écart de rappel à 20\,\% des LOC n'est significatif.
+
+\begin{table}[t]
+\centering
+\caption{Ant 1.7 (292 classes, 102 défectueuses), réglage égal, probabilité moyenne de 10 graines.
+$\Delta$AP : écart apparié contre LR. R@20 : rappel des classes défectueuses à 20\,\% des LOC.}
+\label{tab:fair}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Modèle & AP & $\Delta$AP vs LR ($p$) & R@20 & $P_{\mathrm{opt}}$ \\
+\midrule
+A2 TCN + BCE            & 0,802 & $+0{,}003$ (0,79) & 0,284 & 0,709 \\
+A3 + graphe             & 0,801 & $+0{,}003$ (0,80) & 0,294 & 0,714 \\
+A4 + fusion cosinus     & 0,805 & $+0{,}007$ (0,61) & 0,294 & 0,717 \\
+A5 + InfoNCE            & 0,805 & $+0{,}007$ (0,61) & 0,294 & 0,718 \\
+A6 + RankNet            & 0,796 & $-0{,}002$ (0,91) & 0,275 & 0,711 \\
+Régression logistique   & 0,798 & --- & 0,324 & 0,714 \\
+Random Forest           & \textbf{0,810} & $+0{,}012$ (0,49) & 0,363 & \textbf{0,750} \\
+ExtraTrees              & 0,807 & $+0{,}009$ (0,50) & \textbf{0,373} & 0,738 \\
+Mélange STAR + LR + ET  & 0,807 & $+0{,}009$ (0,27) & 0,333 & 0,721 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsect{Le mélange STAR + LR + ET}
+Le «~mélange~» est un ensemble simple de trois modèles qui notent les mêmes classes :
+\begin{itemize}
+  \item \textbf{STAR} (variante A6) : moyenne des scores de 10 réseaux entraînés avec 10 graines ;
+  \item \textbf{LR} : régression logistique, classes équilibrées ;
+  \item \textbf{ET} : ExtraTrees, 500 arbres «~extrêmement aléatoires~», classes équilibrées.
+\end{itemize}
+LR et ET reçoivent les 20 métriques de la version cible et leur variation depuis la version précédente ; leur
+hyperparamètre ($C$ pour LR, taille minimale des feuilles pour ET) est choisi sur la validation. Chaque score est
+d'abord converti en rang normalisé dans $[0,1]$, puis les trois rangs sont moyennés :
+\begin{equation}
+s_i^{\text{mél}}=\tfrac13\big(\mathrm{rang}(s_i^{\mathrm{STAR}})+\mathrm{rang}(s_i^{\mathrm{LR}})
++\mathrm{rang}(s_i^{\mathrm{ET}})\big).
+\end{equation}
+Le passage par les rangs rend les trois échelles comparables. Pour le tri par densité de risque, où il faut une
+probabilité et non un rang, on moyenne les probabilités. L'intérêt est la \emph{diversité} : un réseau à deux vues,
+un modèle linéaire et un ensemble d'arbres ne font pas les mêmes erreurs, et leur moyenne lisse les erreurs de
+chacun. Le gain est faible mais régulier : $+0{,}008$ de $P_{\mathrm{opt}}$ sur Ant ($p=0{,}006$), et sur Camel
+$+0{,}066$ d'AP ($p=0{,}006$) et $+0{,}020$ de $P_{\mathrm{opt}}$ ($p=0{,}010$), sans gain de rappel à
+20\,\% des LOC. C'était le modèle recommandé à l'issue de cette première phase ; la validation sur six
+projets réservés (section~\ref{sec:valid}) montre qu'il ne se généralise pas mieux que la régression logistique.
+
+\subsect{Effort d'inspection}
+Trié par risque brut, le modèle fait moins bien que le hasard à budget fixé, car les classes défectueuses sont beaucoup
+plus grandes (médiane de 517 LOC contre 104). Trier par densité de risque trouve 2,5 fois plus de défauts à 20\,\% du
+code (0,33 contre 0,13, figure~\ref{fig:budget}). Intégrer l'effort directement dans la perte n'apporte rien de plus :
+le poids appris sur $\log\mathrm{LOC}$ converge vers 1, soit la même règle.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{budget_recall.png}
+\caption{Défauts trouvés en fonction de la part de code inspectée (Ant 1.7) : tri par densité de risque contre tri par
+risque brut.}
+\label{fig:budget}
+\end{figure}
+
+\subsect{Généralisation à Camel, POI et JEdit}
+Réglé à l'intérieur de sa version d'entraînement, STAR dépasse la régression logistique en AP sur Camel
+(tableau~\ref{tab:camel}), et ce dès le TCN seul (A2, $+0{,}056$, $p=0{,}047$). Les étapes suivantes de l'ablation ne
+sont pas significatives en AP (A2$\to$A3 : $+0{,}025$ [$-0{,}022$ ; $+0{,}075$], $p=0{,}30$). Sous budget, aucun modèle
+ne dépasse la régression logistique au rappel à 20\,\% des LOC. RankNet dégrade de nouveau (A5$\to$A6 : $-0{,}038$
+d'AP, $p=0{,}007$ ; $-0{,}108$ de $P_{\mathrm{opt}}$, $p<0{,}001$). Sur POI, avec les réglages
+d'Ant, les variantes avec graphe s'effondrent, mais STAR entraîné avec les autres projets y est le meilleur modèle
+(AP 0,920) ; il exploite mieux qu'une régression logistique les données d'autres projets (Ant, POI). JEdit 4.3, avec
+5 défauts, n'est pas interprétable.
+
+\begin{table}[t]
+\centering
+\caption{Camel 1.6 (565 classes, 127 défectueuses), réglage interne à Camel 1.4, probabilité moyenne de 10 graines.
+$\Delta$AP : écart apparié contre LR. R@20 : rappel à 20\,\% des LOC.}
+\label{tab:camel}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Modèle & AP & $\Delta$AP vs LR ($p$) & R@20 & $P_{\mathrm{opt}}$ \\
+\midrule
+A2 TCN + BCE           & 0,507 & $+0{,}056$ (0,047) & \textbf{0,567} & 0,810 \\
+A3 + graphe            & 0,533 & $+0{,}081$ (0,015) & 0,528 & 0,796 \\
+A4 + fusion cosinus    & \textbf{0,542} & $\mathbf{+0{,}091}$ \textbf{(0,007)} & 0,528 & 0,777 \\
+A5 + InfoNCE           & 0,539 & $+0{,}087$ (0,002) & 0,520 & \textbf{0,814} \\
+A6 + RankNet           & 0,501 & $+0{,}049$ (0,13) & 0,465 & 0,706 \\
+Régression logistique  & 0,452 & --- & 0,559 & 0,784 \\
+Random Forest          & 0,479 & $+0{,}027$ (0,41) & 0,559 & 0,781 \\
+ExtraTrees             & 0,486 & $+0{,}035$ (0,16) & 0,551 & 0,790 \\
+Mélange STAR + LR + ET & 0,517 & $+0{,}066$ (0,006) & 0,559 & 0,803 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsect{Le graphe d'imports : une piste à confirmer}
+\label{sec:graph_star}
+Sur Camel, une classe isolée dans le graphe d'imports n'est presque jamais défectueuse (1,3\,\% contre 26\,\% pour une
+classe connectée), et l'écart A2$\to$A3 porte sur les classes connectées ($+0{,}052$ d'AP). Sur Ant, ce contraste
+est faible (figure~\ref{fig:graph}). Ce contraste suggère que la connectivité elle-même porte un signal, mais l'apport
+du graphe n'est pas démontré : l'écart apparié A2$\to$A3 n'est significatif ni sur Camel ($p=0{,}30$) ni sur Ant
+($p=0{,}95$). Ce test est fait à l'étape~3c (section~\ref{sec:valid}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=8pt, width=\linewidth, height=4.6cm,
+  ymin=0, ymax=80, ylabel={\footnotesize Classes défectueuses (\%)},
+  symbolic x coords={Ant 1.7, Camel 1.6, POI 3.0}, xtick=data,
+  tick label style={font=\footnotesize}, enlarge x limits=0.25,
+  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west, draw=none, fill=none},
+  nodes near coords, nodes near coords style={font=\tiny},
+  ymajorgrids, grid style={black!10}, axis line style={black!40}]
+\addplot[fill=seriesorange!80, draw=none] coordinates {(Ant 1.7,21.6) (Camel 1.6,1.3) (POI 3.0,55.7)};
+\addplot[fill=seriesblue!80, draw=none] coordinates {(Ant 1.7,36.9) (Camel 1.6,26.0) (POI 3.0,68.1)};
+\legend{Classes isolées, Classes connectées}
+\end{axis}
+\end{tikzpicture}
+\caption{Taux de défauts des classes isolées et connectées dans le graphe d'imports : le contraste est maximal sur
+Camel.}
+\label{fig:graph}
+\end{figure}
+
+\subsect{Amélioration de la fusion}
+Masquer les faux négatifs de l'InfoNCE ou ajouter un contraste supervisé ne change rien. Une régularisation par
+l'entropie de la porte rapproche les poids des deux vues (poids temporel moyen de 0,63 à 0,55) sans perte de
+performance. Des poids proches de 0,5 ne mesurent toutefois pas l'apport de chaque vue : cet apport doit être
+établi par retrait de vue et par des écarts appariés, pas lu dans les poids.
+
+% ------------------------------------------------------------ Validation progressive
+\sect{Validation progressive des améliorations}
+\label{sec:valid}
+La fiche de remarques demande de valider les améliorations une à une avant de passer aux suivantes
+(figure~\ref{fig:steps}). Chaque étape garde les mêmes classes, le même réglage sur une version de validation et des
+écarts appariés (bootstrap sur les classes, 2\,000 tirages). Les résultats défavorables sont rapportés comme les autres.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=4mm,
+  st/.style={draw=ieeeblue!70, fill=boxblue, rounded corners=2pt, text width=3.05cm, minimum height=15mm,
+             font=\footnotesize, align=center},
+  ar/.style={-{Stealth[length=1.8mm]}, ieeeblue!80, thick}]
+  \node[st] (s1) {\textbf{1. Corrections}\\ tableaux recalculés, pertes, conclusions};
+  \node[st, right=of s1] (s2) {\textbf{2. Rhazi et al.}\\ mêmes données, même protocole};
+  \node[st, right=of s2] (s3) {\textbf{3. Données}\\ TCN vs variations, Git, graphe};
+  \node[st, right=of s3] (s4) {\textbf{4. Fusion adaptative}\\ trois vues, SupCon, alignement};
+  \node[st, right=of s4, fill=boxgreen, draw=green!50!black] (s5) {\textbf{5. Confirmation}\\ six projets réservés};
+  \draw[ar] (s1) -- (s2); \draw[ar] (s2) -- (s3); \draw[ar] (s3) -- (s4); \draw[ar] (s4) -- (s5);
+  \node[font=\scriptsize, text=black!60, below=1.5mm of s3] {chaque étape est validée avant la suivante};
+\end{tikzpicture}}
+\caption{Ordre de validation demandé par l'encadrante.}
+\label{fig:steps}
+\end{figure*}
+
+% ---------------- Étape 1
+\subsect{Étape 1 : corrections}
+Quatre corrections ont été faites avant toute nouvelle expérience. (i) Les scores d'ensemble des tableaux étaient des
+rangs moyens : ils sont remplacés par la probabilité moyenne des 10 graines, et tous les tableaux sont recalculés
+(tableaux~\ref{tab:fair} et~\ref{tab:camel}). (ii) L'InfoNCE est écrite sous sa forme symétrique, conforme au code.
+(iii) Les tests portent sur les classes et non sur les graines : l'effet de RankNet sur Ant passe de $p=0{,}049$
+(Wilcoxon sur 10 graines) à $p=0{,}40$ (bootstrap sur 292 classes). (iv) L'apport du graphe est présenté comme une
+piste à confirmer (section~\ref{sec:graph_star}), testée à l'étape~3c. Après correction, aucun modèle ne bat la
+régression logistique au rappel à 20\,\% des LOC.
+
+% ---------------- Étape 2
+\subsect{Étape 2 : reproduction de Rhazi et al.}
+La méthode de~\cite{rhazi2026} a été réimplémentée : projection de chaque métrique en dimension 64, attention entre
+échantillons à 4 têtes, similarité cosinus de Frobenius, perte \emph{cosine embedding} de marge 0,5, SMOTE, et vote
+pondéré des $N$ classes les plus similaires. Elle est évaluée sur les mêmes fenêtres que STAR, avec une partition
+chronologique au lieu du découpage aléatoire de l'article ; $N$ et le nombre d'époques sont choisis sur la validation
+(tableau~\ref{tab:rhazi}).
+
+\begin{table}[t]
+\centering
+\caption{Rhazi et al.\ reproduit sur nos partitions (test, 10 graines).}
+\label{tab:rhazi}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Ant 1.7} & \multicolumn{2}{c}{Camel 1.6} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Modèle & AP & R@20 & AP & R@20 \\
+\midrule
+Régression logistique & 0,798 & 0,324 & 0,452 & \textbf{0,559} \\
+Random Forest         & 0,810 & \textbf{0,363} & 0,479 & \textbf{0,559} \\
+STAR A5               & 0,805 & 0,294 & \textbf{0,539} & 0,520 \\
+Rhazi, 20 métriques   & \textbf{0,828} & \textbf{0,363} & 0,440 & 0,551 \\
+Rhazi, + variations   & 0,800 & 0,314 & 0,374 & 0,543 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Il n'y a pas de gagnant unique. Sur Ant, Rhazi bat STAR A5 au rappel à 20\,\% des LOC ($+0{,}069$, $p=0{,}037$) et en
+$P_{\mathrm{opt}}$ ($+0{,}038$, $p=0{,}039$). Sur Camel, STAR A5 bat Rhazi en AP ($+0{,}098$, $p=0{,}001$). Ajouter les
+variations entre versions dégrade Rhazi sur les deux projets. Sur toutes les classes d'Ant 1.7, Rhazi enrichi par les
+trois vues de l'étape~4 passe de 0,472 à 0,611 d'AP ($+0{,}138$, IC~95\,\% $[+0{,}075;+0{,}190]$, $p<0{,}001$) : le gain
+vient bien des nouvelles informations, mais Rhazi enrichi ne fait que rejoindre la régression logistique (0,609).
+
+% ---------------- Étape 3a
+\subsect{Étape 3a : le TCN contre de simples variations}
+L'encadrante accepte le TCN comme extracteur de caractéristiques, à condition de le comparer à une approche plus
+simple. Quatre configurations ne diffèrent que par les variables temporelles ajoutées aux 20 métriques : aucune (T0),
+les valeurs des deux versions précédentes (T1), les différences $x_t-x_{t-1}$ et $x_{t-1}-x_{t-2}$ (T2), la
+représentation du TCN calculée hors pli (T3). Les classifieurs sont les mêmes pour toutes (tableau~\ref{tab:tcn}).
+
+\begin{table}[t]
+\centering
+\caption{Variables temporelles ajoutées aux 20 métriques (fenêtres strictes, test). Aucun écart au rappel à 20\,\% des
+LOC n'est significatif.}
+\label{tab:tcn}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Ant 1.7} & \multicolumn{2}{c}{Camel 1.6} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Config. & Modèle & AP & R@20 & AP & R@20 \\
+\midrule
+T0 : aucune         & LR & 0,799 & 0,304 & 0,438 & 0,535 \\
+                    & ET & 0,805 & 0,324 & 0,520 & 0,591 \\
+T1 : versions brutes & LR & 0,780 & 0,324 & 0,436 & 0,567 \\
+                    & ET & \textbf{0,816} & \textbf{0,343} & \textbf{0,527} & 0,591 \\
+T2 : différences    & LR & 0,777 & 0,304 & 0,407 & 0,535 \\
+                    & ET & 0,811 & 0,314 & 0,465 & 0,575 \\
+T3 : TCN            & LR & 0,778 & 0,324 & 0,485 & 0,535 \\
+                    & ET & 0,802 & 0,324 & 0,480 & 0,567 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucune variable temporelle n'améliore significativement le rappel à 20\,\% des LOC, et aucune version du TCN ne
+dépasse T0 de façon significative. Les différences explicites dégradent même l'AP sur Camel (Random Forest
+$-0{,}072$, $p=0{,}018$) ; le TCN est seulement moins nuisible qu'elles (T3 contre T2 avec LR : $+0{,}078$ d'AP,
+$p<0{,}001$). Sur des fenêtres de trois versions, l'encodage appris n'apporte rien de plus que les métriques de la
+version cible.
+
+% ---------------- Étape 3b
+\subsect{Étape 3b : enrichissement par l'historique Git}
+Les dépôts Apache d'Ant (10\,269 commits) et de Camel (2\,994 commits) ont été clonés. Pour chaque version, seuls les
+commits antérieurs au tag sont utilisés, ce qui exclut toute fuite vers les défauts comptés par PROMISE. Quatre
+familles de variables sont calculées par classe : \emph{activité} (commits, lignes ajoutées et supprimées, âge,
+inactivité, fréquence), \emph{développeurs} (auteurs, part de l'auteur principal, entropie), \emph{défauts antérieurs}
+(commits correctifs repérés par mots-clés) et \emph{co-modification} (classes modifiées dans les mêmes commits ; les
+commits de plus de 30 fichiers sont ignorés). Plus de 96\,\% des classes sont couvertes.
+
+Sur les fenêtres strictes, aucune configuration Git n'est significative. Sur toutes les classes, l'effet est net
+(figure~\ref{fig:git}) : sur Ant, les variations et Git (C4) améliorent l'AP de $+0{,}043$ (LR), $+0{,}074$ (ExtraTrees)
+et $+0{,}063$ (Random Forest) ; sur Camel, Git seul (C3) l'améliore de $+0{,}050$, $+0{,}075$ et $+0{,}092$. Tous ces écarts
+ont $p\le0{,}01$. L'activité de modification porte le gain sur les deux projets ; la co-modification aide sur Camel
+mais pas sur Ant, et les défauts antérieurs apportent peu. Le gain porte sur la détection plutôt que sur la
+priorisation : un seul écart au rappel à 20\,\% des LOC est significatif (co-modification sur Camel, ExtraTrees
+$+0{,}032$, $p=0{,}03$). Les classes nouvelles restent le point dur (AP $\approx0{,}30$ sur Ant contre 0,75 à 0,80 pour
+les autres).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=7pt, width=\linewidth, height=5cm,
+  ymin=0.3, ymax=0.78, ylabel={\footnotesize AP (toutes les classes)},
+  symbolic x coords={Ant LR, Ant ET, Ant RF, Camel LR, Camel ET, Camel RF}, xtick=data,
+  x tick label style={font=\scriptsize, rotate=25, anchor=east}, y tick label style={font=\scriptsize},
+  /pgf/number format/use comma, enlarge x limits=0.1,
+  legend style={font=\scriptsize, at={(0.5,0.98)}, anchor=north, draw=none, fill=none, legend columns=2},
+  ymajorgrids, grid style={black!10}, axis line style={black!40}]
+\addplot[fill=seriesblue!75, draw=none] coordinates {(Ant LR,0.609) (Ant ET,0.570) (Ant RF,0.565)
+  (Camel LR,0.371) (Camel ET,0.424) (Camel RF,0.379)};
+\addplot[fill=seriesorange!85, draw=none] coordinates {(Ant LR,0.652) (Ant ET,0.644) (Ant RF,0.629)
+  (Camel LR,0.421) (Camel ET,0.499) (Camel RF,0.471)};
+\legend{20 métriques, + Git (Ant : + variations)}
+\end{axis}
+\end{tikzpicture}
+\caption{Apport de l'historique Git sur toutes les classes d'Ant 1.7 (745) et de Camel 1.6 (965). Tous les écarts ont
+$p\le0{,}01$ (bootstrap apparié).}
+\label{fig:git}
+\end{figure}
+
+\paragraph*{TabPFN et CodeBERT} La comparaison avec TabPFN est prête mais n'a pas pu être exécutée : les poids du
+modèle se téléchargent depuis Hugging Face, inaccessible depuis notre environnement de calcul. CodeBERT est reporté,
+comme le demande l'encadrante.
+
+% ---------------- Étape 3c
+\subsect{Étape 3c : le graphe d'imports}
+Le graphe d'imports a été reconstruit depuis Git (identique au graphe du kit sur les fenêtres : 873 arêtes sur 873).
+Trois niveaux sont comparés : sans graphe, \emph{descripteurs} simples (degrés entrant et sortant, isolement, moyenne
+des métriques des classes importées) et GraphSAGE (A3). Chacun est aussi calculé sur un graphe \emph{réordonné} par
+échanges d'arêtes : chaque classe garde ses degrés, mais «~qui importe qui~» change. Si le voisinage réel porte un
+signal, le graphe réel doit battre le graphe réordonné (figure~\ref{fig:graphtest}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=7pt, width=\linewidth, height=4.8cm,
+  ymin=0.38, ymax=0.58, ylabel={\footnotesize AP (Camel 1.6)},
+  symbolic x coords={LR + desc., ET + desc., STAR (GraphSAGE)}, xtick=data,
+  x tick label style={font=\scriptsize}, y tick label style={font=\scriptsize},
+  /pgf/number format/use comma, enlarge x limits=0.22,
+  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, draw=none, fill=none, legend columns=3},
+  ymajorgrids, grid style={black!10}, axis line style={black!40}]
+\addplot[fill=black!25, draw=none] coordinates {(LR + desc.,0.438) (ET + desc.,0.445) (STAR (GraphSAGE),0.507)};
+\addplot[fill=seriesorange!85, draw=none] coordinates {(LR + desc.,0.466) (ET + desc.,0.514) (STAR (GraphSAGE),0.533)};
+\addplot[fill=seriesblue!60, draw=none] coordinates {(LR + desc.,0.472) (ET + desc.,0.469) (STAR (GraphSAGE),0.499)};
+\legend{sans graphe, graphe réel, graphe réordonné}
+\end{axis}
+\end{tikzpicture}
+\caption{Test du graphe d'imports sur Camel. Seuls les descripteurs avec ExtraTrees battent à la fois l'absence de
+graphe ($+0{,}069$, $p<0{,}001$) et le graphe réordonné ($+0{,}045$, $p=0{,}026$).}
+\label{fig:graphtest}
+\end{figure}
+
+Sur Ant, le graphe n'apporte rien, sous aucune forme. Sur Camel, les descripteurs avec ExtraTrees améliorent l'AP
+($+0{,}069$, $p<0{,}001$) et le rappel à 20\,\% des LOC ($+0{,}039$, $p=0{,}014$), et battent le graphe réordonné : le
+voisinage réel porte donc un signal. GraphSAGE ne le capte pas : A3 ne bat ni A2 ni sa version réordonnée. La vue
+relationnelle de la suite utilise donc des descripteurs plutôt qu'un réseau de graphes.
+
+% ---------------- Étape 4
+\subsect{Étape 4 : fusion adaptative et contraste supervisé}
+Le modèle de l'étape~4 décrit chaque classe par trois vues, chacune encodée par un petit MLP ($\to32\to16$) :
+\emph{statique} $S$ (20 métriques), \emph{évolutive} $E$ (variations et variables Git) et \emph{relationnelle} $G$
+(descripteurs du graphe). Une vue absente (classe nouvelle, source introuvable) est signalée par un masque $m_v$. La
+fusion adaptative calcule des poids à partir des représentations $h_v$ et d'indicateurs de qualité $q$ (versions
+disponibles, présence Git, degrés) :
+\begin{equation}
+\alpha_v=\frac{m_v\,e^{g([h_S,h_E,h_G,q])_v}}{\sum_u m_u\,e^{g([h_S,h_E,h_G,q])_u}},\qquad z=\sum_v\alpha_v h_v .
+\end{equation}
+La perte ajoute à l'entropie croisée un contraste supervisé (SupCon, température $\tau$) et un alignement entre vues,
+à poids fixes ou pondérés par $\alpha_v\alpha_u$ (sans gradient) :
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{BCE}}+\lambda_1\mathcal{L}_{\mathrm{SupCon}}
++\lambda_2\sum_{v<u}w_{vu}\big(1-\cos(h_v,h_u)\big).
+\end{equation}
+Quatre fusions sont comparées à budget de réglage égal (tableau~\ref{tab:fusion}) : concaténation, moyenne des vues
+disponibles, poids appris sans indicateurs (\emph{gate}) et fusion adaptative. $\lambda_1$, $\tau$, $\lambda_2$ et les
+autres réglages sont choisis sur la validation.
+
+\begin{table}[t]
+\centering
+\caption{Fusion à trois vues sur toutes les classes (test, 10 graines). Arbres : mêmes entrées concaténées.}
+\label{tab:fusion}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Ant 1.7} & \multicolumn{2}{c}{Camel 1.6} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Modèle & AP & R@20 & AP & R@20 \\
+\midrule
+Concaténation + BCE          & 0,631 & 0,259 & 0,412 & 0,543 \\
+Moyenne + BCE                & 0,626 & 0,265 & 0,418 & 0,585 \\
+\emph{Gate} + BCE            & 0,631 & 0,265 & 0,404 & 0,580 \\
+Adaptative + BCE             & 0,634 & 0,265 & 0,415 & 0,580 \\
+Adaptative + SupCon          & 0,639 & 0,271 & 0,411 & 0,585 \\
+\quad + alignement pondéré   & \textbf{0,641} & 0,283 & 0,411 & 0,585 \\
+ExtraTrees                   & 0,619 & 0,283 & \textbf{0,521} & \textbf{0,617} \\
+Random Forest                & 0,604 & \textbf{0,289} & 0,509 & 0,601 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucun mécanisme n'a d'effet significatif sur le test. La fusion adaptative ne bat ni la moyenne ni le \emph{gate}
+($p\ge0{,}12$), alors qu'elle dépassait la concaténation de $0{,}056$ d'AP sur la validation d'Ant : un choix fait sur une
+seule version de validation est fragile. SupCon et l'alignement pondéré ajoutent au plus $+0{,}005$ d'AP ($p\ge0{,}44$),
+et la validation retient $\lambda_2=0$ pour l'alignement à poids fixes. Face aux arbres, la fusion fait jeu égal sur
+Ant ($+0{,}022$ contre ExtraTrees, $p=0{,}27$) et est nettement battue sur Camel ($-0{,}102$, $p<0{,}001$). Les poids appris
+suivent toutefois l'étape~3 (figure~\ref{fig:weights}) : sur Ant, la vue évolutive compte plus que la vue
+relationnelle ; sur Camel, c'est l'inverse, et retirer la vue relationnelle coûte environ 0,06 d'AP.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar stacked, bar width=10pt, width=\linewidth, height=3.3cm,
+  xmin=0, xmax=1, xlabel={\footnotesize poids moyen de la vue ($\alpha_v$)},
+  symbolic y coords={Camel, Ant}, ytick=data, y tick label style={font=\footnotesize},
+  x tick label style={font=\scriptsize}, /pgf/number format/use comma, enlarge y limits=0.45,
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none, legend columns=3},
+  nodes near coords, nodes near coords style={font=\tiny, color=black},
+  axis line style={black!40}]
+\addplot[fill=boxblue, draw=ieeeblue!60] coordinates {(0.60,Ant) (0.30,Camel)};
+\addplot[fill=boxorange, draw=seriesorange!80] coordinates {(0.21,Ant) (0.45,Camel)};
+\addplot[fill=boxgreen, draw=green!50!black] coordinates {(0.19,Ant) (0.25,Camel)};
+\legend{statique $S$, évolutive $E$, relationnelle $G$}
+\end{axis}
+\end{tikzpicture}
+\caption{Poids moyens des vues dans la fusion adaptative (test). L'historique pèse sur Ant, le graphe sur Camel,
+comme le montrait l'étape~3.}
+\label{fig:weights}
+\end{figure}
+
+% ---------------- Étape 5
+\subsect{Étape 5 : confirmation sur six projets réservés}
+Le protocole de confirmation a été versionné \emph{avant} tout résultat sur les projets réservés : liste fermée de
+huit modèles, quatre hypothèses, tests et règle de choix du modèle final. Les règles sont celles de l'étape~4 : toutes
+les classes, réglage sur l'avant-dernière version, 10 graines. L'écart moyen sur les six projets est estimé par un
+bootstrap stratifié (les classes sont retirées dans chaque projet), complété par le nombre de projets où l'écart est
+positif et par un test de Wilcoxon sur les six écarts (tableau~\ref{tab:confirm}).
+
+\begin{table}[t]
+\centering
+\caption{Hypothèses de l'étape 5 : écart apparié moyen sur six projets, IC 95\,\% stratifié. ET3 : ExtraTrees sur les
+trois vues ; LR, ET : 20 métriques.}
+\label{tab:confirm}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Hypothèse & Écart [IC 95\,\%] & $p$ & $>0$ & Verdict \\
+\midrule
+H1 : ET3 $>$ LR (AP)      & $-0{,}006$ [$-0{,}029$\,;\,$+0{,}016$] & 0,54 & 3/6 & non \\
+H2 : ET3 $>$ LR (R@20)    & $+0{,}003$ [$-0{,}013$\,;\,$+0{,}015$] & 0,92 & 3/6 & non \\
+H3a : ET3 $>$ ET (AP)     & $+0{,}025$ [$+0{,}006$\,;\,$+0{,}044$] & 0,012 & 5/6 & oui$^*$ \\
+H3b : ET3 $>$ ET (R@20)   & $+0{,}030$ [$+0{,}013$\,;\,$+0{,}041$] & $<0{,}001$ & 3/6 & oui$^*$ \\
+H4 : Fusion $>$ ET3 (AP)  & $+0{,}012$ [$-0{,}005$\,;\,$+0{,}031$] & 0,17 & 4/6 & non \\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+{\scriptsize $^*$ en moyenne seulement : Wilcoxon sur les six projets, $p\ge0{,}31$.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=5.6cm, xmin=-0.15, xmax=0.30, ymin=0.4, ymax=6.6,
+  xlabel={\footnotesize écart d'AP apparié (IC 95\,\%)},
+  ytick={1,2,3,4,5,6}, yticklabels={Log4j, Velocity, Synapse, POI, Xerces, Xalan},
+  y tick label style={font=\footnotesize}, x tick label style={font=\scriptsize},
+  /pgf/number format/use comma, xmajorgrids, grid style={black!10}, axis line style={black!40},
+  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, draw=none, fill=none, legend columns=2}]
+\draw[black!50, dashed] (axis cs:0,0.4) -- (axis cs:0,6.6);
+\addplot[only marks, mark=*, mark size=1.8pt, color=seriesblue,
+  error bars/.cd, x dir=both, x explicit] coordinates {
+  (-0.0124,5.15) -= (0.0370,0) += (0.0357,0)
+  (0.0020,6.15) -= (0.0013,0) += (0.0018,0)
+  (-0.0739,4.15) -= (0.0546,0) += (0.0543,0)
+  (-0.0089,3.15) -= (0.0461,0) += (0.0469,0)
+  (0.0484,2.15) -= (0.1074,0) += (0.1009,0)
+  (0.0090,1.15) -= (0.0234,0) += (0.0244,0)};
+\addplot[only marks, mark=square*, mark size=1.7pt, color=seriesorange,
+  error bars/.cd, x dir=both, x explicit] coordinates {
+  (0.0290,4.85) -= (0.0256,0) += (0.0235,0)
+  (0.0009,5.85) -= (0.0007,0) += (0.0010,0)
+  (-0.0703,3.85) -= (0.0417,0) += (0.0417,0)
+  (0.0019,2.85) -= (0.0339,0) += (0.0368,0)
+  (0.1852,1.85) -= (0.1061,0) += (0.0952,0)
+  (0.0066,0.85) -= (0.0212,0) += (0.0226,0)};
+\legend{H1 : ET3 vs LR, H3a : ET3 vs ET}
+\end{axis}
+\end{tikzpicture}
+\caption{Écarts d'AP par projet réservé. L'enrichissement aide ExtraTrees sur Velocity et Xerces, nuit sur POI, et ne
+permet pas de battre la régression logistique.}
+\label{fig:forest}
+\end{figure}
+
+\textbf{Aucun modèle ne bat de façon fiable la régression logistique} (H1, H2) : les gains d'Ant et de Camel ne se
+transfèrent pas tels quels (figure~\ref{fig:forest}). À classifieur égal, l'enrichissement aide ExtraTrees en moyenne
+(H3), mais l'effet dépend du projet : très fort sur Velocity ($+0{,}185$ d'AP), négatif sur POI ($-0{,}070$), où
+l'activité Git de la version de test (844 commits) est sans commune mesure avec celle de la validation (136). La
+fusion adaptative gagne nettement sur Xerces ($+0{,}134$), où 65\,\% des classes n'ont pas d'historique et où le masquage
+des vues sert, mais s'effondre sur Velocity au rappel sous budget (figure~\ref{fig:velocity}). Dans Xalan 2.7 et
+Log4j 1.2, plus de 90\,\% des classes sont défectueuses : l'AP y est proche de 1 pour tout modèle et peu informative.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=5.2cm, xmin=0, xmax=100, ymin=0, ymax=100,
+  xlabel={\footnotesize LOC inspectées (\%)}, ylabel={\footnotesize défauts trouvés (\%)},
+  tick label style={font=\scriptsize}, grid=major, grid style={black!10}, axis line style={black!40},
+  legend style={font=\scriptsize, at={(0.98,0.03)}, anchor=south east, draw=none, fill=white}]
+\addplot[black!35, dashed, thick] coordinates {(0,0) (5,51.6) (10,67.9) (15,79.4) (20,89.2) (25,95.5) (30,97.5)
+  (35,98.0) (40,98.4) (50,99.1) (60,99.6) (70,100) (100,100)};
+\addplot[seriesblue, thick] coordinates {(0,0) (5,30.8) (10,42.8) (15,55.1) (20,64.1) (25,72.4) (30,79.9) (35,85.9)
+  (40,89.7) (45,92.3) (50,94.9) (55,94.9) (60,96.4) (65,97.7) (70,98.1) (80,98.9) (90,99.4) (100,100)};
+\addplot[seriesorange, thick] coordinates {(0,0) (5,32.8) (10,44.5) (15,57.7) (20,66.3) (25,73.1) (30,77.9) (35,85.3)
+  (40,91.0) (45,93.6) (50,94.9) (55,96.2) (60,97.4) (65,97.7) (70,98.1) (80,98.9) (90,99.4) (100,100)};
+\addplot[green!45!black, thick, densely dotted] coordinates {(0,0) (5,21.7) (10,34.3) (15,42.3) (20,47.0) (25,48.7)
+  (30,52.6) (35,56.3) (40,67.1) (45,79.5) (50,87.3) (60,87.8) (70,88.4) (75,91.3) (80,91.7) (90,94.9) (95,97.4) (100,100)};
+\addplot[black!60, thin] coordinates {(0,0) (100,100)};
+\draw[black!40, dashed] (axis cs:20,0) -- (axis cs:20,100);
+\legend{oracle, LR (20 métriques), ET3 (trois vues), Fusion adaptative, hasard}
+\end{axis}
+\end{tikzpicture}
+\caption{Courbe effort--rappel sur Velocity 1.6 (tri par densité de risque). À 20\,\% des LOC, LR et ET3 trouvent
+64--65\,\% des défauts, la fusion 46\,\%.}
+\label{fig:velocity}
+\end{figure}
+
+\paragraph*{Modèle retenu} La règle du protocole retient la fusion, puisque l'écart moyen de H4 est positif ; cet écart
+n'est pas significatif, et la règle aurait dû exiger une significativité. En pratique, la régression logistique triée
+par densité de risque reste le modèle le plus stable entre projets : c'est elle qui a le meilleur rang moyen au rappel
+à 20\,\% des LOC (2,83 sur huit modèles). ExtraTrees sur les trois vues est le meilleur modèle enrichi (rang moyen 3,33).
+
+
+% ------------------------------------------------------------ Classifieurs classiques
+\sect{Classification binaire et métriques de processus}
+\subsect{Protocole}
+Pour répondre à la question plus directe «~cette classe a-t-elle au moins un bug ?~», nous avons entraîné des
+classifieurs classiques sur les CSV PROMISE d'Ant (versions 1.3 à 1.7). Après retrait de 195 doublons exacts,
+il reste 1\,497 classes, dont 23\,\% avec bug : un modèle qui répond toujours «~sans bug~» obtient déjà
+76,7\,\% d'accuracy. Un test stratifié de 20\,\% (300 classes) est verrouillé avant toute recherche. Six familles
+(LR, Random Forest, XGBoost, LightGBM, SVM, MLP sur GPU) et trois traitements du déséquilibre (aucun, SMOTE, poids
+de classes) sont réglés par Optuna, soit environ 3\,600 essais en validation croisée à 10 plis. Le seuil de
+décision est choisi sur les prédictions hors pli. Un second test, \emph{temporel}, entraîne sur 1.3--1.6 et
+prédit 1.7 ; les doublons y sont retirés séparément dans les anciennes versions et dans 1.7, qui garde 724 classes
+(166 avec bug, référence 77,1\,\%).
+
+\textbf{Deux populations distinctes.} Cette étude ne porte pas sur la même population que les sections
+précédentes. La priorisation STAR utilise la \emph{fenêtre stricte} : seules les classes présentes dans les trois
+versions $v_{t-2}$, $v_{t-1}$, $v_t$ sont gardées, soit 292 classes d'Ant 1.7 sur 745, dont 102 défectueuses
+(classe majoritaire 65,1\,\%). Ici, toutes les classes de 1.3 à 1.7 sont gardées, et un doublon est une ligne
+dont les 20 métriques \emph{et} le label sont identiques à une autre, toutes versions confondues (195 lignes
+retirées). Le test aléatoire de 300 classes mélange les versions : une classe peut figurer dans l'entraînement à une
+version et dans le test à une autre. Le test temporel est donc la mesure réaliste, et les accuracies des deux
+études ne sont pas comparables entre elles.
+
+Trois jeux de variables sont comparés : les 20 métriques (\emph{base}) ; ces métriques plus leur valeur dans la
+version précédente et le fait que la classe avait un bug (\emph{historique}) ; et l'historique plus dix
+\emph{métriques de processus}~\cite{moser2008} extraites du dépôt git d'Apache Ant jusqu'au tag de chaque version
+(commits, lignes ajoutées et supprimées, auteurs, commits correctifs, âge, temps depuis la dernière modification).
+1\,684 des 1\,692 classes sont retrouvées dans git. Ces compteurs dépendent de la durée de chaque version : ils sont
+donc exprimés en rang au sein de leur version.
+
+\subsect{Résultats}
+Le tableau~\ref{tab:classic} résume les résultats. Toutes les familles convergent vers $\approx0{,}80$ en
+validation croisée : le choix du modèle compte peu, l'information disponible beaucoup. Les métriques git donnent la
+meilleure accuracy (85,0\,\%) et la meilleure AUC, aussi bien sur le test aléatoire que sur le test temporel ; les
+commits et les lignes ajoutées arrivent juste après la taille dans l'importance SHAP. Sur le test temporel, le
+seuil appris sur les anciennes versions était trop strict (rappel de 14\,\%). La règle de décision est donc choisie
+par une validation «~vers l'avant~» (1.3--1.4$\to$1.5, puis 1.3--1.5$\to$1.6), ce qui ramène le F1 de 0,24 à 0,57.
+L'objectif de 89\,\% d'accuracy n'est pas atteint : la borne haute de l'IC du meilleur modèle vaut 0,89, et le
+test temporel, plus réaliste, plafonne à 82,6\,\%.
+
+\begin{table}[t]
+\centering
+\caption{Classification «~bug ou non~» sur Ant (accuracy, F1 de la classe bug, AUC)}
+\label{tab:classic}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Variables & Modèle & Acc. & F1 & AUC \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Test aléatoire 20\,\% (référence 0,767)}} \\
+Base       & LR (L1)    & 0,833 & \textbf{0,603} & 0,847 \\
+Historique & XGBoost    & 0,843 & 0,552 & 0,836 \\
++ git      & XGBoost    & \textbf{0,850} & 0,579 & \textbf{0,858} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Test temporel 1.3--1.6 $\to$ 1.7 (référence 0,771)}} \\
+Base       & LR         & 0,808 & 0,393 & 0,800 \\
+Historique & XGBoost    & \textbf{0,826} & 0,553 & 0,808 \\
++ git      & XGBoost    & 0,814 & \textbf{0,571} & \textbf{0,825} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------ VII. Réalisations
+\sect{Réalisations logicielles}
+Le dépôt contient le modèle et les pertes (\code{src/model.py}), les métriques et les tests statistiques
+(\code{src/stats.py}), un script par étude (comparaison équitable, effort, données inter-projets, transfert, réglage
+par projet, analyse du graphe), 36 tests unitaires dont quatre tests anti-fuite, et une application Streamlit
+qui affiche le Top-$k$ sous un budget en lignes de code. Chaque étude se relance en une commande
+et en quelques minutes sur CPU.
+
+\subsect{Page «~Prédiction des bugs~»}
+Une seconde page de l'application (figure~\ref{fig:page2}) utilise les classifieurs classiques sauvegardés. Elle
+prédit une version d'Ant ou un CSV PROMISE importé, classe les classes par probabilité de bug avec un seuil
+réglable, et affiche accuracy, rappel, F1, AUC et matrice de confusion quand le label est connu. Un onglet permet de
+saisir les 20 métriques d'une classe, un autre résume les résultats de l'entraînement.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{page_prediction.png}
+\caption{Page «~Prédiction des bugs~» : classes d'Ant 1.7 triées par probabilité de bug, indicateurs et répartition
+des probabilités.}
+\label{fig:page2}
+\end{figure}
+
+\subsect{Tableau de bord de démonstration}
+Le tableau de bord (figure~\ref{fig:dashboard}) répond à une question simple : \emph{cette classe Java risque-t-elle
+de contenir un bug ?} L'utilisateur colle du code ou dépose un fichier \code{.java}, ou choisit l'un de trois exemples
+(petite, moyenne et très complexe). Les métriques sont calculées par l'outil CK, puis ramenées sur l'échelle de
+PROMISE. Cette conversion est nécessaire : PROMISE a été mesuré par ckjm sur le bytecode compilé, alors que CK lit le
+code source. Une régression par métrique, ajustée sur les 745 classes d'Ant 1.7, fait la correspondance ($R^2$ de
+0,98 pour WMC, 0,96 pour RFC, 0,91 pour LOC). Les métriques qu'une classe seule ne permet pas de calculer (couplage
+entrant, nombre d'enfants, métriques d'héritage) prennent la médiane d'Ant et sont marquées «~estimées~». Ces
+approximations changent à peine le modèle : sur Ant 1.7, l'AUC vaut 0,827 avec les métriques CK contre 0,831 avec
+celles de PROMISE.
+
+Le modèle affiché est la régression logistique de la section précédente (accuracy 83,3\,\%, AUC 0,847). Il est
+chargé une seule fois et n'est jamais réentraîné. Le résultat est un verdict «~RISQUÉ~» ou «~PAS RISQUÉ~» avec sa
+confiance, et les cinq métriques qui ont le plus pesé, d'après leurs valeurs SHAP. Pour un modèle linéaire, ces
+valeurs se calculent exactement : $\phi_j=w_j\,(z_j-\bar z_j)$, où $\bar z_j$ est la moyenne d'entraînement. Le
+panneau de droite rappelle la performance mesurée sur le test : indicateurs avec leur référence, matrice de
+confusion, courbe ROC et importance globale. Un mode sombre est proposé. Sur les trois exemples, le verdict suit la
+complexité : probabilité de bug de 4\,\%, 22\,\% puis 65\,\%.
+
+
+\subsect{Page «~Modèle final~»}
+Une troisième page affiche, pour les huit projets, la priorisation par les modèles de l'étape~5 : fusion adaptative,
+ExtraTrees sur les trois vues et régression logistique. L'utilisateur choisit le budget en lignes de code et l'ordre
+d'inspection ; la page affiche les classes à inspecter, le rappel et la précision obtenus, la courbe effort--rappel
+comparée à la référence, et signale les versions où plus de 70\,\% des classes sont défectueuses.
+
+\begin{table}[t]
+\centering
+\caption{Configuration retenue (choisie sur la validation)}
+\label{tab:config}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Paramètre & Valeur \\
+\midrule
+Dimension des représentations & 32 \\
+Taux d'apprentissage / weight decay & $10^{-3}$ / $10^{-3}$ \\
+$\lambda_c$ / $\tau$ & 0,1 / 0,2 \\
+Époques (courbe moyennée et lissée) & 64 \\
+Graines & 10 \\
+Entraînement / validation / test (Ant) & 1.5 / 1.6 / 1.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% ------------------------------------------------------------ Discussion
+\sect{Discussion et menaces à la validité}
+\subsect{Ce que le projet établit}
+Trois résultats tiennent sur tous les projets étudiés. (i) Trier les classes par risque par ligne de code compte plus
+que le choix du modèle : à 20\,\% du code, ce tri trouve 2,5 fois plus de défauts que le tri par risque brut. (ii) Une
+régression logistique bien réglée sur les 20 métriques est une référence très difficile à battre ; aucune des
+architectures proposées (TCN, GraphSAGE, fusion adaptative, contraste supervisé) ne la dépasse de façon fiable au rappel
+sous budget. (iii) L'historique Git, surtout l'activité de modification, est l'information nouvelle la plus utile, mais
+son apport dépend du projet et de la stabilité de son rythme de développement.
+
+\subsect{Validité interne}
+Tous les choix sont faits sur la validation, et quatre tests automatiques vérifient que les scripts de recherche
+n'ouvrent jamais la version de test. Les variables Git sont datées avant chaque tag. Une seule version de validation par
+projet rend toutefois le réglage fragile, comme le montre l'écart de la fusion adaptative entre validation et test.
+Les défauts antérieurs sont repérés par mots-clés, sans lien avec le gestionnaire de tickets.
+
+\subsect{Validité externe}
+Huit projets Apache en Java, tous issus de PROMISE, ne représentent pas tous les logiciels. Deux versions de test
+réservées (Xalan 2.7, Log4j 1.2) ont plus de 90\,\% de classes défectueuses, et le source de 65\,\% des classes de
+Xerces 1.4.4 n'est pas retrouvé au tag. Avec six projets, un test de Wilcoxon a peu de puissance (la plus petite $p$
+bilatérale possible vaut 0,031).
+
+\subsect{Validité de construction}
+Il s'agit d'une \emph{détection} des défauts de la version observée, non d'une prévision de la version suivante. Le
+coût d'inspection est approché par le nombre de lignes de code. Pour la classification binaire, le test aléatoire
+mélange les versions : le test temporel est la mesure réaliste.
+
+% ------------------------------------------------------------ Conclusion
+\sect{Conclusion}
+PRIORITEST-STAR a commencé par un modèle à deux vues, STAR, et s'est poursuivi par une validation progressive
+demandée par l'encadrante. Les réponses aux questions de recherche sont nettes. \textbf{QR1} : STAR fait jeu égal avec
+la régression logistique sur Ant et la dépasse en détection sur Camel, sans gain sous budget. \textbf{QR2} : la méthode
+de Rhazi et al.\ est meilleure sur Ant et moins bonne sur Camel. \textbf{QR3} : le TCN n'apporte pas plus que de simples
+variations ; l'historique Git améliore nettement la détection ; le graphe porte un signal sur Camel, capté par des
+descripteurs simples et non par GraphSAGE. \textbf{QR4} : la fusion adaptative et le contraste supervisé n'ont pas
+d'effet mesurable. \textbf{QR5} : sur six projets réservés, aucun modèle ne bat de façon fiable la régression
+logistique, et l'enrichissement aide ExtraTrees en moyenne. Pour un usage réel, nous recommandons la régression
+logistique triée par densité de risque, complétée par ExtraTrees sur les trois vues quand l'historique Git est
+disponible. Le tableau de bord rend ces modèles utilisables sur n'importe quelle classe Java, avec une explication de
+chaque prédiction.
+
+% ------------------------------------------------------------ Travaux futurs
+\sect{Travaux futurs}
+\begin{itemize}
+  \item Exécuter la comparaison avec TabPFN (script prêt), puis évaluer CodeBERT, comme convenu.
+  \item Comprendre pourquoi l'enrichissement aide sur Velocity et nuit sur POI, et stabiliser la fusion adaptative.
+  \item Exiger un écart significatif dans la règle de choix du modèle final, et régler sur plusieurs versions de
+        validation.
+  \item Relier les commits correctifs aux tickets (Bugzilla, JIRA) pour fiabiliser les défauts antérieurs.
+  \item Analyser des projets entiers dans le tableau de bord, afin de calculer le couplage entrant et l'héritage au lieu
+        de les estimer.
+\end{itemize}
+
+
+% ------------------------------------------------------------ Références
+\begin{thebibliography}{99}
+\bibitem{menzies2007} T.~Menzies, J.~Greenwald, and A.~Frank, ``Data mining static code attributes to learn defect
+  predictors,'' \emph{IEEE Trans. Softw. Eng.}, vol.~33, no.~1, pp.~2--13, 2007.
+\bibitem{mende2010} T.~Mende and R.~Koschke, ``Effort-aware defect prediction models,'' in \emph{Proc. CSMR}, 2010.
+\bibitem{kamei2013} Y.~Kamei \emph{et al.}, ``A large-scale empirical study of just-in-time quality assurance,''
+  \emph{IEEE Trans. Softw. Eng.}, vol.~39, no.~6, pp.~757--773, 2013.
+\bibitem{ck1994} S.~R. Chidamber and C.~F. Kemerer, ``A metrics suite for object oriented design,''
+  \emph{IEEE Trans. Softw. Eng.}, vol.~20, no.~6, pp.~476--493, 1994.
+\bibitem{jureczko2010} M.~Jureczko and L.~Madeyski, ``Towards identifying software project clusters with regard to
+  defect prediction,'' in \emph{Proc. PROMISE}, 2010.
+\bibitem{lessmann2008} S.~Lessmann, B.~Baesens, C.~Mues, and S.~Pietsch, ``Benchmarking classification models for
+  software defect prediction: A proposed framework and novel findings,'' \emph{IEEE Trans. Softw. Eng.}, vol.~34,
+  no.~4, pp.~485--496, 2008.
+\bibitem{tantithamthavorn2016} C.~Tantithamthavorn, S.~McIntosh, A.~E. Hassan, and K.~Matsumoto, ``Automated parameter
+  optimization of classification techniques for defect prediction models,'' in \emph{Proc. ICSE}, 2016.
+\bibitem{rhazi2026} A.-R. Rhazi, O.~Banouar, F.~Toure, and S.~Raghay, ``Software defect prediction via contrastive
+  similarity learning and inter-sample attention,'' \emph{Sci. Comput. Program.}, vol.~254, p.~103534, 2026.
+\bibitem{zimmermann2008} T.~Zimmermann and N.~Nagappan, ``Predicting defects using network analysis on dependency
+  graphs,'' in \emph{Proc. ICSE}, 2008.
+\bibitem{hamilton2017} W.~L. Hamilton, R.~Ying, and J.~Leskovec, ``Inductive representation learning on large
+  graphs,'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{bai2018} S.~Bai, J.~Z. Kolter, and V.~Koltun, ``An empirical evaluation of generic convolutional and
+  recurrent networks for sequence modeling,'' arXiv:1803.01271, 2018.
+\bibitem{oord2018} A.~van den Oord, Y.~Li, and O.~Vinyals, ``Representation learning with contrastive predictive
+  coding,'' arXiv:1807.03748, 2018.
+\bibitem{burges2005} C.~Burges \emph{et al.}, ``Learning to rank using gradient descent,'' in \emph{Proc. ICML}, 2005.
+\bibitem{efron1993} B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{wilcoxon1945} F.~Wilcoxon, ``Individual comparisons by ranking methods,'' \emph{Biometrics Bulletin},
+  vol.~1, no.~6, pp.~80--83, 1945.
+\bibitem{moser2008} R.~Moser, W.~Pedrycz, and G.~Succi, ``A comparative analysis of the efficiency of change metrics
+  and static code attributes for defect prediction,'' in \emph{Proc. ICSE}, 2008.
+\end{thebibliography}
+
+\end{document}
