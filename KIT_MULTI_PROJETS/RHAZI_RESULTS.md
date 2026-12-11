@@ -76,3 +76,23 @@ python rhazi.py --project camel --features static        # ~10 min
 python compare_rhazi.py --project ant
 python compare_rhazi.py --project camel
 ```
+
+## Rhazi enrichi par Git et le graphe (fiche §4.6) — toutes les classes d'Ant 1.7
+
+`rhazi_full.py` : même population et mêmes trois vues que l'étape 4 (745 classes, 166 défectueuses). Rhazi statique
+(20 métriques, D = 64) contre Rhazi enrichi (statique + variations et Git + descripteurs du graphe, 97 variables ;
+D ramené à 16 pour tenir sur CPU, écart documenté à l'article). N et époques réglés sur Ant 1.6, 10 graines.
+
+| Modèle | N / époques | AP | R@20 % LOC | Popt |
+|---|---|---|---|---|
+| Rhazi statique | 51 / 10 | 0,472 | 0,247 | 0,612 |
+| Rhazi enrichi | 71 / 200 | 0,611 | 0,277 | 0,624 |
+
+- **L'enrichissement aide fortement Rhazi** : +0,138 d'AP (IC 95 % [+0,075 ; +0,190], p < 0,001) ; le rappel à 20 %
+  des LOC (+0,030, p = 0,16) et Popt (+0,012, p = 0,12) ne bougent pas significativement.
+- Sur la population complète, Rhazi statique est bien en dessous de la régression logistique sur les mêmes 20
+  métriques (AP 0,609, `GIT_ABLATION_ANT_FULL.md`) : la similarité entre classes se transfère mal aux classes
+  nouvelles. Enrichi, il rejoint seulement ce niveau, sous ExtraTrees (0,619) et la fusion de l'étape 4 (0,641).
+- Le gain vient donc bien des nouvelles informations (même méthode, mêmes classes), ce que demandait la fiche.
+- Camel : non exécuté jusqu'au bout (plus de 2 h 30 de calcul pour Ant sur 2 cœurs ; Camel est plus grand).
+  Relancer : `python rhazi_full.py --project camel`.
