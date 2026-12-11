@@ -405,7 +405,8 @@ donner à chaque vue, en s'appuyant sur le degré d'accord entre elles.
 \end{enumerate}
 
 \subsection*{Calcul pas à pas}
-Pour une classe $i$ (code : \code{CrossViewSTAR.forward} dans \code{src/model.py}, option \code{similarity\_gate=True}) :
+Pour une classe $i$, le calcul est le suivant (fonction \code{CrossViewSTAR.forward} du fichier \code{src/model.py},
+option \code{similarity\_gate=True}) :
 \begin{align*}
   a_i &= \cos\big(z_T^{(i)},z_S^{(i)}\big)=\frac{z_T^{(i)}\cdot z_S^{(i)}}{\|z_T^{(i)}\|\,\|z_S^{(i)}\|}\in[-1,1]
         && \text{(accord entre les vues)}\\
@@ -815,8 +816,8 @@ moyenne lisse les erreurs individuelles. C'est le même principe que le vote d'u
 \paragraph{Résultat.} Le gain est faible mais significatif et régulier :
 \begin{itemize}
   \item sur Ant 1.7 : $+0{,}008$ de $P_{\mathrm{opt}}$ par rapport à LR ($p=0{,}006$) ;
-  \item sur Camel 1.6 : $+0{,}065$ d'AP ($p=0{,}002$) et $+0{,}020$ de $P_{\mathrm{opt}}$ ($p=0{,}010$)
-        (section~\ref{sec:camel-retune}).
+  \item sur Camel 1.6 : $+0{,}066$ d'AP ($p=0{,}006$) et $+0{,}020$ de $P_{\mathrm{opt}}$ ($p=0{,}010$)
+        (section~\ref{sec:camel-retune}), sans gain de rappel à 20\,\% des LOC.
 \end{itemize}
 C'est donc le modèle recommandé pour l'inspection sensible à l'effort, avec Random Forest comme meilleure référence
 individuelle. Sur POI et JEdit, où les données d'entraînement sont rares ou très déséquilibrées, il n'apporte pas de
@@ -1320,7 +1321,7 @@ et le nombre de méthodes appelées (RFC) augmentent le risque.}
 
 \begin{figure}[htbp]
 \centering
-\fcolorbox{rulegray}{white}{\includegraphics[width=0.95\linewidth]{figures/dashboard_csv.png}}
+\IfFileExists{figures/dashboard_csv.png}{\fcolorbox{rulegray}{white}{\includegraphics[width=0.95\linewidth]{figures/dashboard_csv.png}}}{\fbox{\parbox{0.9\linewidth}{\centering Image \code{figures/dashboard\_csv.png} à ajouter.}}}
 \caption{Import du CSV PROMISE d'Ant 1.7 : les 745 classes sont classées par risque, et la plus risquée
 (\code{org.apache.tools.ant.Project}, 81\,\%) est détaillée.}
 \label{fig:dash-csv}

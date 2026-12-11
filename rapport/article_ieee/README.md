@@ -2,9 +2,8 @@
 
 Version « article de conférence IEEE » du rapport PRIORITEST-STAR, en français, sur deux colonnes, avec titres en bleu.
 
-- `main.tex` : source (classe `IEEEtran`, babel français, figures TikZ/pgfplots).
-- `main_avant_maj_2026-12-05.tex` : version précédente, avant l'ajout du mélange, des classifieurs classiques et du tableau de bord.
-- Images utilisées, dans `../figures/` : `budget_recall.png`, `page_prediction.png`,
-  `dashboard_clair.png`, `dashboard_sombre.png`. Sur Overleaf, envoyez-les toutes à la racine du projet ou dans `figures/`.
-- Projet Overleaf : https://www.overleaf.com/project/6b0a066dbda13a6c60876a5c
-- `article_ieee_overleaf.zip` : prêt pour Overleaf (New Project › Upload Project) : `main.tex` + `figures/`.
+- `main.tex` : source, identique au projet Overleaf « PRIORITEST-STAR — Article IEEE V3 » (classe `IEEEtran`,
+  babel français, figures TikZ/pgfplots). Corrigé à l'étape 1 de la fiche de remarques (voir
+  `KIT_MULTI_PROJETS/CORRECTIONS_ETAPE1.md`).
+- Images : `dashboard_verdict.png` (dans le projet Overleaf V3) et `../figures/budget_recall.png`.
+- Projet Overleaf : https://www.overleaf.com/project/6b13626652bcc8978920703d (0 erreur).
