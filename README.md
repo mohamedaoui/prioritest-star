@@ -198,6 +198,11 @@ KIT_MULTI_PROJETS/
 
 ## 8. Lancer le projet
 
+**Sous Windows, en un double-clic** : `run_prioritest.bat` (à la racine) récupère la branche `etape3` dans
+`D:\prioritest-star-pfa-etape3`, crée un environnement Python sur D: (PyTorch CPU), lance les tests, STAR-R sur Ant
+et le rapport de l'étape 5, écrit le journal `run_log.txt`, puis ouvre le tableau de bord sur http://localhost:8501.
+
+
 ```bash
 cd KIT_MULTI_PROJETS
 pip install -r requirements.txt
