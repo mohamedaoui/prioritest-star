@@ -99,11 +99,11 @@ Rien n'est réglé sur la version de test : quatre tests automatiques le vérifi
 | **Entraînement avec 9 autres projets** (phase 3) | N'aide pas Ant (les projets diffèrent), mais **STAR supporte bien mieux les données mélangées qu'un modèle linéaire**. |
 | **Améliorations de la fusion / du contraste** (phase 4) | Pertes contrastives sans faux négatifs et supervisées : neutres. **L'entropie de la porte** équilibre les deux vues sans coût (retenue). |
 | **Autres projets** (étape 6.3) | **Sur Camel, STAR avec le graphe bat significativement la régression logistique (+0,066 d'AP)**. Sur POI, STAR entraîné avec des données d'autres projets est le meilleur modèle (AP 0,920). La version de test de JEdit n'a que 5 défauts et n'est pas interprétable. |
-| **Réglage sur les données du projet** (étape 5.5, Camel) | Tous les réseaux progressent ; STAR bat alors la régression logistique d'environ **+0,09 d'AP** (p ≤ 0,01). RankNet dégrade de nouveau les résultats. POI reste à exécuter. |
+| **Réglage sur les données du projet** (étape 5.5, Camel) | Tous les réseaux progressent ; STAR bat alors la régression logistique en AP (**+0,056 à +0,091**, p < 0,05), dès le TCN seul. L'apport propre du graphe n'est pas significatif, et aucun modèle ne bat LR au rappel à 20 % des LOC. RankNet dégrade de nouveau les résultats. POI reste à exécuter. |
 | **Pourquoi le graphe aide sur Camel** (étape 7.3) | Sur Camel, les classes isolées ne sont presque jamais défectueuses (1,3 % contre 26 % pour les connectées). Le graphe capte ce signal ; sur Ant, le contraste est faible (×1,7 contre ×20). |
 
 **À retenir.** La valeur de STAR **dépend du projet** :
-- la vue structurelle est rentable quand la connectivité sépare les classes risquées des classes sûres (Camel) ;
+- la connectivité sépare les classes risquées des classes sûres sur Camel, mais l'apport du graphe au modèle n'est pas encore démontré ;
 - le modèle exploite mieux qu'un modèle linéaire les données d'autres projets ;
 - combiné à des modèles tabulaires simples, il améliore le classement sensible à l'effort (Ant, Camel).
 

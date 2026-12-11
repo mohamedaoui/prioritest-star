@@ -21,13 +21,13 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / 'results' / 'corrections_etape1'
 SOURCES = {'ant': ('results/phase1/ant/test_scores.npz', 'Ant 1.7 (fenêtre stricte)'),
            'camel': ('results/retune/camel_test_scores.npz', 'Camel 1.6 (réglage interne à 1.4)')}
-MODELS = ['A2_TCN_BCE', 'A3_graph_classic_fusion_BCE', 'A4_similarity_fusion_BCE', 'A5_plus_InfoNCE',
-          'A6_STAR_full', 'B_LR', 'B_RF', 'B_ET', 'STAR_R_blend']
-LABEL = {'A2_TCN_BCE': 'A2 TCN + BCE', 'A3_graph_classic_fusion_BCE': 'A3 + graphe',
+MODELS = ['A1_HGB', 'A2_TCN_BCE', 'A3_graph_classic_fusion_BCE', 'A4_similarity_fusion_BCE', 'A5_plus_InfoNCE',
+          'A6_STAR_full', 'A7_STAR_plus', 'B_LR', 'B_RF', 'B_ET', 'B_kNN_cosine', 'STAR_R_blend']
+LABEL = {'A1_HGB': 'A1 Boosting', 'A7_STAR_plus': 'A7 STAR+', 'B_kNN_cosine': 'k plus proches voisins (cos.)', 'A2_TCN_BCE': 'A2 TCN + BCE', 'A3_graph_classic_fusion_BCE': 'A3 + graphe',
          'A4_similarity_fusion_BCE': 'A4 + fusion cosinus', 'A5_plus_InfoNCE': 'A5 + InfoNCE',
          'A6_STAR_full': 'A6 + RankNet', 'B_LR': 'Régression logistique', 'B_RF': 'Random Forest',
          'B_ET': 'ExtraTrees', 'STAR_R_blend': 'Mélange STAR + LR + ET'}
-STEPS = [('A3_graph_classic_fusion_BCE', 'A2_TCN_BCE'), ('A4_similarity_fusion_BCE', 'A3_graph_classic_fusion_BCE'),
+STEPS = [('A2_TCN_BCE', 'A1_HGB'), ('A3_graph_classic_fusion_BCE', 'A2_TCN_BCE'), ('A4_similarity_fusion_BCE', 'A3_graph_classic_fusion_BCE'),
          ('A5_plus_InfoNCE', 'A4_similarity_fusion_BCE'), ('A6_STAR_full', 'A5_plus_InfoNCE')]
 PAIR_METRICS = ['AP', 'R@20LOC_density', 'Popt_density']
 
@@ -66,9 +66,10 @@ def main():
     for proj, (path, title) in SOURCES.items():
         z = np.load(HERE / path)
         y, loc = z['y'].astype(int), z['loc'].astype(float)
-        P = {m: z[f'prob_{m}'] for m in MODELS}   # probabilité moyenne des 10 graines (et non le rang moyen)
-        rows = {m: model_row(P[m], y, loc) for m in MODELS}
-        vs_lr = {m: pair(P[m], P['B_LR'], y, loc) for m in MODELS if m != 'B_LR'}
+        models = [m for m in MODELS if f'prob_{m}' in z.files]
+        P = {m: z[f'prob_{m}'] for m in models}   # probabilité moyenne des 10 graines (et non le rang moyen)
+        rows = {m: model_row(P[m], y, loc) for m in models}
+        vs_lr = {m: pair(P[m], P['B_LR'], y, loc) for m in models if m != 'B_LR'}
         steps = {f'{a}_vs_{b}': pair(P[a], P[b], y, loc) for a, b in STEPS}
         res = {'project': proj, 'n': int(len(y)), 'defective': int(y.sum()),
                'majority_share': round(1 - y.mean(), 4), 'models': rows, 'vs_LR': vs_lr, 'steps': steps}
@@ -77,7 +78,7 @@ def main():
         md += [f'## {title} — {len(y)} classes, {int(y.sum())} défectueuses '
                f'(classe majoritaire {fmt(1 - y.mean())})', '',
                '| Modèle | AP | Rappel@10 % LOC | Rappel@20 % LOC | Rappel@30 % LOC | Popt |', '|---|---|---|---|---|---|']
-        for m in MODELS:
+        for m in models:
             r = rows[m]
             md.append(f"| {LABEL[m]} | {fmt(r['AP'])} | {fmt(r['R@10LOC_density'])} | {fmt(r['R@20LOC_density'])} "
                       f"| {fmt(r['R@30LOC_density'])} | {fmt(r['Popt_density'])} |")

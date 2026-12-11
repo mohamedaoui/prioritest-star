@@ -1,5 +1,8 @@
 # Étape 5.5 — Réglage par projet pour les projets sans version de validation (EN COURS)
 
+> **Correction (étape 1, 10/12/2026).** Les écarts « contre LR » ci-dessous sont calculés sur les rangs moyens des 10 graines, alors que la colonne AP donne la moyenne par graine : deux bases différentes. Les valeurs de référence, recalculées sur la probabilité moyenne des 10 graines avec les écarts entre étapes, sont dans [`CORRECTIONS_ETAPE1_TABLES.md`](CORRECTIONS_ETAPE1_TABLES.md). Conclusion corrigée : le gain sur LR existe dès le TCN seul (A2, +0,056 d'AP), l'ajout du graphe n'est pas significatif (A2→A3 : +0,025, p = 0,30), et aucun modèle ne dépasse LR au rappel à 20 % des LOC.
+
+
 Commande : `python retune_project.py --projects camel poi`. Sorties : `results/retune/`.
 **État :** Camel est terminé (5 min 51 s). L'exécution sur POI a été arrêtée pendant le réglage, donc POI n'a pas
 encore de résultat. Relancer avec `--projects poi` pour la terminer.

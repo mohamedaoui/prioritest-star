@@ -1,5 +1,8 @@
 # Étape 7.3 — Pourquoi le graphe d'imports aide-t-il sur Camel mais pas sur Ant ni POI ?
 
+> **Correction (étape 1, 10/12/2026).** Cette analyse est corrélationnelle. Avec le réglage interne, l'écart apparié A2→A3 (ajout du graphe) n'est significatif ni sur Camel (+0,025 d'AP, p = 0,30) ni sur Ant (p = 0,95) : l'apport du graphe n'est pas démontré. Il sera testé contre des descripteurs simples (degrés, isolement) et un graphe réordonné préservant les degrés (fiche de remarques, §3).
+
+
 Commande : `python graph_analysis.py` (15 s). Sortie : `results/graph_analysis/graph_analysis.json`.
 Pour la version de test de chaque projet, le script calcule :
 - des statistiques sur le graphe d'imports ;
