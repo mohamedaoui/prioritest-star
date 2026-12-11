@@ -1,0 +1,68 @@
+# Étape 3b — Apport des variables Git, famille par famille (11/12/2026)
+
+Branche `etape3`. Fiche de remarques, §2.
+
+## Extraction (`classic_ml/git_features.py`)
+
+- Dépôt Apache Ant complet (10 269 commits jusqu'à Ant 1.7). Pour la version R, seuls les commits antérieurs au tag
+  de R sont utilisés ; le label PROMISE compte les défauts trouvés après la sortie : aucune correction postérieure
+  n'entre dans les variables.
+- Correspondance classe ↔ fichier par le chemin du paquet (renommages suivis), tests exclus ; une classe interne prend
+  les statistiques de son fichier.
+- **Couverture** : 99,2 à 99,7 % des classes par version (1.3 : 124/125 ; 1.5 : 292/293 ; 1.7 : 741/745) ; 100 % des
+  classes des fenêtres. Un indicateur `matched` distingue un historique absent d'une absence de changement.
+- Familles :
+
+| Famille | Variables |
+|---|---|
+| Activité | commits, lignes ajoutées et supprimées (depuis la version précédente), commits au total, âge, jours depuis la dernière modification, fréquence des changements |
+| Développeurs | auteurs (fenêtre et total), part de l'auteur principal (*code ownership*), entropie des contributions |
+| Défauts antérieurs | commits correctifs (fenêtre et total), jours depuis la dernière correction, indicateur « au moins une correction » |
+| Co-modification | fichiers modifiés avec la classe, commits communs, partenaires fréquents (≥ 3 commits communs) ; commits de plus de 30 fichiers Java ignorés (seuil fixé a priori) |
+
+Les corrections sont repérées par les mots-clés du message de commit (*fix*, *bug*, numéro de PR ou de Bugzilla) :
+c'est une heuristique, sans lien vers le gestionnaire de tickets.
+
+## Protocole (`git_ablation.py`)
+
+Mêmes 292 classes de test qu'avant (fenêtres strictes d'Ant 1.7), réglage sur 1.6, réentraînement sur 1.5 + 1.6,
+10 graines, régression logistique, ExtraTrees et Random Forest. Écarts appariés contre C1 (bootstrap, 2 000 tirages).
+Tableau complet : [`GIT_ABLATION_ANT.md`](GIT_ABLATION_ANT.md). Relancer : `python git_ablation.py --project ant`
+(~8 min).
+
+## Résultats (AP / rappel à 20 % des LOC)
+
+| Configuration | LR | ExtraTrees | Random Forest |
+|---|---|---|---|
+| C1 statiques | 0,799 / 0,304 | 0,805 / 0,324 | 0,802 / 0,314 |
+| C2 + variations | 0,777 / 0,304 | 0,811 / 0,314 | 0,812 / 0,353 |
+| C3 + Git | 0,792 / 0,304 | 0,791 / 0,314 | 0,803 / 0,333 |
+| C4 + variations + Git | 0,782 / 0,294 | 0,800 / 0,314 | 0,802 / 0,343 |
+| C5 = C3 + défauts antérieurs + ownership | 0,794 / 0,304 | 0,799 / 0,314 | 0,804 / 0,343 |
+| statiques + activité | 0,805 / 0,304 | 0,814 / 0,324 | 0,807 / 0,333 |
+| statiques + développeurs | 0,806 / 0,304 | 0,801 / 0,333 | 0,789 / 0,324 |
+| **statiques + défauts antérieurs** | **0,810** / 0,304 | **0,817** / **0,343** | **0,813** / 0,343 |
+| statiques + co-modification | 0,786 / 0,284 | 0,794 / 0,324 | 0,800 / 0,343 |
+
+## Lecture
+
+1. **Aucune configuration Git n'améliore significativement l'AP ni le rappel à 20 % des LOC** sur ces classes.
+   Les écarts au rappel sont de une à trois classes défectueuses sur 102.
+2. **Les défauts antérieurs sont la famille la plus prometteuse** : seule famille qui donne la meilleure AP avec les
+   trois classifieurs (+0,011 à +0,012 ; p de 0,09 à 0,12). C'est cohérent avec l'étude de classification, où le
+   gain de l'« historique » venait du label de bug de la version précédente.
+3. **La co-modification n'aide pas** : seule, elle baisse l'AP avec les trois classifieurs, et la retirer de
+   l'ensemble l'améliore (+0,011 à +0,012, p ≈ 0,08). Selon la fiche, le graphe de co-modification n'est à construire
+   que si son information marginale est démontrée : ce n'est pas le cas ici.
+4. Ajouter plusieurs familles à la fois dilue le signal (C3 à C5 ≈ C1) : avec 285 classes d'entraînement, trop de
+   variables corrélées à la taille.
+
+## Pourquoi si peu d'effet, et ce qu'il faut faire ensuite
+
+- **Population restreinte.** Les fenêtres ne gardent que les classes présentes dans trois versions consécutives
+  (292 sur 745 pour Ant 1.7) : des classes anciennes et stables, pour lesquelles l'historique varie peu. La fiche
+  demande de garder les classes nouvelles avec un masque d'historique : c'est là que les variables Git devraient
+  compter le plus. **Prochaine expérience : la même ablation sur toutes les classes d'Ant 1.7**, avec entraînement
+  sur 1.3–1.6 (population de l'étude de classification, test temporel).
+- **Une seule version de test** : avec 102 classes défectueuses, il faut un écart d'environ 0,03 d'AP pour qu'il soit
+  détectable. La confirmation sur Camel demande de cloner le dépôt Apache Camel (même script, nouveaux tags).
