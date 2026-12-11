@@ -107,7 +107,7 @@ défectueuses). Tableau complet : [`GIT_ABLATION_CAMEL_FULL.md`](GIT_ABLATION_CA
 - **Le gain de Git se confirme** : +0,050 à +0,092 d'AP (p ≤ 0,01) avec les trois classifieurs.
 - **L'activité est de nouveau une famille utile** (+0,031 à +0,070, p ≤ 0,024). Sur Camel, les développeurs (LR, RF)
   et la **co-modification** (ExtraTrees +0,050, RF +0,079, p < 0,001) aident aussi. La co-modification donne le
-  seul gain significatif de rappel à 20 % des LOC de toute l'étude (ExtraTrees : +0,032, p = 0,03).
+  seul gain significatif de rappel à 20 % des LOC de toute l'étude Git (ExtraTrees : +0,032, p = 0,03).
 - **Différences avec Ant** : les variations entre versions n'aident pas sur Camel, et les ajouter à Git (C4) annule
   une partie du gain. Les défauts antérieurs n'apportent rien sur Camel.
 - **Conclusion sur deux projets** : les variables Git, surtout l'activité, améliorent nettement la détection ; leur
