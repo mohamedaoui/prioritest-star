@@ -11,3 +11,4 @@ optuna>=3.0
 xgboost>=2.0
 lightgbm>=4.0
 imbalanced-learn>=0.12
+javalang>=0.13

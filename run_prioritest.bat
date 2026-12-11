@@ -26,8 +26,8 @@ if not exist "%DEST%\.venv\Scripts\python.exe" python -m venv "%DEST%\.venv"
 set PY="%DEST%\.venv\Scripts\python.exe"
 %PY% -m pip install -q --upgrade pip
 %PY% -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-%PY% -m pip install -q numpy scipy scikit-learn pandas matplotlib joblib streamlit altair optuna xgboost lightgbm imbalanced-learn
-%PY% -c "import torch, sklearn, streamlit, optuna, xgboost, lightgbm, imblearn; print('Dependances OK, torch', torch.__version__)" >> "%LOG%" 2>&1
+%PY% -m pip install -q numpy scipy scikit-learn pandas matplotlib joblib streamlit altair optuna xgboost lightgbm imbalanced-learn javalang
+%PY% -c "import torch, sklearn, streamlit, optuna, xgboost, lightgbm, imblearn, javalang; print('Dependances OK, torch', torch.__version__)" >> "%LOG%" 2>&1
 type "%LOG%"
 
 echo === 3/6 Tests unitaires ===
@@ -43,6 +43,7 @@ echo FIN DES CALCULS >> "%LOG%"
 type "%LOG%"
 
 echo.
+where java >nul 2>nul || echo ATTENTION : Java introuvable, la page "Analyser du code" ne fonctionnera pas (installer Java 11+).
 echo === 6/6 Tableau de bord : http://localhost:8501 (fermer cette fenetre pour l'arreter) ===
 %PY% -m streamlit run app.py --server.headless false
 pause

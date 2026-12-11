@@ -26,7 +26,7 @@ st.markdown('<div class="cards">' + ''.join(
     unsafe_allow_html=True)
 c1, c2, c3 = st.columns(3)
 c1.page_link('views/priorisation.py', label='Ouvrir la priorisation', icon=':material/arrow_forward:')
-c2.page_link('views/prediction.py', label='Ouvrir la prédiction', icon=':material/arrow_forward:')
+c2.page_link('views/analyse_code.py', label='Analyser mon code Java', icon=':material/arrow_forward:')
 c3.page_link('views/modele_final.py', label='Ouvrir le modèle final', icon=':material/arrow_forward:')
 
 ui.section('Ce que le projet a trouvé', 'validation demandée par l\'encadrante, étape par étape')

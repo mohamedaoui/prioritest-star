@@ -18,6 +18,7 @@ pages = [
     st.Page('views/accueil.py', title='Accueil', icon=':material/home:', default=True),
     st.Page('views/priorisation.py', title='Priorisation', icon=':material/format_list_numbered:'),
     st.Page('views/prediction.py', title='Prédiction des bugs', icon=':material/bug_report:'),
+    st.Page('views/analyse_code.py', title='Analyser du code', icon=':material/code:'),
     st.Page('views/modele_final.py', title='Modèle final (8 projets)', icon=':material/verified:'),
 ]
 nav = st.navigation(pages)

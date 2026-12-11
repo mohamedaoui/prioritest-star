@@ -89,6 +89,13 @@ button[data-variant="segmented_control"][aria-checked="true"] p {{ color: {T['wa
 [data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div, .stApp input {{
   background-color: {T['surface']} !important; color: {T['text']} !important; border-color: {T['rule']} !important;
   border-radius: 6px !important; }}
+[data-baseweb="textarea"], .stApp textarea {{ background-color: {T['surface']} !important; color: {T['text']} !important;
+  border-color: {T['rule']} !important; border-radius: 6px !important; }}
+.stApp textarea {{ font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace !important; font-size: .82rem !important;
+  line-height: 1.5 !important; caret-color: {T['warm']} !important; }}
+.stApp textarea::placeholder {{ color: {T['faint']} !important; opacity: 1 !important; }}
+[data-testid="stFileUploaderDropzone"] {{ background: {T['surface']} !important; border: 1px dashed {T['rule']} !important; }}
+[data-testid="stFileUploaderDropzone"] * {{ color: {T['muted']} !important; }}
 [data-baseweb="select"] svg, [data-testid="stNumberInputContainer"] svg {{ fill: {T['muted']} !important; }}
 [data-testid="stSelectboxVirtualDropdown"], [data-baseweb="popover"] ul, [data-baseweb="menu"] {{
   background: {T['surface']} !important; border: 1px solid {T['rule']} !important; }}
