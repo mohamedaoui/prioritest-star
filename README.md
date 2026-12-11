@@ -170,9 +170,9 @@ KIT_MULTI_PROJETS/
 ├── tabpfn_compare.py        validation 3d — comparaison avec TabPFN (prêt, non exécuté)
 ├── adaptive_fusion.py       validation 4 — fusion adaptative à trois vues, SupCon, alignement
 ├── confirm.py               validation 5 — confirmation sur six projets réservés
-├── pages/                   pages Streamlit : prédiction des bugs, modèle final (huit projets)
+├── app.py, ui.py, views/    application Streamlit : accueil, priorisation, prédiction des bugs, modèle final ;
+│                            style commun et mode sombre (interrupteur dans la barre latérale)
 ├── analyse_star.py          figures : courbe effort–rappel, poids de fusion, liste priorisée
-├── app.py                   application Streamlit : explorer le Top-k sous un budget en LOC
 ├── tests/                   36 tests unitaires (modèle, métriques, statistiques, absence de fuite)
 ├── notebooks/               notebook Google Colab
 ├── results/                 tous les chiffres du rapport (json / csv / points de contrôle)
@@ -216,7 +216,7 @@ python retune_project.py --projects camel poi # étape 5.5 (~6 min par projet)
 python graph_analysis.py                      # étape 7.3 (15 s)
 python sk_rank.py                             # étape 6.2 (quelques secondes, après 5.5)
 python train_final.py --project ant --groups 5 --ens 10 && python analyse_star.py --project ant
-streamlit run app.py                          # l'application (pages : priorisation, prédiction des bugs, modèle final)
+streamlit run app.py                          # l'application : accueil, priorisation, prédiction, modèle final ; mode sombre
 
 # Validation progressive (fiche de remarques)
 python corrections_etape1.py                                  # 1 — secondes
