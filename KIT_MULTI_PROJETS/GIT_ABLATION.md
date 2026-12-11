@@ -58,12 +58,41 @@ Tableau complet : [`GIT_ABLATION_ANT.md`](GIT_ABLATION_ANT.md). Relancer : `pyth
 4. Ajouter plusieurs familles à la fois dilue le signal (C3 à C5 ≈ C1) : avec 285 classes d'entraînement, trop de
    variables corrélées à la taille.
 
-## Pourquoi si peu d'effet, et ce qu'il faut faire ensuite
+## Suite : toutes les classes d'Ant 1.7, classes nouvelles comprises (`git_ablation_full.py`)
 
-- **Population restreinte.** Les fenêtres ne gardent que les classes présentes dans trois versions consécutives
-  (292 sur 745 pour Ant 1.7) : des classes anciennes et stables, pour lesquelles l'historique varie peu. La fiche
-  demande de garder les classes nouvelles avec un masque d'historique : c'est là que les variables Git devraient
-  compter le plus. **Prochaine expérience : la même ablation sur toutes les classes d'Ant 1.7**, avec entraînement
-  sur 1.3–1.6 (population de l'étude de classification, test temporel).
-- **Une seule version de test** : avec 102 classes défectueuses, il faut un écart d'environ 0,03 d'AP pour qu'il soit
-  détectable. La confirmation sur Camel demande de cloner le dépôt Apache Camel (même script, nouveaux tags).
+Les fenêtres ne gardent que les classes présentes dans trois versions consécutives (292 sur 745 pour Ant 1.7). Comme le
+demande la fiche, la même ablation a été refaite sur **toutes** les classes : entraînement 1.3–1.5, validation 1.6,
+réentraînement 1.3–1.6, test 1.7 (745 classes, 166 défectueuses, dont **395 classes nouvelles** et 50 défectueuses
+parmi elles). Pour une classe nouvelle, la variation vaut 0 et un masque l'indique. Le label de bug de la version
+précédente n'est pas utilisé (risque de fuite) : les défauts antérieurs viennent uniquement de Git.
+Tableau complet : [`GIT_ABLATION_ANT_FULL.md`](GIT_ABLATION_ANT_FULL.md). Relancer : `python git_ablation_full.py` (~10 min).
+
+| Configuration | LR : AP (ΔAP, p) | ExtraTrees : AP (ΔAP, p) | Random Forest : AP (ΔAP, p) |
+|---|---|---|---|
+| C1 statiques | 0,609 | 0,570 | 0,565 |
+| C2 + variations | 0,638 (+0,029 ; 0,016) | 0,635 (+0,064 ; < 0,001) | 0,562 (−0,003 ; 0,85) |
+| C3 + Git | 0,628 (+0,019 ; 0,036) | 0,622 (+0,051 ; 0,001) | 0,620 (+0,055 ; < 0,001) |
+| **C4 + variations + Git** | **0,652 (+0,043 ; < 0,001)** | **0,644 (+0,074 ; < 0,001)** | **0,629 (+0,063 ; < 0,001)** |
+| C5 = C4 + défauts antérieurs + ownership | 0,632 (+0,022 ; 0,017) | 0,625 (+0,055 ; < 0,001) | 0,624 (+0,059 ; < 0,001) |
+
+1. **Sur la population complète, Git et les variations améliorent nettement la détection.** C4 est la meilleure
+   configuration pour les trois classifieurs (+0,043 à +0,074 d'AP, p < 0,001). Les deux sources se cumulent.
+2. **L'activité de modification est la famille qui porte le gain** : seule, elle ajoute +0,018 à +0,044 d'AP
+   (p ≤ 0,016) ; la retirer de l'ensemble fait perdre de l'AP avec ExtraTrees (−0,012, p = 0,019) et Random Forest
+   (−0,022, p < 0,001). Développeurs et défauts antérieurs apportent moins (+0,007 à +0,025) ; la co-modification
+   n'aide qu'avec Random Forest (+0,029, p = 0,010). Ajouter les défauts antérieurs et l'ownership à C4 (C5) n'apporte rien de plus.
+3. **Le gain porte sur la détection, pas sur la priorisation sous budget** : aucun écart de rappel à 20 % des LOC
+   n'est significatif. Les seuls gains de Popt significatifs sont petits (régression logistique : +0,008 pour C4,
+   p = 0,005).
+4. **Les classes nouvelles restent le point dur** : leur AP reste autour de 0,30 quelle que soit la configuration,
+   contre 0,75 à 0,80 pour les autres classes. Le gain vient des classes qui ont un historique, ce qui est logique.
+5. **Pourquoi l'effet n'apparaissait pas sur les fenêtres** : sur des classes anciennes et stables, l'historique
+   varie peu ; sur la population complète, il distingue les classes actives des classes figées.
+
+## Ce qu'il faut faire ensuite
+
+- Confirmer sur un second projet : cloner Apache Camel et relancer les deux scripts (seuls les tags changent).
+- Garder **C4 (statiques + variations + Git)** comme entrée commune pour la suite : Rhazi enrichi, STAR enrichi et
+  meilleurs arbres seront comparés avec ces mêmes entrées (fiche §4.6).
+- Pour la priorisation sous budget, le levier reste le tri par densité de risque ; les variables Git améliorent
+  l'ordre des classes, pas encore le nombre de défauts trouvés à 20 % des LOC.
