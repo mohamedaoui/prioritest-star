@@ -123,7 +123,7 @@ def train(cfg, hp, d, cols, tr, ev_list, seed, epochs=None):
     """Entraîne ; renvoie {époque: [probas par jeu d'évaluation]} tous les EVERY époques (ou à `epochs`)."""
     torch.manual_seed(seed); np.random.seed(seed)
     Xt, Mt, st = tensors(d, cols, tr); yt = torch.tensor(d.loc[tr, 'y'].to_numpy(), dtype=torch.float32)
-    evs = [tensors(d, cols, r, st)[:2] for r in ev_list]
+    evs = [tensors(d, cols, r, st)[:2] for r in ev_list]; evs_rows = [int(r.sum()) for r in ev_list]
     net = Net({k: v.shape[1] for k, v in Xt.items()}, cfg['fusion'], hp['drop'])
     opt = torch.optim.AdamW(net.parameters(), lr=hp['lr'], weight_decay=hp['wd'])
     pw = ((1 - yt.mean()) / yt.mean()).detach(); out = {}
@@ -137,14 +137,15 @@ def train(cfg, hp, d, cols, tr, ev_list, seed, epochs=None):
         if cfg.get('l2'):
             loss = loss + cfg['l2'] * align(z, a, Mt, cfg['align'] == 'pondere')
         if not torch.isfinite(loss):                         # divergence : on garde le dernier état valide
-            for e in sorted(todo):
-                if e >= ep and last is not None:
-                    out[e] = last
+            for e in sorted(todo):                          # (score constant si aucun état valide)
+                if e >= ep:
+                    out[e] = last if last is not None else [np.full(r, 0.5) for r in evs_rows]
             break
         loss.backward()
-        if not all(torch.isfinite(q.grad).all() for q in net.parameters() if q.grad is not None):
-            opt.zero_grad(); continue                        # gradient invalide : pas de mise à jour à cette époque
-        nn.utils.clip_grad_norm_(net.parameters(), 5.0); opt.step()
+        if all(torch.isfinite(q.grad).all() for q in net.parameters() if q.grad is not None):
+            nn.utils.clip_grad_norm_(net.parameters(), 5.0); opt.step()
+        else:
+            opt.zero_grad()                                  # gradient invalide : pas de mise à jour à cette époque
         if ep in todo:
             net.eval()
             with torch.no_grad():
@@ -165,7 +166,7 @@ VARIANTS = {
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument('--project', default='ant'); a.add_argument('--seeds', type=int, default=10)
-    a.add_argument('--tune-seeds', type=int, nargs='+', default=[1, 2]); a = a.parse_args(); torch.set_num_threads(2); t0 = time.time()
+    a.add_argument('--tune-seeds', type=int, nargs='+', default=[1, 2]); a = a.parse_args(); torch.set_num_threads(1); t0 = time.time()
     d, cols = build(a.project); V = GA.VERS_OF[a.project]; TR, VA, TE = V[:-2], V[-2], V[-1]
     tr, va, te, fit = d.version.isin(TR), d.version == VA, d.version == TE, d.version.isin(TR + [VA])
     yv = d.loc[va, 'y'].to_numpy(); ap_ = lambda p, y: S.metric_fn('AP')(p, y, None)
@@ -181,11 +182,17 @@ def main():
         return best
 
     tuning = {}
+    cache = ROOT / 'logs' / f'fusion_{a.project}_tuning_cache.json'   # reprise après interruption (réglages déjà trouvés)
+    if cache.exists():
+        tuning = json.loads(cache.read_text())
     for name, cands in VARIANTS.items():
+        if name in tuning:
+            continue
         if isinstance(cands, str):
             base = tuning['adapt+SupCon']['cfg']; kind = cands.split(':')[2]
             cands = [{**base, 'l2': l2, 'align': kind} for l2 in (0.0, 0.05, 0.1)]
         tuning[name] = tune(cands); print(f"[tune] {name}: {tuning[name]}", flush=True)
+        cache.write_text(json.dumps(tuning))
 
     yte = d.loc[te, 'y'].to_numpy(); loc = d.loc[te, 'loc_raw'].to_numpy(); P, W = {}, {}
     for name, t in tuning.items():

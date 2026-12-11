@@ -55,7 +55,7 @@ def run(project, which, seeds=10):
             P[f'{m} / {inp}'] = np.mean([mk(p_, s).fit(X(fit), d.loc[fit, 'y']).predict_proba(X(te))[:, 1] for s in range(100, 100 + seeds)], 0)
             meta[f'{m} / {inp}'] = {'param': p_}; print(project, m, inp, round(ap_(P[f'{m} / {inp}'], yte), 3), flush=True)
     if which in ('fusion', 'all'):
-        name = fusion_variant(); torch.set_num_threads(2)
+        name = fusion_variant(); torch.set_num_threads(1)
         cands = AF.VARIANTS[name]
         if isinstance(cands, str):           # variante avec alignement : on règle d'abord SupCon, puis λ2 (comme à l'étape 4)
             base = tune(AF.VARIANTS['adapt+SupCon'], d, cols, tr, va, yv)['cfg']
