@@ -1273,6 +1273,13 @@ Popt ($+0{,}038$, $p=0{,}039$). Sur Camel, STAR A5 bat Rhazi en AP ($+0{,}098$, 
 variations entre versions dégrade Rhazi sur les deux projets. Sur Ant, une méthode de similarité entre classes fondée
 sur les seules métriques statiques fait donc au moins aussi bien que la fusion de vues de STAR.
 
+La fiche demande aussi un Rhazi \emph{enrichi}. Sur toutes les classes d'Ant 1.7, avec les trois vues de
+l'étape~4 en entrée (97 variables, $D$ ramené à 16 pour tenir sur CPU), son AP passe de 0,472 à 0,611 ($+0{,}138$,
+IC 95\,\% $[+0{,}075 ; +0{,}190]$, $p<0{,}001$), sans gain significatif au rappel à 20\,\% des LOC. Le gain vient
+donc bien des nouvelles informations. Rhazi enrichi ne fait toutefois que rejoindre la régression logistique sur les
+20 métriques (0,609) : sur une population où la moitié des classes sont nouvelles, la similarité entre classes se
+transfère mal. Faute de temps de calcul, ce test n'a pas été refait sur Camel.
+
 \section{Étape 3a : le TCN contre de simples variations}
 \label{sec:tcn_deltas}
 L'encadrante accepte le TCN comme extracteur de caractéristiques, à condition de le comparer à une approche plus

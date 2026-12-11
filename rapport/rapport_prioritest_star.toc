@@ -1,0 +1,79 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Résumé}{i}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}Objectif et fonctionnalités du projet}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexte}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problématique}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objectifs}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Définition précise de la tâche}{2}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Fonctionnalités livrées}{2}{section.1.5}%
+\contentsline {chapter}{\numberline {2}État de l'art}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Métriques logicielles et prédiction de défauts}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Apprentissage profond}{3}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Graphes de dépendances}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Modélisation temporelle}{3}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Apprentissage contrastif et classement}{4}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Évaluation sensible à l'effort}{4}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Positionnement}{4}{section.2.7}%
+\contentsline {chapter}{\numberline {3}Architecture du modèle}{5}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Vue d'ensemble}{5}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Vue temporelle : TCN causal}{5}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Vue structurelle : GraphSAGE compact}{5}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Fusion guidée par similarité (A4)}{6}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Têtes et fonction de perte}{8}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Ablations A1--A8}{8}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Procédure d'entraînement STAR-R}{8}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Données}{10}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Source}{10}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Construction des fenêtres}{10}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Statistiques}{10}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Partitions et choix du projet d'étude}{10}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Audit des données}{11}{section.4.5}%
+\contentsline {chapter}{\numberline {5}Expérimentations et résultats}{12}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Protocole et métriques}{12}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Ablations avec la configuration d'origine}{12}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Modèle final STAR-R}{13}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Comparaison équitable et tests statistiques}{13}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Le mélange STAR + LR + ET}{15}{section.5.5}%
+\contentsline {paragraph}{Calcul.}{15}{paragraph*.13}%
+\contentsline {paragraph}{Pourquoi ça marche.}{15}{paragraph*.14}%
+\contentsline {paragraph}{Résultat.}{15}{paragraph*.15}%
+\contentsline {section}{\numberline {5.6}Effort appris dans le modèle (STAR-E)}{16}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Données d'autres projets}{16}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Améliorations de la fusion et du contraste}{16}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Généralisation à Camel, POI et JEdit}{17}{section.5.9}%
+\contentsline {subsection}{\numberline {5.9.1}Réglages figés depuis Ant}{17}{subsection.5.9.1}%
+\contentsline {subsection}{\numberline {5.9.2}Réglage interne à la version d'entraînement (Camel)}{17}{subsection.5.9.2}%
+\contentsline {section}{\numberline {5.10}Classification « bug ou non » et métriques de processus}{18}{section.5.10}%
+\contentsline {subsection}{\numberline {5.10.1}Objectif et protocole}{18}{subsection.5.10.1}%
+\contentsline {subsection}{\numberline {5.10.2}Résultats}{20}{subsection.5.10.2}%
+\contentsline {chapter}{\numberline {6}Analyse du modèle}{21}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Courbe effort--rappel}{21}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Poids de fusion et accord entre les vues}{22}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Analyse des erreurs}{22}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Faux positifs : des classes grandes et très couplées}{23}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Défauts manqués : des petites classes aux métriques banales}{23}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Ce que ces erreurs apprennent}{23}{subsection.6.3.3}%
+\contentsline {section}{\numberline {6.4}Le graphe d'imports : une piste à confirmer}{24}{section.6.4}%
+\contentsline {chapter}{\numberline {7}Validation progressive des améliorations}{25}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Étape 2 : reproduction de Rhazi et al.}{25}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Étape 3a : le TCN contre de simples variations}{25}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Étape 3b : enrichissement par l'historique Git}{26}{section.7.3}%
+\contentsline {paragraph}{TabPFN et CodeBERT.}{26}{paragraph*.28}%
+\contentsline {section}{\numberline {7.4}Étape 3c : le graphe d'imports}{27}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Étape 4 : fusion adaptative et contraste supervisé}{27}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Étape 5 : confirmation sur six projets réservés}{28}{section.7.6}%
+\contentsline {chapter}{\numberline {8}Application de visualisation}{30}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Page de priorisation}{30}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Page « Prédiction des bugs »}{30}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Tableau de bord de démonstration}{30}{section.8.3}%
+\contentsline {paragraph}{01 -- La classe à analyser.}{30}{paragraph*.33}%
+\contentsline {paragraph}{02 -- Verdict.}{32}{paragraph*.34}%
+\contentsline {paragraph}{03 -- Pourquoi ce verdict.}{32}{paragraph*.35}%
+\contentsline {paragraph}{04 -- Les 20 métriques.}{32}{paragraph*.36}%
+\contentsline {paragraph}{Fiche du modèle.}{32}{paragraph*.37}%
+\contentsline {paragraph}{Robustesse.}{32}{paragraph*.38}%
+\contentsline {section}{\numberline {8.4}Reproduction}{36}{section.8.4}%
+\contentsline {chapter}{\numberline {9}Conclusion et perspectives}{37}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Bilan}{37}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Limites}{38}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Perspectives}{38}{section.9.3}%

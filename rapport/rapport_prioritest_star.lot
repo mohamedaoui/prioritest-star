@@ -1,0 +1,30 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Scripts et fonctionnalités du dépôt \texttt {\small KIT\_MULTI\_PROJETS}.}}{2}{table.caption.5}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Configurations d'ablation : chacune ajoute un seul mécanisme à la précédente.}}{8}{table.caption.7}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Fenêtres préparées par projet. $N$ : classes ; $P$ : classes défectueuses ; $E$ : arêtes d'import ; couv. : part des classes étiquetées de la version cible conservées.}}{11}{table.caption.8}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Ant 1.7 (test), moyenne sur 5 graines (écart-type de l'AP), hyperparamètres par défaut du kit.}}{12}{table.caption.9}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Ant 1.7 (test), moyenne $\pm $ écart-type. STAR-R : 5 répétitions, chacune avec un ensemble de 10 graines.}}{13}{table.caption.10}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Ant 1.7 (292 classes, 102 défectueuses), réglage égal. Tous les scores sont la probabilité moyenne des 10 graines. $\Delta $AP : écart apparié contre la régression logistique (bootstrap sur les classes, 2\,000 tirages). $P_{\mathrm {opt}}$ et R@20\,\%LOC : tri par densité $p/\mathrm {LOC}$. Script : \texttt {\small corrections\_etape1.py}.}}{14}{table.caption.11}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Ablation à réglage égal sur Ant 1.7 : écart apparié de chaque mécanisme ajouté, sur la probabilité moyenne des 10 graines (bootstrap sur les 292 classes). La dernière colonne rappelle le test de Wilcoxon sur les graines, qui ne mesure que la variabilité d'entraînement.}}{14}{table.caption.12}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Améliorations proposées (Ant 1.7, 10 graines). $\alpha $ : poids moyen de la vue temporelle.}}{16}{table.caption.16}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces AP sur la version de test de chaque projet, réglages figés depuis Ant (10 graines).}}{17}{table.caption.17}%
+\contentsline {table}{\numberline {5.7}{\ignorespaces Camel 1.6 (565 classes, 127 défectueuses) avec réglage interne à Camel 1.4. AP, R@20\,\%LOC et $P_{\mathrm {opt}}$ : probabilité moyenne des 10 graines. $\Delta $AP : écart apparié contre la régression logistique (bootstrap sur les classes). La colonne « réglages d'Ant » est donnée pour mémoire.}}{18}{table.caption.18}%
+\contentsline {table}{\numberline {5.8}{\ignorespaces Classification « bug ou non » sur Ant.}}{20}{table.caption.19}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Part des classes défectueuses trouvées selon le budget en lignes de code (Ant 1.7).}}{21}{table.caption.21}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Matrice de confusion sur Ant 1.7 (292 classes, seuil de 96 classes signalées).}}{22}{table.caption.23}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Erreurs typiques sur Ant 1.7 (préfixe \texttt {\small org.apache.tools.ant} omis). Rang : position dans le tri par risque brut, sur 292.}}{23}{table.caption.24}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces Graphe d'imports et apport du graphe selon la connectivité (version de test).}}{24}{table.caption.25}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Rhazi et al.\ reproduit sur nos partitions (test, 10 graines).}}{25}{table.caption.26}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Apport de Git sur toutes les classes (AP ; écart apparié contre les métriques statiques).}}{26}{table.caption.27}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Fusion à trois vues sur toutes les classes (test, 10 graines).}}{27}{table.caption.29}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Hypothèses de l'étape 5 : écart apparié moyen sur six projets (IC 95\,\% par bootstrap stratifié).}}{28}{table.caption.30}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Projets réservés : AP et rappel à 20\,\% des LOC des principaux modèles (test).}}{28}{table.caption.31}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
