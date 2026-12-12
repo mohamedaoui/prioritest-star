@@ -13,10 +13,8 @@ C'est le projet PFA (capstone) de 5e année, option Data & IA, à l'EMSI Marrake
 > - Validation demandée par l'encadrante, étape par étape : [section 5 bis](#5-bis-validation-progressive-fiche-de-remarques) ci-dessous
 > - Plan directeur : [`ARCHITECTURE.md`](ARCHITECTURE.md) · résultats détaillés : `KIT_MULTI_PROJETS/*.md`
 >
-> **Branches** : `main` = étape 1 (corrections) · `etape2-rhazi` = + étape 2 · **`etape3` = projet complet (étapes 1 à 5)**.
+> **Branches** : **`main` = projet complet** (étapes 1 à 5, relecture, rapport IEEE, application) · `etape3` = même contenu (branche de travail) · `etape2-rhazi` = étapes 1 et 2 seulement.
 
-> **Version complète du projet (étapes 1 à 5, rapport IEEE, application en cinq pages) : branche [`etape3`](../../tree/etape3).**
-> La branche `main` contient l'étape 1.
 
 ---
 
