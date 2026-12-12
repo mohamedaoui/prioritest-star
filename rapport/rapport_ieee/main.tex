@@ -67,8 +67,10 @@ toutes les classes ($+0{,}04$ à $+0{,}09$ d'AP, $p\le0{,}01$) ; pour le graphe,
 que GraphSAGE. (4) Une fusion adaptative à trois vues avec contraste supervisé n'apporte aucun gain mesurable. (5) Sur
 six projets réservés, évalués selon un protocole fixé à l'avance, aucun modèle ne bat de façon fiable la régression
 logistique, mais l'enrichissement améliore ExtraTrees en moyenne ($+0{,}025$ d'AP). Trier les classes par risque par
-ligne de code reste le levier le plus fort : 2,5 fois plus de défauts trouvés à budget égal. Un tableau de bord rend
-ces modèles utilisables et explique chaque prédiction.
+ligne de code reste le levier le plus fort : 2,5 fois plus de défauts trouvés à budget égal. Après relecture, trois
+pistes d'information (normalisation par version, classes nouvelles, co-modification) ont été testées : elles aident
+sur Camel mais ni sur Ant ni sur les projets réservés, et un simple tri par taille croissante trouve autant de défauts
+sous budget. Un tableau de bord rend ces modèles utilisables et explique chaque prédiction.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -843,6 +845,140 @@ reste que trois projets : H3a ($+0{,}072$) et H2 ($+0{,}031$, $p=0{,}045$) sont 
 projets ne permettent pas de conclusion générale.
 
 
+% ------------------------------------------------------------ Retour de l'encadrante
+\sect{Après relecture : améliorations par l'information}
+La relecture du rapport a conclu que «~c'est l'information qui fait gagner, pas l'architecture~». Aucun nouveau
+modèle n'a donc été ajouté. Chaque modification s'applique à la fois à la fusion à trois vues (variante de
+l'étape~5) et aux références (LR, ExtraTrees, Random Forest), avec les mêmes entrées. Tous les choix sont faits sur la
+validation. La règle de choix final a été fixée avant les résultats : meilleure AP de validation de la fusion,
+moyennée sur Ant et Camel. Les projets réservés, déjà vus à l'étape~5, ne donnent qu'une analyse complémentaire
+(\code{retour\_encadrante.py}, \code{RETOUR\_ENCADRANTE.md}).
+
+\subsect{Données Git revues}
+Les variables Git ont été extraites de nouveau (\code{git\_features\_v2.py}), avec trois corrections. (i) Dans
+Camel, POI et Synapse, le commit pointé par le tag est un déplacement de tout le dépôt, daté jusqu'à deux ans après la
+sortie ; la date de sortie retenue est celle du dernier commit ordinaire (1 à 30 fichiers Java). (ii) Le tag d'Ant
+1.7 contient cinq commits faits par erreur en octobre 2007, après la sortie du 13/12/2006 ; ils touchent deux classes
+sur 745 et sont maintenant exclus. (iii) Les commits de masse ($\ge 200$ fichiers Java : déplacements, en-têtes de
+licence) sont exclus des comptes d'activité. Les résultats des étapes~3 à~5 utilisent l'extraction d'origine ; l'écart
+porte sur deux classes d'Ant 1.7 et ne change pas leurs conclusions.
+
+\subsect{Les trois pistes prioritaires}
+\textbf{P1 -- normalisation par version.} Chaque variable continue (20 métriques, variations, Git) devient son rang
+dans sa version, ramené à $[0\,;1]$ par $(r-1)/(n-1)$. Git passe en taux : commits par jour de la fenêtre entre deux
+sorties, lignes ajoutées et supprimées divisées par la taille de la classe. Une valeur absente (pas de version
+précédente, pas d'historique) reçoit la valeur neutre 0,5. Un premier essai avec le rang en pourcentage habituel
+donnait à une colonne constante la valeur $0{,}5+1/(2n)$ : ce signal parasite, lié à la taille de la version,
+rendait la LR pire que le hasard sur la validation de Camel (AP 0,145 au lieu de 0,417). Il a été corrigé avant tout
+résultat présenté ici.
+
+\textbf{P2 -- classes nouvelles.} La vue évolutive n'est pas masquée pour rien : 99\,\% des classes nouvelles d'Ant
+1.7 et 91\,\% de celles de Camel 1.6 ont un historique Git, et leur masque vaut donc 1. Mais «~nouvelle~» signifie
+seulement «~absente du CSV PROMISE précédent~» : sur les 395 classes nouvelles d'Ant 1.7, 170 seulement ont été
+créées depuis Ant 1.6 (âge médian des autres : 3,8 ans). Les résultats sont donc donnés pour trois groupes :
+nouvelles, existantes, et réellement nouvelles. Quatre variables sont ajoutées à la vue évolutive : âge de la classe
+en jours, commits depuis sa création, commits antérieurs de l'auteur principal dans le projet, part de corrections
+parmi ces commits.
+
+\textbf{P3 -- co-modification dans la vue relationnelle.} Graphe des commits antérieurs au tag (commits de plus de 30
+fichiers ignorés), poids = nombre de commits communs. Pour chaque classe : nombre de voisins, degré pondéré, part des
+voisins défectueux dans la version précédente (labels connus à la date de prédiction). Trois variantes sont comparées
+: imports seuls, co-modification seule, les deux.
+
+\begin{table}[t]
+\centering
+\caption{Pistes prioritaires : AP de validation de la fusion (moyenne Ant\,/\,Camel, critère de choix) et AP de test.
+Mêmes entrées pour la fusion, la LR et ExtraTrees.}
+\label{tab:retour}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lc ccc ccc@{}}
+\toprule
+ & Val. & \multicolumn{3}{c}{Ant 1.7 (test)} & \multicolumn{3}{c}{Camel 1.6 (test)} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Configuration & fusion & Fusion & LR & ET & Fusion & LR & ET \\
+\midrule
+R0 (entrées des étapes 4--5) & \textbf{0,511} & 0,644 & 0,636 & 0,626 & 0,392 & 0,403 & 0,521 \\
+P1                           & 0,504 & 0,641 & 0,634 & 0,605 & 0,423 & 0,409 & 0,508 \\
+P1+P2                        & 0,496 & 0,619 & 0,636 & 0,605 & 0,423 & 0,426 & 0,533 \\
+P1+P2+P3 imports             & 0,503 & 0,638 & 0,635 & 0,610 & 0,456 & 0,426 & 0,533 \\
+P1+P2+P3 co-modification     & 0,493 & 0,640 & 0,660 & 0,627 & 0,376 & 0,438 & 0,529 \\
+P1+P2+P3 les deux            & 0,509 & 0,621 & 0,633 & 0,605 & 0,465 & 0,476 & 0,564 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Résultats (tableau~\ref{tab:retour}).} Sur Ant, aucune piste n'améliore la fusion (écarts de $-0{,}025$ à
+$-0{,}003$, non significatifs) ; seule la co-modification aide la LR ($+0{,}023$, $p=0{,}038$). Sur Camel, les trois
+pistes réunies améliorent les trois modèles : fusion et LR $+0{,}073$ ($p<0{,}001$), ExtraTrees $+0{,}043$
+($p=0{,}001$). Les variables de P2 aident surtout les classes nouvelles de Camel : AP de la LR sur ces classes de
+0,36 à 0,58--0,63, de la fusion de 0,28 jusqu'à 0,61. Sur les classes réellement nouvelles d'Ant, l'AP de la fusion
+passe de 0,385 à 0,407. La validation ne retient pourtant aucune piste : leur AP de validation baisse sur Ant, et la
+règle retient R0 (0,511), juste devant les trois pistes réunies (0,509). Validation et test se contredisent donc sur
+Camel. Pour situer ces écarts, une même configuration avec une seule colonne constante en plus change l'AP de test de
+la fusion d'environ 0,02 sur Ant : c'est l'ordre de grandeur de la variation due à l'initialisation.
+
+\subsect{Points complémentaires}
+\textbf{Entraînement sur plusieurs versions et projets.} Sur la population complète, l'entraînement utilisait déjà
+toutes les versions antérieures (Ant 1.3--1.6). Les autres projets de développement ont été ajoutés avec un indicateur
+de projet, en ne gardant que leurs versions sorties \emph{avant} la version de test. Pour Ant, aucune (Camel est sorti
+après Ant 1.7). Pour Camel, l'ajout des versions d'Ant ne change pas la fusion ($+0{,}024$, $p=0{,}27$) et dégrade
+ExtraTrees ($-0{,}046$, $p<0{,}001$).
+
+\textbf{LR avec AutoSpearman.} Sur l'entraînement, AutoSpearman (Spearman $>0{,}7$ puis VIF $>5$) garde 12 métriques
+sur 20 pour Ant et 11 pour Camel, après $\log(1+x)$ et standardisation. Cette LR est moins bonne en AP que la LR sur
+les 20 métriques (Ant 0,570 contre 0,636 ; Camel 0,357 contre 0,403) et équivalente sous budget
+(tableau~\ref{tab:budget}).
+
+\begin{table}[t]
+\centering
+\caption{Évaluation sous budget : rappel moyen sur les huit projets, en inspectant par score\,/\,LOC jusqu'à 10, 20
+et 30\,\% des LOC (LOC réellement consommées : 18,2 à 20,0\,\% pour le budget de 20\,\%). Modèles R0.}
+\label{tab:budget}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Méthode & R@10\,\% & R@20\,\% & R@30\,\% \\
+\midrule
+ExtraTrees (trois vues)            & 0,411 & \textbf{0,556} & \textbf{0,668} \\
+ManualUp (plus petites d'abord)    & 0,408 & 0,555 & 0,653 \\
+Fusion adaptative                  & 0,381 & 0,533 & 0,645 \\
+LR (trois vues)                    & 0,386 & 0,529 & 0,640 \\
+LR AutoSpearman (20 métriques)     & 0,380 & 0,527 & 0,645 \\
+EALR                               & 0,264 & 0,410 & 0,506 \\
+CBS+                               & 0,213 & 0,321 & 0,401 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Évaluation sous budget (tableau~\ref{tab:budget}).} Le rappel est mesuré à 10, 20 et 30\,\% des LOC, avec les
+LOC réellement consommées (règle du préfixe). Trier simplement les classes par taille croissante (ManualUp) trouve
+autant de défauts qu'ExtraTrees et plus que la fusion et la LR : c'est le résultat connu de l'évaluation sensible à
+l'effort, que nous retrouvons. EALR et CBS+ restent loin derrière.
+
+\textbf{Bonus.} Une tête «~densité~» (perte de Poisson sur le nombre de bugs, $\log(\mathrm{LOC})$ en décalage)
+réduit le rappel à 20\,\% des LOC sur les deux projets (Ant 0,217 contre 0,271 ; Camel 0,473 contre 0,580) : elle
+n'est pas retenue. TabPFN, bloqué localement, est préparé pour Colab avec les mêmes entrées et partitions
+(\code{notebooks/TabPFN\_Colab.ipynb}).
+
+\subsect{Analyse complémentaire sur les projets réservés}
+Les trois pistes réunies ont été appliquées aux six projets réservés, avec la variante de fusion de l'étape~5 pour
+chaque projet et un réglage allégé (taux d'apprentissage, régularisation et dropout seulement), car le coût du
+contraste supervisé croît comme le carré du nombre de classes. En moyenne sur les six projets, l'AP baisse légèrement
+par rapport à R0 (fusion $-0{,}018$, LR $-0{,}030$, ExtraTrees $-0{,}007$) et le rappel à 20\,\% des LOC monte un peu
+(fusion $+0{,}007$, LR $+0{,}029$, ExtraTrees $+0{,}008$). La normalisation ne règle pas le cas de POI : la fusion y
+passe de 0,758 à 0,678 et ExtraTrees reste à 0,77. Le rang retire l'échelle, mais la relation entre activité Git et
+défauts change elle-même entre POI 2.5 et POI 3.0.
+
+\paragraph*{Bilan} Les pistes proposées sont utiles par endroits (Camel, classes nouvelles, co-modification pour la
+LR), mais aucune ne gagne de façon régulière, et la règle de choix fixée à l'avance retient les entrées des étapes 4--5.
+Sous budget, un tri par taille fait aussi bien que les modèles enrichis. Cela renforce la conclusion du projet : le
+levier principal est l'ordre d'inspection par densité de risque, et une régression logistique ou un ExtraTrees sur
+les métriques et l'activité Git suffit.
+
+
 % ------------------------------------------------------------ Classifieurs classiques
 \sect{Classification binaire et métriques de processus}
 \subsect{Protocole}
@@ -1049,7 +1185,11 @@ de Rhazi et al.\ est meilleure sur Ant et moins bonne sur Camel. \textbf{QR3} : 
 variations ; l'historique Git améliore nettement la détection ; le graphe porte un signal sur Camel, capté par des
 descripteurs simples et non par GraphSAGE. \textbf{QR4} : la fusion adaptative et le contraste supervisé n'ont pas
 d'effet mesurable. \textbf{QR5} : sur six projets réservés, aucun modèle ne bat de façon fiable la régression
-logistique, et l'enrichissement aide ExtraTrees en moyenne. Pour un usage réel, nous recommandons la régression
+logistique, et l'enrichissement aide ExtraTrees en moyenne (sans POI : $+0{,}045$ d'AP, positif sur les cinq
+projets). Après relecture, la normalisation par version, les variables des classes nouvelles et le graphe de
+co-modification aident sur Camel mais pas sur Ant ni, en moyenne, sur les projets réservés ; la règle fixée à l'avance
+garde donc les entrées des étapes 4--5, et un tri par taille croissante (ManualUp) trouve autant de défauts sous
+budget que les meilleurs modèles. Pour un usage réel, nous recommandons la régression
 logistique triée par densité de risque, complétée par ExtraTrees sur les trois vues quand l'historique Git est
 disponible. Le tableau de bord rend ces modèles utilisables sur n'importe quelle classe Java, avec une explication de
 chaque prédiction.
@@ -1057,7 +1197,9 @@ chaque prédiction.
 % ------------------------------------------------------------ Travaux futurs
 \sect{Travaux futurs}
 \begin{itemize}
-  \item Exécuter la comparaison avec TabPFN (script prêt), puis évaluer CodeBERT, comme convenu.
+  \item Exécuter TabPFN sur Colab (notebook et entrées prêts), puis évaluer CodeBERT, comme convenu.
+  \item Régler sur plusieurs versions de validation, pour que le choix ne dépende pas d'une seule version (Ant et Camel se
+        contredisent sur les pistes de la relecture).
   \item Comprendre pourquoi l'enrichissement aide sur Velocity et nuit sur POI, et stabiliser la fusion adaptative.
   \item Exiger un écart significatif dans la règle de choix du modèle final, et régler sur plusieurs versions de
         validation.

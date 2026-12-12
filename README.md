@@ -137,6 +137,21 @@ la plus stable entre projets. L'historique Git est l'information nouvelle la plu
 projet. Recommandation : régression logistique triée par densité de risque, complétée par ExtraTrees sur les trois
 vues quand l'historique Git est disponible.
 
+## 5 ter. Après relecture (retour de l'encadrante, 11/12/2026)
+
+| Point | Ce qui a été fait | Résultat |
+|---|---|---|
+| POI 3.0 parmi les projets réservés | H1–H4 refaits sur 5 projets (`python confirm.py --subsets`) | H1, H2 inchangées ; H3a +0,045 (5/5 projets) ; H4 +0,020 (p = 0,034, Wilcoxon 0,44) |
+| Conversion CK ajustée sur Ant 1.7 | Ajustée sur Ant 1.6 (`dashboard/calibrate_ck.py`) | AUC sur 1.7 : 0,817 avec CK contre 0,805 avec PROMISE |
+| LR du test aléatoire dans l'application | LR entraînée sur Ant 1.3–1.6 (`dashboard/prepare_dashboard.py`) | 81,1 % d'accuracy, AUC 0,800 sur Ant 1.7 |
+| Xalan, Log4j (> 90 % défectueuses) | Étape 5 recalculée sans eux | H3 reste positive, H4 n'est plus significative |
+| P1 normalisation par version, P2 classes nouvelles, P3 co-modification | `retour_encadrante.py`, mêmes entrées pour la fusion et les références | Aident sur Camel (+0,04 à +0,07 d'AP), pas sur Ant ni sur les projets réservés ; la règle fixée à l'avance garde R0 |
+| Évaluation sous budget | ManualUp, CBS+, EALR, LR AutoSpearman | ManualUp (plus petites classes d'abord) fait jeu égal avec le meilleur modèle |
+
+Données Git revues (`classic_ml/git_features_v2.py`) : dates de sortie fiables, cinq commits postérieurs à la sortie
+d'Ant 1.7 exclus, commits de masse exclus. Détails : `KIT_MULTI_PROJETS/RETOUR_ENCADRANTE.md`,
+`CONFIRMATION_SOUS_ENSEMBLES.md` et la section « Après relecture » du rapport IEEE. TabPFN : `notebooks/TabPFN_Colab.ipynb`.
+
 ## 6. Plan du dépôt
 
 ```

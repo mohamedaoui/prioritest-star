@@ -50,6 +50,8 @@ l'ordre d'inspection change, aucun paramètre n'est réglé sur le test.
 | V3c — graphe d'imports | `python graph_test.py --project camel` (puis `ant`) | ~10 min | `results/graph_test/`, `GRAPH_TEST*.md` |
 | V4 — fusion adaptative | `python adaptive_fusion.py --project ant` (puis `camel`) | ~40 min | `results/adaptive_fusion/`, `ADAPTIVE_FUSION*.md` |
 | V5 — six projets réservés | `python confirm.py --project <p> --models all` puis `python confirm.py --report` | ~1 h en tout | `results/confirmation/`, `CONFIRMATION*.md` |
+| Relecture — sous-ensembles | `python confirm.py --subsets` | ~5 min | `results/confirmation/summary_subsets.json`, `CONFIRMATION_SOUS_ENSEMBLES.md` |
+| Relecture — pistes P1–P3 | `python classic_ml/git_features_v2.py --repo <dépôt> --project <p>`, puis `python retour_encadrante.py --project <p>` (`--light` pour les projets réservés), `python retour_synthese.py`, `python retour_encadrante.py --report` | ~1 h par projet de développement | `results/retour/`, `RETOUR_ENCADRANTE.md` |
 
 Les variables Git (`data_csv/git/`) et les graphes reconstruits (`data_csv/graph/`) sont versionnés : les études V3b à
 V5 se relancent sans cloner les dépôts Apache. Le protocole de V5 (`PROTOCOLE_CONFIRMATION.md`) a été versionné avant

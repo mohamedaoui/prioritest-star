@@ -117,7 +117,7 @@
     "cfg": {
      "fusion": "adapt",
      "l1": 0.05,
-     "tau": 0.1,
+     "tau": 0.5,
      "l2": 0.0,
      "align": "pondere"
     },
@@ -126,18 +126,18 @@
      "wd": 0.0001,
      "drop": 0.3
     },
-    "epochs": 90,
-    "val_AP": 0.3137
+    "epochs": 30,
+    "val_AP": 0.3995
    },
    "tab": {
     "LR": {
-     "param": 0.3
+     "param": 0.003
     },
     "ET": {
      "param": 3
     },
     "RF": {
-     "param": 3
+     "param": 5
     }
    },
    "cols": {
@@ -222,6 +222,73 @@
    },
    "n_train": 1819,
    "n_train_own": 1819
+  },
+  "R0+S4": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.1
+    },
+    "epochs": 50,
+    "val_AP": 0.3802,
+    "reglage": "all\u00e9g\u00e9"
+   },
+   "tab": {
+    "LR": {
+     "param": 0.1
+    },
+    "ET": {
+     "param": 5
+    },
+    "RF": {
+     "param": 5
+    }
+   },
+   "cols": {
+    "S": 22,
+    "E": 54,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 3511,
+   "n_train_own": 1819
+  },
+  "R0+Poisson": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere",
+     "head": "poisson"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.1
+    },
+    "epochs": 270,
+    "val_AP": 0.3795,
+    "reglage": "all\u00e9g\u00e9"
+   },
+   "tab": {},
+   "cols": {
+    "S": 20,
+    "E": 54,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
   }
  },
  "test": {
@@ -251,5 +318,5 @@
   "amc",
   "avg_cc"
  ],
- "seconds": 5671
+ "seconds": 6272
 }
