@@ -44,6 +44,8 @@ type "%LOG%"
 
 echo.
 where java >nul 2>nul || echo ATTENTION : Java introuvable, la page "Analyser du code" ne fonctionnera pas (installer Java 11+).
-echo === 6/6 Tableau de bord : http://localhost:8501 (fermer cette fenetre pour l'arreter) ===
-%PY% -m streamlit run app.py --server.headless false
+echo === 6/6 Tableau de bord : http://localhost:8599 (fermer cette fenetre pour l'arreter) ===
+rem Ouvre l'application dans Chrome (Comet bloque la connexion de Streamlit a localhost), port fixe 8599
+start "" cmd /c "timeout /t 8 /nobreak >nul & (start chrome http://localhost:8599 || start "" http://localhost:8599)"
+%PY% -m streamlit run app.py --server.headless true --server.port 8599
 pause
