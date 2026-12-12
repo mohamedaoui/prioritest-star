@@ -168,6 +168,15 @@ Pour la question binaire « la classe a-t-elle un bug ? », des classifieurs cla
 classement. Une application Streamlit permet d'explorer la liste priorisée, et un tableau de bord analyse une classe
 Java collée par l'utilisateur, en expliquant sa prédiction.
 
+Enfin, les améliorations demandées par l'encadrante ont été validées une à une (chapitre~\ref{chap:validation}). La
+méthode de Rhazi et al.\ fait mieux que STAR sur Ant mais moins bien sur Camel. Le TCN n'apporte pas plus que de
+simples variations entre versions. Les variables tirées de l'historique Git, surtout l'activité de modification,
+améliorent nettement la détection sur toutes les classes d'Ant et de Camel ($+0{,}04$ à $+0{,}09$ d'AP). Une fusion
+adaptative à trois vues avec contraste supervisé ne bat ni les fusions simples ni les arbres. Sur six projets réservés,
+évalués selon un protocole fixé à l'avance, aucun modèle ne bat de façon fiable la régression logistique ; à
+classifieur égal, l'enrichissement améliore toutefois ExtraTrees en moyenne ($+0{,}025$ d'AP, $+0{,}030$ de rappel à
+20\,\% des LOC).
+
 \medskip\noindent\textbf{Mots-clés :} prédiction de défauts logiciels, priorisation des tests, réseau convolutif
 temporel, GraphSAGE, apprentissage contrastif, apprentissage du classement, évaluation sensible à l'effort.
 
@@ -1218,7 +1227,233 @@ significatif ni sur Camel ($+0{,}025$ d'AP, $p=0{,}30$) ni sur Ant ($p=0{,}95$).
 simples (degrés entrant et sortant, isolement, moyennes des voisins) et contre un graphe aux arêtes réordonnées
 préservant les degrés. Sur Ant, ce contraste est faible ($\times$1,7) et le graphe n'ajoute rien. Sur POI, le graphe
 dégrade les résultats malgré la plus forte homophilie : la cause la plus probable est le transfert des réglages d'Ant.
-Avec trois projets informatifs, il s'agit d'une explication corrélationnelle, non d'une preuve.
+Avec trois projets informatifs, il s'agit d'une explication corrélationnelle, non d'une preuve. Le test demandé
+est fait à la section~\ref{sec:graph_test} : sur Camel, des descripteurs simples captent un vrai signal de voisinage,
+que GraphSAGE ne capte pas.
+
+% ============================================================ 7. Validation progressive (fiche de remarques)
+\chapter{Validation progressive des améliorations}
+\label{chap:validation}
+
+La fiche de remarques de l'encadrante demande de valider les améliorations une à une, dans cet ordre : corrections,
+reproduction de Rhazi et al.\ sur nos données, enrichissement par l'historique Git, fusion adaptative et contraste
+supervisé, puis confirmation sur plusieurs projets. Ce chapitre suit cet ordre. Les corrections (étape~1) sont
+intégrées aux chapitres précédents. Toutes les comparaisons utilisent les mêmes classes, le même réglage sur une
+version de validation et des écarts appariés (bootstrap sur les classes, 2\,000 tirages).
+
+\section{Étape 2 : reproduction de Rhazi et al.}
+\label{sec:rhazi}
+La méthode de Rhazi et al.~\cite{rhazi2026} (projection de chaque métrique en dimension 64, attention entre
+échantillons à 4 têtes, similarité cosinus de Frobenius, perte \emph{cosine embedding} de marge 0,5, SMOTE, vote
+pondéré des $N$ voisins les plus similaires) a été réimplémentée (\code{rhazi.py}) et évaluée sur les mêmes fenêtres
+que STAR, avec une partition chronologique au lieu du découpage aléatoire de l'article. $N$ et le nombre d'époques
+sont choisis sur la validation.
+
+\begin{table}[H]
+\centering\small
+\caption{Rhazi et al.\ reproduit sur nos partitions (test, 10 graines).}
+\label{tab:rhazi}
+\rowcolors{2}{}{lightbg}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Ant 1.7}} & \multicolumn{3}{c}{\textbf{Camel 1.6}} \\
+\textbf{Modèle} & AP & R@20\,\% & Popt & AP & R@20\,\% & Popt \\
+\midrule
+Régression logistique & 0,798 & 0,324 & 0,714 & 0,452 & 0,559 & 0,784 \\
+Random Forest         & 0,810 & 0,363 & 0,750 & 0,479 & 0,559 & 0,781 \\
+STAR A5               & 0,805 & 0,294 & 0,718 & \best{0,539} & 0,520 & \best{0,814} \\
+Rhazi (20 métriques)  & \best{0,828} & \best{0,363} & \best{0,755} & 0,440 & 0,551 & 0,778 \\
+Rhazi (+ variations)  & 0,800 & 0,314 & 0,724 & 0,374 & 0,543 & 0,771 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Il n'y a pas de gagnant unique. Sur Ant, Rhazi bat STAR A5 au rappel à 20\,\% des LOC ($+0{,}069$, $p=0{,}037$) et en
+Popt ($+0{,}038$, $p=0{,}039$). Sur Camel, STAR A5 bat Rhazi en AP ($+0{,}098$, $p=0{,}001$) et en Popt. Ajouter les
+variations entre versions dégrade Rhazi sur les deux projets. Sur Ant, une méthode de similarité entre classes fondée
+sur les seules métriques statiques fait donc au moins aussi bien que la fusion de vues de STAR.
+
+La fiche demande aussi un Rhazi \emph{enrichi}. Sur toutes les classes d'Ant 1.7, avec les trois vues de
+l'étape~4 en entrée (97 variables, $D$ ramené à 16 pour tenir sur CPU), son AP passe de 0,472 à 0,611 ($+0{,}138$,
+IC 95\,\% $[+0{,}075 ; +0{,}190]$, $p<0{,}001$), sans gain significatif au rappel à 20\,\% des LOC. Le gain vient
+donc bien des nouvelles informations. Rhazi enrichi ne fait toutefois que rejoindre la régression logistique sur les
+20 métriques (0,609) : sur une population où la moitié des classes sont nouvelles, la similarité entre classes se
+transfère mal. Faute de temps de calcul, ce test n'a pas été refait sur Camel.
+
+\section{Étape 3a : le TCN contre de simples variations}
+\label{sec:tcn_deltas}
+L'encadrante accepte le TCN comme extracteur de caractéristiques, à condition de le comparer à une approche plus
+simple. Quatre configurations ne diffèrent que par les variables temporelles ajoutées aux 20 métriques : aucune (T0),
+les métriques des deux versions précédentes (T1), les deux différences $x_t-x_{t-1}$ et $x_{t-1}-x_{t-2}$ (T2), la
+représentation du TCN calculée hors pli (T3). Les classifieurs sont les mêmes pour toutes (LR, ExtraTrees, Random
+Forest).
+
+Avec ces classifieurs, \textbf{aucune variable temporelle n'améliore significativement le rappel à 20\,\% des LOC},
+ni sur Ant ni sur Camel, et aucune version du TCN ne dépasse T0 de façon significative. Les différences explicites
+dégradent même l'AP sur Camel (Random Forest $-0{,}072$, $p=0{,}018$). Sur ces fenêtres de trois versions, l'encodage
+appris n'apporte rien de plus que les métriques de la version cible ; il est seulement moins nuisible que les
+différences sur Camel (T3 contre T2 avec LR : $+0{,}078$ d'AP, $p<0{,}001$).
+
+\section{Étape 3b : enrichissement par l'historique Git}
+\label{sec:git}
+Les dépôts Apache d'Ant (10\,269 commits) et de Camel (2\,994 commits) ont été clonés. Pour chaque version, seuls les
+commits antérieurs au tag sont utilisés, ce qui exclut toute fuite vers les défauts comptés par PROMISE. Quatre
+familles de variables sont calculées par classe : activité (commits, lignes ajoutées et supprimées, âge, inactivité,
+fréquence), développeurs (auteurs, part de l'auteur principal, entropie), défauts antérieurs (commits correctifs
+repérés par mots-clés) et co-modification (classes modifiées dans les mêmes commits, commits de plus de 30 fichiers
+ignorés). La couverture dépasse 96\,\% des classes.
+
+L'ablation a été faite sur deux populations. Sur les fenêtres strictes (classes présentes dans trois versions), aucune
+configuration Git n'est significative. Sur \textbf{toutes les classes} de la version de test, classes nouvelles
+comprises, l'effet est net :
+
+\begin{table}[H]
+\centering\small
+\caption{Apport de Git sur toutes les classes (AP ; écart apparié contre les métriques statiques).}
+\label{tab:git}
+\rowcolors{2}{}{lightbg}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+\toprule
+\textbf{Configuration} & \textbf{LR} & \textbf{ExtraTrees} & \textbf{Random Forest} \\
+\midrule
+\multicolumn{4}{l}{\textit{Ant 1.7 (745 classes, 166 défectueuses, 395 nouvelles)}} \\
+Statiques (C1)                    & 0,609 & 0,570 & 0,565 \\
++ variations + Git (C4)           & \best{0,652} ($+0{,}043$) & \best{0,644} ($+0{,}074$) & \best{0,629} ($+0{,}063$) \\
+\multicolumn{4}{l}{\textit{Camel 1.6 (965 classes, 188 défectueuses, 108 nouvelles)}} \\
+Statiques (C1)                    & 0,371 & 0,424 & 0,379 \\
++ Git (C3)                        & \best{0,421} ($+0{,}050$) & \best{0,499} ($+0{,}075$) & \best{0,471} ($+0{,}092$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tous ces gains sont significatifs ($p\le 0{,}01$). L'activité de modification est la famille qui porte le gain sur les
+deux projets. La co-modification aide sur Camel (ExtraTrees $+0{,}050$, Random Forest $+0{,}079$) mais pas sur Ant ; les
+défauts antérieurs apportent peu. Le gain porte sur la détection plutôt que sur la priorisation sous budget : un seul
+écart de rappel à 20\,\% des LOC est significatif (co-modification sur Camel, ExtraTrees $+0{,}032$, $p=0{,}03$). Les
+classes nouvelles restent le point dur (AP $\approx 0{,}30$ sur Ant, contre 0,75 à 0,80 pour les autres).
+
+\paragraph{TabPFN et CodeBERT.} La comparaison avec TabPFN est écrite dans \code{tabpfn\_compare.py}. Elle n'a pas pu
+être exécutée : les poids du modèle se téléchargent depuis Hugging Face, inaccessible depuis l'environnement de calcul
+utilisé. CodeBERT est reporté, comme le demande l'encadrante.
+
+\section{Étape 3c : le graphe d'imports}
+\label{sec:graph_test}
+Le graphe d'imports a été reconstruit depuis Git pour toutes les classes (identique au graphe du kit sur les
+fenêtres : 873 arêtes sur 873). Trois niveaux sont comparés : sans graphe, descripteurs simples (degrés entrant et
+sortant, isolement, moyenne des métriques des classes importées) et GraphSAGE (A3), chacun aussi sur un graphe
+\emph{réordonné} qui conserve les degrés de chaque classe mais change qui importe qui.
+
+Sur Ant, le graphe n'apporte rien, sous aucune forme. Sur Camel, les descripteurs simples avec ExtraTrees améliorent
+l'AP ($+0{,}069$, $p<0{,}001$) et le rappel à 20\,\% des LOC ($+0{,}039$, $p=0{,}014$), et battent les mêmes descripteurs
+calculés sur le graphe réordonné ($+0{,}045$ d'AP, $p=0{,}026$) : le voisinage réel porte donc un signal. GraphSAGE ne
+le capte pas (A3 ne bat ni A2 ni sa version réordonnée). La vue relationnelle de la suite utilise donc des
+descripteurs, pas un GNN.
+
+\section{Étape 4 : fusion adaptative et contraste supervisé}
+\label{sec:fusion_adapt}
+Le modèle de l'étape~4 combine trois vues par classe, chacune encodée par un petit MLP : statique (20 métriques),
+évolutive (variations et variables Git) et relationnelle (descripteurs du graphe). Une vue absente (classe nouvelle,
+source introuvable) est signalée par un masque. Quatre fusions sont comparées à budget de réglage égal : concaténation,
+moyenne des vues disponibles, poids appris sans indicateurs (\emph{gate}) et fusion adaptative, dont les poids
+dépendent aussi d'indicateurs de qualité (versions disponibles, présence Git, degrés) et sont masqués quand une vue
+manque. La perte ajoute à la BCE un contraste supervisé (SupCon) et un alignement entre vues, à poids fixes ou
+pondérés par $\alpha_v\alpha_u$. Les coefficients $\lambda_1$, $\tau$ et $\lambda_2$ sont choisis sur la validation.
+Le modèle est évalué sur toutes les classes de la version de test.
+
+\begin{table}[H]
+\centering\small
+\caption{Fusion à trois vues sur toutes les classes (test, 10 graines).}
+\label{tab:fusion_adapt}
+\rowcolors{2}{}{lightbg}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Ant 1.7}} & \multicolumn{2}{c}{\textbf{Camel 1.6}} \\
+\textbf{Modèle} & AP & R@20\,\% & AP & R@20\,\% \\
+\midrule
+Concaténation + BCE                       & 0,631 & 0,259 & 0,412 & 0,543 \\
+Moyenne + BCE                             & 0,626 & 0,265 & 0,418 & 0,585 \\
+\emph{Gate} + BCE                         & 0,631 & 0,265 & 0,404 & 0,580 \\
+Adaptative + BCE                          & 0,634 & 0,265 & 0,415 & 0,580 \\
+Adaptative + SupCon                       & 0,639 & 0,271 & 0,411 & 0,585 \\
+Adaptative + SupCon + alignement pondéré  & \best{0,641} & 0,283 & 0,411 & 0,585 \\
+ExtraTrees (mêmes entrées)                & 0,619 & 0,283 & \best{0,521} & \best{0,617} \\
+Random Forest (mêmes entrées)             & 0,604 & \best{0,289} & 0,509 & 0,601 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucun mécanisme n'a d'effet significatif sur le test. La fusion adaptative ne bat ni la moyenne ni le \emph{gate}
+($p\ge0{,}12$), alors qu'elle dépassait la concaténation de $0{,}056$ d'AP sur la validation d'Ant. SupCon et
+l'alignement pondéré ajoutent au plus $+0{,}005$ d'AP ($p\ge0{,}44$), et la validation retient $\lambda_2=0$ pour
+l'alignement à poids fixes. Face aux arbres avec les mêmes entrées, la fusion fait jeu égal sur Ant ($+0{,}022$ contre
+ExtraTrees, $p=0{,}27$). Elle est nettement battue sur Camel ($-0{,}102$, $p<0{,}001$). Les poids appris suivent
+toutefois les conclusions de l'étape~3 : sur Ant, la vue évolutive pèse plus que la vue relationnelle et son retrait
+fait perdre environ 0,04 d'AP ; sur Camel, c'est le retrait de la vue relationnelle qui coûte le plus (environ 0,06).
+
+
+\section{Étape 5 : confirmation sur six projets réservés}
+\label{sec:confirmation}
+Le protocole de confirmation a été versionné \emph{avant} tout résultat (\code{PROTOCOLE\_CONFIRMATION.md}) : liste
+fermée de modèles, hypothèses, tests et règle de choix du modèle final. Six projets PROMISE qui n'avaient servi à
+aucun choix ont été utilisés : Xalan, Xerces, POI, Synapse, Velocity et Log4j. Leurs dépôts Apache ont été clonés
+jusqu'au tag de chaque version, et les variables Git et le graphe ont été extraits comme pour Ant et Camel. Les règles
+sont celles de l'étape~4 : toutes les classes, réglage sur l'avant-dernière version, 10 graines.
+
+Deux réserves s'imposent avant la lecture. Dans Xalan 2.7 (99\,\%) et Log4j 1.2 (92\,\%), presque toutes les classes
+sont défectueuses : l'AP y est proche de 1 pour tout modèle. Pour Xerces 1.4.4, le source de 65\,\% des classes n'est
+pas retrouvé au tag. Les projets les plus informatifs sont donc Synapse, Velocity et POI.
+
+\begin{table}[H]
+\centering\small
+\caption{Hypothèses de l'étape 5 : écart apparié moyen sur six projets (IC 95\,\% par bootstrap stratifié).}
+\label{tab:confirmation}
+\rowcolors{2}{}{lightbg}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcccc}
+\toprule
+\textbf{Hypothèse} & \textbf{Écart moyen [IC 95\,\%]} & \textbf{$p$} & \textbf{Projets $>0$} & \textbf{Verdict} \\
+\midrule
+H1 : ET trois vues $>$ LR 20 métriques (AP)        & $-0{,}006$ [$-0{,}029$ ; $+0{,}016$] & 0,54 & 3/6 & non \\
+H2 : idem, rappel à 20\,\% des LOC                 & $+0{,}003$ [$-0{,}013$ ; $+0{,}015$] & 0,92 & 3/6 & non \\
+H3a : ET trois vues $>$ ET 20 métriques (AP)       & \best{$+0{,}025$} [$+0{,}006$ ; $+0{,}044$] & 0,012 & 5/6 & en moyenne \\
+H3b : idem, rappel à 20\,\% des LOC                & \best{$+0{,}030$} [$+0{,}013$ ; $+0{,}041$] & $<0{,}001$ & 3/6 & en moyenne \\
+H4 : fusion adaptative $>$ ET trois vues (AP)      & $+0{,}012$ [$-0{,}005$ ; $+0{,}031$] & 0,17 & 4/6 & non \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Projets réservés : AP et rappel à 20\,\% des LOC des principaux modèles (test).}
+\label{tab:confirmation_proj}
+\rowcolors{2}{}{lightbg}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Modèle} & \textbf{Xalan} & \textbf{Xerces} & \textbf{POI} & \textbf{Synapse} & \textbf{Velocity} & \textbf{Log4j} \\
+\midrule
+\multicolumn{7}{l}{\textit{AP}} \\
+LR, 20 métriques     & 0,998 & 0,728 & \best{0,867} & 0,603 & 0,601 & 0,960 \\
+ET, 20 métriques     & 0,999 & 0,686 & 0,864 & 0,592 & 0,464 & 0,962 \\
+ET, trois vues       & 1,000 & 0,715 & 0,793 & 0,594 & \best{0,649} & 0,969 \\
+Fusion adaptative    & 1,000 & \best{0,849} & 0,765 & \best{0,612} & 0,597 & 0,971 \\
+\multicolumn{7}{l}{\textit{Rappel à 20\,\% des LOC}} \\
+LR, 20 métriques     & 0,716 & 0,755 & 0,548 & 0,302 & 0,641 & 0,608 \\
+ET, 20 métriques     & 0,713 & 0,620 & 0,555 & 0,326 & 0,628 & 0,566 \\
+ET, trois vues       & 0,706 & 0,764 & 0,544 & \best{0,372} & \best{0,654} & 0,545 \\
+Fusion adaptative    & 0,715 & \best{0,787} & 0,544 & 0,326 & 0,462 & 0,608 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Aucun modèle ne bat de façon fiable la régression logistique sur les 20 métriques} (H1, H2) : les gains
+d'Ant et de Camel ne se transfèrent pas tels quels. À classifieur égal, l'enrichissement aide ExtraTrees en moyenne
+(H3). L'effet dépend toutefois du projet : très fort sur Velocity ($+0{,}185$ d'AP), négatif sur POI ($-0{,}070$), où
+l'activité Git de la version de test (844 commits) n'a rien à voir avec celle de la validation (136). La fusion
+adaptative gagne nettement sur Xerces ($+0{,}134$), où beaucoup de vues manquent, mais s'effondre sur Velocity au
+rappel. La règle du protocole retient la fusion, puisque l'écart moyen de H4 est positif ; cet écart n'est pas
+significatif, et la règle aurait dû exiger une significativité. En pratique, la régression logistique triée par densité
+de risque reste le modèle le plus stable entre projets (meilleur rang moyen au rappel à 20\,\% des LOC : 2,83 sur 8
+modèles). ExtraTrees sur les trois vues est le meilleur choix enrichi (rang moyen 3,33).
+
 
 % ============================================================ 7. Application
 \chapter{Application de visualisation}
@@ -1380,6 +1615,19 @@ L'ordre d'inspection compte beaucoup : trier par densité de risque multiplie pa
 sur Ant. Les modèles à base d'arbres (Random Forest, ExtraTrees) restent les références sensibles à l'effort les plus
 sûres.
 
+La validation progressive demandée par l'encadrante (chapitre~\ref{chap:validation}) précise ce bilan :
+\begin{itemize}
+  \item la méthode de Rhazi et al., reproduite sur nos partitions, est la meilleure sur Ant et la moins bonne sur
+        Camel ; le TCN n'apporte pas plus que de simples variations entre versions ;
+  \item l'historique Git, surtout l'activité de modification, est l'apport le plus net de tout le projet sur Ant et
+        Camel ($+0{,}04$ à $+0{,}09$ d'AP sur toutes les classes, $p\le0{,}01$) ; pour le graphe, des descripteurs
+        simples valent mieux que GraphSAGE ;
+  \item la fusion adaptative, le contraste supervisé et l'alignement pondéré n'ont aucun effet significatif ;
+  \item sur six projets réservés, aucun modèle ne bat de façon fiable la régression logistique triée par densité de
+        risque, qui reste la référence la plus stable ; l'enrichissement aide ExtraTrees en moyenne, avec de fortes
+        différences entre projets (POI est un contre-exemple).
+\end{itemize}
+
 Pour la question binaire « la classe a-t-elle un bug ? », les classifieurs classiques atteignent 83 à 85\,\%
 d'accuracy sur le test aléatoire et 82,6\,\% sur le test temporel, contre 77\,\% pour la référence : l'objectif de
 89\,\% n'est pas atteint honnêtement avec ces données. Les métriques de processus git améliorent le classement
@@ -1397,18 +1645,21 @@ chaque prédiction.
         d'imports partiel.
   \item Les mêmes classes apparaissent à l'entraînement et au test, à des versions différentes.
   \item Détection des défauts de la version courante, et non prédiction prospective.
+  \item Les défauts antérieurs sont repérés par mots-clés dans les messages de commit, sans lien avec le
+        gestionnaire de tickets. Deux projets réservés (Xalan 2.7, Log4j 1.2) ont plus de 90\,\% de classes
+        défectueuses, ce qui rend l'AP peu informative ; avec six projets, un test de Wilcoxon a peu de puissance.
 \end{itemize}
 
 \section{Perspectives}
 \begin{itemize}
-  \item Terminer le réglage interne sur POI et classer tous les modèles par la méthode de Scott-Knott ESD, déjà
-        implémentée.
+  \item Exécuter la comparaison avec TabPFN (script prêt, poids à télécharger) puis, comme convenu, CodeBERT.
+  \item Stabiliser la fusion adaptative (instable sur Velocity) et renforcer la règle de choix du modèle final en
+        exigeant un écart significatif.
+  \item Relier les commits correctifs aux tickets (Bugzilla, JIRA) pour fiabiliser les défauts antérieurs.
   \item Adaptation de domaine pour tirer parti des données d'autres projets (normalisation par projet apprise,
         pondération des projets sources selon leur ressemblance avec le projet cible).
   \item GNN temporel sur le graphe multi-versions déjà fourni (\code{\_graph\_temporal.npz}) et étude des classes
         nouvelles, à partir de l'archive PROMISE complète.
-  \item Extraire les métriques de processus, déjà calculées pour Ant (section~\ref{sec:classic}), pour Camel et POI,
-        et les donner en entrée de STAR.
   \item Analyser un projet entier dans le tableau de bord, pour calculer le couplage entrant et les métriques
         d'héritage au lieu de les estimer.
   \item Protocole réellement prospectif ($t\to t+1$), après vérification de la disponibilité des labels.

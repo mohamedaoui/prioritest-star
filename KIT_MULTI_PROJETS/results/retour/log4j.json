@@ -1,0 +1,110 @@
+{
+ "project": "log4j",
+ "configs": {
+  "R0": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.1,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.3
+    },
+    "epochs": 10,
+    "val_AP": 0.8719,
+    "reglage": "all\u00e9g\u00e9"
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 10
+    },
+    "RF": {
+     "param": 10
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 54,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 244,
+   "n_train_own": 244
+  },
+  "P1+P2+P3-both": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.1,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.001,
+     "wd": 0.0001,
+     "drop": 0.3
+    },
+    "epochs": 50,
+    "val_AP": 0.8196,
+    "reglage": "all\u00e9g\u00e9"
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 10
+    },
+    "RF": {
+     "param": 10
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 56,
+    "G": 28,
+    "IND": 7
+   },
+   "n_train": 244,
+   "n_train_own": 244
+  }
+ },
+ "test": {
+  "version": "1.2",
+  "n": 205,
+  "defective": 189,
+  "new": 102,
+  "defective_new": 94
+ },
+ "nouvelles": {
+  "n": 102,
+  "avec_historique_git": 0.922,
+  "vue_evolutive_masquee": 0.078,
+  "commits_depuis_creation_median": 1.0,
+  "age_median_jours": 13.2
+ },
+ "autospearman": [
+  "noc",
+  "lcom",
+  "ca",
+  "ce",
+  "npm",
+  "lcom3",
+  "dam",
+  "moa",
+  "mfa",
+  "cam",
+  "amc",
+  "avg_cc"
+ ],
+ "seconds": 90
+}
