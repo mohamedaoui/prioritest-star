@@ -15,7 +15,7 @@ echo PRIORITEST-STAR - %date% %time% > "%LOG%"
 
 echo === 1/6 Recuperation du code (branche etape3) ===
 if exist "%DEST%\.git" (
-  git -C "%DEST%" fetch origin && git -C "%DEST%" checkout etape3 && git -C "%DEST%" pull --ff-only origin etape3
+  git -C "%DEST%" fetch origin && git -C "%DEST%" checkout -f etape3 && git -C "%DEST%" reset --hard origin/etape3
 ) else (
   git clone -b etape3 https://github.com/Aymanelgr/prioritest-star-pfa "%DEST%"
 )
