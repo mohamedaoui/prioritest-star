@@ -1,7 +1,8 @@
 """Pre-compute everything the dashboard shows about the model, so the dashboard itself never trains or re-splits.
 
-Rebuilds the exact 80/20 split of classic_ml/train_classic.py (same deduplication, random_state 42), checks that the
-saved model reproduces the saved test metrics, then stores in dashboard/assets/model_performance.json:
+Uses the TEMPORAL model of classic_ml/train_classic.py (trained on Ant 1.3–1.6, threshold chosen by cross-validation
+on those releases, tested once on 1.7, each part deduplicated as in the training script), checks that it reproduces
+the saved test metrics, then stores in dashboard/assets/model_performance.json:
   KPIs + baseline, confusion matrix, ROC curve, global importance (mean |SHAP| on the test set, top 10),
   the linear-model terms needed for exact per-class SHAP values, and the dataset means / medians of each metric.
 
@@ -17,17 +18,18 @@ HERE = Path(__file__).resolve().parent; KIT = HERE.parent
 sys.path.insert(0, str(KIT / 'classic_ml'))
 from train_classic import load_project, add_history, dedup, FEATURES, SEED  # noqa: E402
 
-MODEL = KIT / 'results' / 'classic_ml' / 'ant' / 'model_base.joblib'
+MODEL = KIT / 'results' / 'classic_ml' / 'ant' / 'model_temporal_base.joblib'
 
 
 def main():
     warnings.filterwarnings('ignore')
     m = joblib.load(MODEL); est, thr = m['estimator'], float(m['threshold'])
-    saved = json.loads((MODEL.parent / 'final_metrics.json').read_text(encoding='utf-8'))['test_random_split']['base']
-    raw, _ = load_project(KIT / 'data_csv', 'ant'); d = dedup(add_history(raw))
-    idx_tr, idx_te = train_test_split(np.arange(len(d)), test_size=.2, stratify=d['y'], random_state=SEED)
-    Xtr, Xte = d.loc[idx_tr, FEATURES].values.astype(float), d.loc[idx_te, FEATURES].values.astype(float)
-    yte = d['y'].values[idx_te]
+    saved = json.loads((MODEL.parent / 'final_metrics.json').read_text(encoding='utf-8'))['temporal']['results']['base']['test']
+    raw, versions = load_project(KIT / 'data_csv', 'ant'); raw = add_history(raw)
+    old, new = versions[:-1], versions[-1]
+    dold, dnew = dedup(raw[raw.version.isin(old)]), dedup(raw[raw.version == new])
+    Xtr, Xte = dold[FEATURES].values.astype(float), dnew[FEATURES].values.astype(float)
+    yte = dnew['y'].values; d = dold
     s = est.predict_proba(Xte)[:, 1]; pred = (s >= thr).astype(int)
     kpi = {'accuracy': accuracy_score(yte, pred), 'f1_bug': f1_score(yte, pred), 'precision_bug': precision_score(yte, pred),
            'recall_bug': recall_score(yte, pred), 'auc': roc_auc_score(yte, s), 'baseline_always_clean': 1 - yte.mean()}
@@ -49,9 +51,9 @@ def main():
     allx = d[FEATURES]
     out = {
         'model_file': str(MODEL.relative_to(KIT)).replace('\\', '/'),
-        'model': {'name': 'Régression logistique (L1, C = %.3g)' % clf.C, 'features': '20 métriques CK (log1p + standardisation)',
-                  'threshold': thr, 'trained_on': f'Apache Ant 1.3–1.7, 80 % stratifié ({len(idx_tr)} classes)',
-                  'test_on': f'20 % stratifié verrouillé ({len(idx_te)} classes, évalué une seule fois)'},
+        'model': {'name': 'Régression logistique (%s, C = %.3g)' % (clf.penalty.upper(), clf.C), 'features': '20 métriques CK (log1p + standardisation)',
+                  'threshold': thr, 'trained_on': f'Apache Ant {old[0]}–{old[-1]} ({len(Xtr)} classes)',
+                  'test_on': f'Apache Ant {new} ({len(Xte)} classes, évalué une seule fois)'},
         'kpi': {k: round(float(v), 4) for k, v in kpi.items()},
         'confusion_matrix': {'TN': int(tn), 'FP': int(fp), 'FN': int(fn), 'TP': int(tp)},
         'roc': {'fpr': [round(float(x), 4) for x in fpr], 'tpr': [round(float(x), 4) for x in tpr]},

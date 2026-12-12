@@ -1,7 +1,9 @@
-"""Calibrate CK (source code) against the PROMISE / ckjm metrics (bytecode), on Apache Ant 1.7.
+"""Calibrate CK (source code) against the PROMISE / ckjm metrics (bytecode), on Apache Ant 1.6 (training side).
 
-Each Ant 1.7 source file is analysed ALONE with CK, exactly as the dashboard analyses a pasted class. Its raw values
-are compared with the PROMISE values of the same class, and a mapping is fitted per metric:
+Each Ant 1.6 source file is analysed ALONE with CK, exactly as the dashboard analyses a pasted class. Its raw values
+are compared with the PROMISE values of the same class, and a mapping is fitted per metric. Ant 1.7 is the test
+release of the dashboard's model: it is NOT used for the fit, only to measure the end-to-end effect afterwards
+(same model, same 1.7 classes, PROMISE metrics vs CK metrics converted with the 1.6 mapping).
     counts  : log1p(promise) = a + b * log1p(raw)      ratios : promise = a + b * raw
 No bug label is used. Also saved: the medians used for the project-dependent metrics, and how well the model scores
 on CK-derived metrics compared with the original PROMISE metrics of the same classes.
@@ -39,13 +41,10 @@ def one_file(args):
     return out
 
 
-def main():
-    warnings.filterwarnings('ignore')
-    ap = argparse.ArgumentParser(); ap.add_argument('--repo', required=True); ap.add_argument('--tag', default='ANT_170')
-    ap.add_argument('--version', default='1.7'); ap.add_argument('--workers', type=int, default=10)
-    a = ap.parse_args()
-    promise = pd.read_csv(KIT / 'data_csv' / 'ant' / f'ant-{a.version}.csv').drop_duplicates('name').set_index('name')
-    tar = subprocess.run(['git', '-C', a.repo, 'archive', a.tag, 'src/main'], capture_output=True, check=True).stdout
+def ck_of_release(repo, tag, version, workers):
+    """Run CK on each source file of an Ant release alone; returns (raw CK metrics, PROMISE rows) for matched classes."""
+    promise = pd.read_csv(KIT / 'data_csv' / 'ant' / f'ant-{version}.csv').drop_duplicates('name').set_index('name')
+    tar = subprocess.run(['git', '-C', repo, 'archive', tag, 'src/main'], capture_output=True, check=True).stdout
     files = []
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         for m in t.getmembers():
@@ -53,13 +52,23 @@ def main():
                 key = m.name.split('src/main/', 1)[1][:-5].replace('/', '.')
                 if key in promise.index:
                     files.append((m.name, t.extractfile(m).read().decode('latin-1')))
-    print(f'{len(files)} source files of Ant {a.version} match a PROMISE class; running CK on each file alone...', flush=True)
-    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(a.workers) as ex:
+    print(f'{len(files)} source files of Ant {version} match a PROMISE class; running CK on each file alone...', flush=True)
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(workers) as ex:
         res = [r for rs in ex.map(one_file, [(n, c, tmp) for n, c in files]) for r in rs]
     raw = pd.DataFrame({k: v for k, v in res}).T.astype(float)
     raw = raw[raw.index.isin(promise.index)]
-    P = promise.loc[raw.index, FEATURES].astype(float)
     print(f'{len(raw)} classes analysed', flush=True)
+    return raw, promise
+
+
+def main():
+    warnings.filterwarnings('ignore')
+    ap = argparse.ArgumentParser(); ap.add_argument('--repo', required=True); ap.add_argument('--tag', default='ANT_160')
+    ap.add_argument('--version', default='1.6'); ap.add_argument('--eval-tag', default='ANT_170')
+    ap.add_argument('--eval-version', default='1.7'); ap.add_argument('--workers', type=int, default=10)
+    a = ap.parse_args()
+    raw, promise = ck_of_release(a.repo, a.tag, a.version, a.workers)
+    P = promise.loc[raw.index, FEATURES].astype(float)
 
     calib = {'fitted_on': f'Apache Ant {a.version} ({a.tag}), {len(raw)} classes, each file analysed alone with CK',
              'map': {}, 'quality': {}}
@@ -78,12 +87,17 @@ def main():
         calib['map'][f] = {'kind': kind, 'a': float(a0), 'b': float(b),
                            'range': [float(promise[f].min()), float(promise[f].max())]}
         calib['quality'][f] = {**q, 'mapping': kind, 'r2_after_mapping': round(float(r2), 3)}
-    allp = pd.concat([pd.read_csv(p) for p in (KIT / 'data_csv' / 'ant').glob('ant-*.csv')])
+    train_versions = ['1.3', '1.4', '1.5', '1.6']                 # medians from the training releases only
+    allp = pd.concat([pd.read_csv(KIT / 'data_csv' / 'ant' / f'ant-{v}.csv') for v in train_versions])
     calib['medians'] = {'all': {f: float(allp[f].median()) for f in FEATURES},
                         'with_parent': {f: float(allp.loc[allp['dit'] > 1, f].median()) for f in FEATURES}}
 
-    # end-to-end: same model, same classes, PROMISE metrics vs CK metrics (single-file estimates included)
-    model = joblib.load(KIT / 'results' / 'classic_ml' / 'ant' / 'model_base.joblib')
+    # end-to-end on the TEST release: same model, same classes, PROMISE metrics vs CK metrics converted with the
+    # mapping fitted above (single-file estimates included)
+    perf = json.loads((HERE / 'assets' / 'model_performance.json').read_text(encoding='utf-8'))
+    model = joblib.load(KIT / perf['model_file'])
+    raw, promise = ck_of_release(a.repo, a.eval_tag, a.eval_version, a.workers)
+    P = promise.loc[raw.index, FEATURES].astype(float)
     ck = pd.DataFrame([calibrate(r, calib) for r in raw.to_dict('records')], index=raw.index)
     for f in ['ca', 'noc']:
         ck[f] = calib['medians']['all'][f]
@@ -94,7 +108,8 @@ def main():
     sc = model['estimator'].predict_proba(ck[FEATURES].values)[:, 1]
     t = model['threshold']
     calib['end_to_end'] = {
-        'note': 'Ant 1.7 classes (part of them were in the training split): only the GAP between the two rows is meaningful',
+        'note': f'Ant {a.eval_version} classes (test release, not used for the mapping nor for the model)',
+        'mapping_fitted_on': a.version, 'model': perf['model_file'],
         'promise_metrics': {'auc': round(roc_auc_score(y, sp), 4), 'accuracy': round(accuracy_score(y, sp >= t), 4)},
         'ck_metrics': {'auc': round(roc_auc_score(y, sc), 4), 'accuracy': round(accuracy_score(y, sc >= t), 4)},
         'spearman_scores': round(float(spearmanr(sp, sc).correlation), 3), 'n': int(len(y))}

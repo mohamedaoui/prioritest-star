@@ -1,0 +1,992 @@
+{
+ "six projets (protocole initial)": {
+  "projets": [
+   "xalan",
+   "xerces",
+   "poi",
+   "synapse",
+   "velocity",
+   "log4j"
+  ],
+  "hypotheses": {
+   "H1": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xalan": {
+      "diff": 0.002,
+      "lo": 0.0007,
+      "hi": 0.0038,
+      "p": 0.0
+     },
+     "xerces": {
+      "diff": -0.0124,
+      "lo": -0.0494,
+      "hi": 0.0233,
+      "p": 0.481
+     },
+     "poi": {
+      "diff": -0.0739,
+      "lo": -0.1285,
+      "hi": -0.0196,
+      "p": 0.011
+     },
+     "synapse": {
+      "diff": -0.0089,
+      "lo": -0.055,
+      "hi": 0.038,
+      "p": 0.708
+     },
+     "velocity": {
+      "diff": 0.0484,
+      "lo": -0.059,
+      "hi": 0.1493,
+      "p": 0.405
+     },
+     "log4j": {
+      "diff": 0.009,
+      "lo": -0.0144,
+      "hi": 0.0334,
+      "p": 0.435
+     }
+    },
+    "moyenne": -0.006,
+    "ic95": [
+     -0.0285,
+     0.0161
+    ],
+    "p_bootstrap": 0.536,
+    "positifs": "3/6",
+    "p_wilcoxon": 0.8438
+   },
+   "H2": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xalan": {
+      "diff": -0.01,
+      "lo": -0.0144,
+      "hi": -0.0045,
+      "p": 0.0
+     },
+     "xerces": {
+      "diff": 0.0092,
+      "lo": 0.0022,
+      "hi": 0.0382,
+      "p": 0.049
+     },
+     "poi": {
+      "diff": -0.0036,
+      "lo": -0.0291,
+      "hi": 0.0112,
+      "p": 0.561
+     },
+     "synapse": {
+      "diff": 0.0698,
+      "lo": 0.0,
+      "hi": 0.093,
+      "p": 0.102
+     },
+     "velocity": {
+      "diff": 0.0128,
+      "lo": -0.0375,
+      "hi": 0.0769,
+      "p": 0.665
+     },
+     "log4j": {
+      "diff": -0.0635,
+      "lo": -0.0895,
+      "hi": -0.0311,
+      "p": 0.001
+     }
+    },
+    "moyenne": 0.0025,
+    "ic95": [
+     -0.0132,
+     0.0145
+    ],
+    "p_bootstrap": 0.92,
+    "positifs": "3/6",
+    "p_wilcoxon": 0.8438
+   },
+   "H3a": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xalan": {
+      "diff": 0.0009,
+      "lo": 0.0002,
+      "hi": 0.0019,
+      "p": 0.009
+     },
+     "xerces": {
+      "diff": 0.029,
+      "lo": 0.0034,
+      "hi": 0.0525,
+      "p": 0.031
+     },
+     "poi": {
+      "diff": -0.0703,
+      "lo": -0.112,
+      "hi": -0.0286,
+      "p": 0.0
+     },
+     "synapse": {
+      "diff": 0.0019,
+      "lo": -0.032,
+      "hi": 0.0387,
+      "p": 0.866
+     },
+     "velocity": {
+      "diff": 0.1852,
+      "lo": 0.0791,
+      "hi": 0.2804,
+      "p": 0.0
+     },
+     "log4j": {
+      "diff": 0.0066,
+      "lo": -0.0146,
+      "hi": 0.0292,
+      "p": 0.505
+     }
+    },
+    "moyenne": 0.0255,
+    "ic95": [
+     0.0057,
+     0.0443
+    ],
+    "p_bootstrap": 0.012,
+    "positifs": "5/6",
+    "p_wilcoxon": 0.3125
+   },
+   "H3b": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xalan": {
+      "diff": -0.0067,
+      "lo": -0.0111,
+      "hi": 0.0,
+      "p": 0.055
+     },
+     "xerces": {
+      "diff": 0.1442,
+      "lo": 0.1136,
+      "hi": 0.1765,
+      "p": 0.0
+     },
+     "poi": {
+      "diff": -0.0107,
+      "lo": -0.0312,
+      "hi": 0.0036,
+      "p": 0.194
+     },
+     "synapse": {
+      "diff": 0.0465,
+      "lo": -0.013,
+      "hi": 0.0833,
+      "p": 0.269
+     },
+     "velocity": {
+      "diff": 0.0256,
+      "lo": -0.0267,
+      "hi": 0.0682,
+      "p": 0.575
+     },
+     "log4j": {
+      "diff": -0.0212,
+      "lo": -0.0479,
+      "hi": 0.0165,
+      "p": 0.532
+     }
+    },
+    "moyenne": 0.0296,
+    "ic95": [
+     0.0133,
+     0.0405
+    ],
+    "p_bootstrap": 0.0,
+    "positifs": "3/6",
+    "p_wilcoxon": 0.4375
+   },
+   "H4": {
+    "comparaison": "Fusion vs ET / S+E+G",
+    "metrique": "AP",
+    "par_projet": {
+     "xalan": {
+      "diff": 0.0004,
+      "lo": 0.0001,
+      "hi": 0.0008,
+      "p": 0.006
+     },
+     "xerces": {
+      "diff": 0.1338,
+      "lo": 0.1002,
+      "hi": 0.1681,
+      "p": 0.0
+     },
+     "poi": {
+      "diff": -0.0288,
+      "lo": -0.0738,
+      "hi": 0.0163,
+      "p": 0.234
+     },
+     "synapse": {
+      "diff": 0.0177,
+      "lo": -0.0327,
+      "hi": 0.0682,
+      "p": 0.502
+     },
+     "velocity": {
+      "diff": -0.0525,
+      "lo": -0.1292,
+      "hi": 0.024,
+      "p": 0.167
+     },
+     "log4j": {
+      "diff": 0.0026,
+      "lo": -0.0082,
+      "hi": 0.0145,
+      "p": 0.727
+     }
+    },
+    "moyenne": 0.0122,
+    "ic95": [
+     -0.0052,
+     0.031
+    ],
+    "p_bootstrap": 0.165,
+    "positifs": "4/6",
+    "p_wilcoxon": 0.8438
+   }
+  },
+  "rang_moyen": {
+   "AP": {
+    "LR / S": 4.67,
+    "ET / S": 5.83,
+    "RF / S": 5.83,
+    "ET / S+Git": 5.33,
+    "LR / S+E+G": 3.83,
+    "ET / S+E+G": 4.0,
+    "RF / S+E+G": 3.33,
+    "Fusion": 3.17
+   },
+   "R@20": {
+    "LR / S": 2.83,
+    "ET / S": 4.0,
+    "RF / S": 6.33,
+    "ET / S+Git": 6.0,
+    "LR / S+E+G": 5.17,
+    "ET / S+E+G": 3.33,
+    "RF / S+E+G": 4.17,
+    "Fusion": 4.17
+   },
+   "Popt": {
+    "LR / S": 3.17,
+    "ET / S": 4.83,
+    "RF / S": 5.83,
+    "ET / S+Git": 5.5,
+    "LR / S+E+G": 5.83,
+    "ET / S+E+G": 3.5,
+    "RF / S+E+G": 4.17,
+    "Fusion": 3.17
+   }
+  }
+ },
+ "sans POI (POI 3.0 \u00e9tait la version de test de la premi\u00e8re partie)": {
+  "projets": [
+   "xalan",
+   "xerces",
+   "synapse",
+   "velocity",
+   "log4j"
+  ],
+  "hypotheses": {
+   "H1": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xalan": {
+      "diff": 0.002,
+      "lo": 0.0007,
+      "hi": 0.0038,
+      "p": 0.0
+     },
+     "xerces": {
+      "diff": -0.0124,
+      "lo": -0.0494,
+      "hi": 0.0233,
+      "p": 0.481
+     },
+     "synapse": {
+      "diff": -0.0089,
+      "lo": -0.055,
+      "hi": 0.038,
+      "p": 0.708
+     },
+     "velocity": {
+      "diff": 0.0484,
+      "lo": -0.059,
+      "hi": 0.1493,
+      "p": 0.405
+     },
+     "log4j": {
+      "diff": 0.009,
+      "lo": -0.0144,
+      "hi": 0.0334,
+      "p": 0.435
+     }
+    },
+    "moyenne": 0.0076,
+    "ic95": [
+     -0.0194,
+     0.0322
+    ],
+    "p_bootstrap": 0.582,
+    "positifs": "3/5",
+    "p_wilcoxon": 0.8125
+   },
+   "H2": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xalan": {
+      "diff": -0.01,
+      "lo": -0.0144,
+      "hi": -0.0045,
+      "p": 0.0
+     },
+     "xerces": {
+      "diff": 0.0092,
+      "lo": 0.0022,
+      "hi": 0.0382,
+      "p": 0.049
+     },
+     "synapse": {
+      "diff": 0.0698,
+      "lo": 0.0,
+      "hi": 0.093,
+      "p": 0.102
+     },
+     "velocity": {
+      "diff": 0.0128,
+      "lo": -0.0375,
+      "hi": 0.0769,
+      "p": 0.665
+     },
+     "log4j": {
+      "diff": -0.0635,
+      "lo": -0.0895,
+      "hi": -0.0311,
+      "p": 0.001
+     }
+    },
+    "moyenne": 0.0037,
+    "ic95": [
+     -0.0139,
+     0.0195
+    ],
+    "p_bootstrap": 0.743,
+    "positifs": "3/5",
+    "p_wilcoxon": 0.8125
+   },
+   "H3a": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xalan": {
+      "diff": 0.0009,
+      "lo": 0.0002,
+      "hi": 0.0019,
+      "p": 0.009
+     },
+     "xerces": {
+      "diff": 0.029,
+      "lo": 0.0034,
+      "hi": 0.0525,
+      "p": 0.031
+     },
+     "synapse": {
+      "diff": 0.0019,
+      "lo": -0.032,
+      "hi": 0.0387,
+      "p": 0.866
+     },
+     "velocity": {
+      "diff": 0.1852,
+      "lo": 0.0791,
+      "hi": 0.2804,
+      "p": 0.0
+     },
+     "log4j": {
+      "diff": 0.0066,
+      "lo": -0.0146,
+      "hi": 0.0292,
+      "p": 0.505
+     }
+    },
+    "moyenne": 0.0447,
+    "ic95": [
+     0.0219,
+     0.0668
+    ],
+    "p_bootstrap": 0.0,
+    "positifs": "5/5",
+    "p_wilcoxon": 0.0625
+   },
+   "H3b": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xalan": {
+      "diff": -0.0067,
+      "lo": -0.0111,
+      "hi": 0.0,
+      "p": 0.055
+     },
+     "xerces": {
+      "diff": 0.1442,
+      "lo": 0.1136,
+      "hi": 0.1765,
+      "p": 0.0
+     },
+     "synapse": {
+      "diff": 0.0465,
+      "lo": -0.013,
+      "hi": 0.0833,
+      "p": 0.269
+     },
+     "velocity": {
+      "diff": 0.0256,
+      "lo": -0.0267,
+      "hi": 0.0682,
+      "p": 0.575
+     },
+     "log4j": {
+      "diff": -0.0212,
+      "lo": -0.0479,
+      "hi": 0.0165,
+      "p": 0.532
+     }
+    },
+    "moyenne": 0.0377,
+    "ic95": [
+     0.0192,
+     0.0522
+    ],
+    "p_bootstrap": 0.0,
+    "positifs": "3/5",
+    "p_wilcoxon": 0.3125
+   },
+   "H4": {
+    "comparaison": "Fusion vs ET / S+E+G",
+    "metrique": "AP",
+    "par_projet": {
+     "xalan": {
+      "diff": 0.0004,
+      "lo": 0.0001,
+      "hi": 0.0008,
+      "p": 0.006
+     },
+     "xerces": {
+      "diff": 0.1338,
+      "lo": 0.1002,
+      "hi": 0.1681,
+      "p": 0.0
+     },
+     "synapse": {
+      "diff": 0.0177,
+      "lo": -0.0327,
+      "hi": 0.0682,
+      "p": 0.502
+     },
+     "velocity": {
+      "diff": -0.0525,
+      "lo": -0.1292,
+      "hi": 0.024,
+      "p": 0.167
+     },
+     "log4j": {
+      "diff": 0.0026,
+      "lo": -0.0082,
+      "hi": 0.0145,
+      "p": 0.727
+     }
+    },
+    "moyenne": 0.0204,
+    "ic95": [
+     0.0013,
+     0.0409
+    ],
+    "p_bootstrap": 0.034,
+    "positifs": "4/5",
+    "p_wilcoxon": 0.4375
+   }
+  },
+  "rang_moyen": {
+   "AP": {
+    "LR / S": 5.4,
+    "ET / S": 6.6,
+    "RF / S": 6.4,
+    "ET / S+Git": 5.2,
+    "LR / S+E+G": 3.0,
+    "ET / S+E+G": 3.8,
+    "RF / S+E+G": 3.2,
+    "Fusion": 2.4
+   },
+   "R@20": {
+    "LR / S": 2.8,
+    "ET / S": 4.6,
+    "RF / S": 6.8,
+    "ET / S+Git": 6.8,
+    "LR / S+E+G": 4.6,
+    "ET / S+E+G": 2.8,
+    "RF / S+E+G": 4.0,
+    "Fusion": 3.6
+   },
+   "Popt": {
+    "LR / S": 3.2,
+    "ET / S": 5.6,
+    "RF / S": 6.6,
+    "ET / S+Git": 5.8,
+    "LR / S+E+G": 5.4,
+    "ET / S+E+G": 2.8,
+    "RF / S+E+G": 3.8,
+    "Fusion": 2.8
+   }
+  }
+ },
+ "sans Xalan ni Log4j (plus de 90 % de classes d\u00e9fectueuses)": {
+  "projets": [
+   "xerces",
+   "poi",
+   "synapse",
+   "velocity"
+  ],
+  "hypotheses": {
+   "H1": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xerces": {
+      "diff": -0.0124,
+      "lo": -0.0494,
+      "hi": 0.0233,
+      "p": 0.481
+     },
+     "poi": {
+      "diff": -0.0739,
+      "lo": -0.1285,
+      "hi": -0.0196,
+      "p": 0.011
+     },
+     "synapse": {
+      "diff": -0.0089,
+      "lo": -0.055,
+      "hi": 0.038,
+      "p": 0.708
+     },
+     "velocity": {
+      "diff": 0.0484,
+      "lo": -0.059,
+      "hi": 0.1493,
+      "p": 0.405
+     }
+    },
+    "moyenne": -0.0117,
+    "ic95": [
+     -0.0471,
+     0.0215
+    ],
+    "p_bootstrap": 0.47,
+    "positifs": "1/4",
+    "p_wilcoxon": null
+   },
+   "H2": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.0092,
+      "lo": 0.0022,
+      "hi": 0.0382,
+      "p": 0.049
+     },
+     "poi": {
+      "diff": -0.0036,
+      "lo": -0.0291,
+      "hi": 0.0112,
+      "p": 0.561
+     },
+     "synapse": {
+      "diff": 0.0698,
+      "lo": 0.0,
+      "hi": 0.093,
+      "p": 0.102
+     },
+     "velocity": {
+      "diff": 0.0128,
+      "lo": -0.0375,
+      "hi": 0.0769,
+      "p": 0.665
+     }
+    },
+    "moyenne": 0.0221,
+    "ic95": [
+     -0.0006,
+     0.0375
+    ],
+    "p_bootstrap": 0.057,
+    "positifs": "3/4",
+    "p_wilcoxon": null
+   },
+   "H3a": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.029,
+      "lo": 0.0034,
+      "hi": 0.0525,
+      "p": 0.031
+     },
+     "poi": {
+      "diff": -0.0703,
+      "lo": -0.112,
+      "hi": -0.0286,
+      "p": 0.0
+     },
+     "synapse": {
+      "diff": 0.0019,
+      "lo": -0.032,
+      "hi": 0.0387,
+      "p": 0.866
+     },
+     "velocity": {
+      "diff": 0.1852,
+      "lo": 0.0791,
+      "hi": 0.2804,
+      "p": 0.0
+     }
+    },
+    "moyenne": 0.0364,
+    "ic95": [
+     0.0062,
+     0.0649
+    ],
+    "p_bootstrap": 0.017,
+    "positifs": "3/4",
+    "p_wilcoxon": null
+   },
+   "H3b": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.1442,
+      "lo": 0.1136,
+      "hi": 0.1765,
+      "p": 0.0
+     },
+     "poi": {
+      "diff": -0.0107,
+      "lo": -0.0312,
+      "hi": 0.0036,
+      "p": 0.194
+     },
+     "synapse": {
+      "diff": 0.0465,
+      "lo": -0.013,
+      "hi": 0.0833,
+      "p": 0.269
+     },
+     "velocity": {
+      "diff": 0.0256,
+      "lo": -0.0267,
+      "hi": 0.0682,
+      "p": 0.575
+     }
+    },
+    "moyenne": 0.0514,
+    "ic95": [
+     0.026,
+     0.0656
+    ],
+    "p_bootstrap": 0.0,
+    "positifs": "3/4",
+    "p_wilcoxon": null
+   },
+   "H4": {
+    "comparaison": "Fusion vs ET / S+E+G",
+    "metrique": "AP",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.1338,
+      "lo": 0.1002,
+      "hi": 0.1681,
+      "p": 0.0
+     },
+     "poi": {
+      "diff": -0.0288,
+      "lo": -0.0738,
+      "hi": 0.0163,
+      "p": 0.234
+     },
+     "synapse": {
+      "diff": 0.0177,
+      "lo": -0.0327,
+      "hi": 0.0682,
+      "p": 0.502
+     },
+     "velocity": {
+      "diff": -0.0525,
+      "lo": -0.1292,
+      "hi": 0.024,
+      "p": 0.167
+     }
+    },
+    "moyenne": 0.0176,
+    "ic95": [
+     -0.0088,
+     0.0457
+    ],
+    "p_bootstrap": 0.178,
+    "positifs": "2/4",
+    "p_wilcoxon": null
+   }
+  },
+  "rang_moyen": {
+   "AP": {
+    "LR / S": 3.25,
+    "ET / S": 5.75,
+    "RF / S": 5.5,
+    "ET / S+Git": 6.5,
+    "LR / S+E+G": 3.5,
+    "ET / S+E+G": 4.5,
+    "RF / S+E+G": 2.75,
+    "Fusion": 4.25
+   },
+   "R@20": {
+    "LR / S": 3.75,
+    "ET / S": 4.25,
+    "RF / S": 6.0,
+    "ET / S+Git": 5.0,
+    "LR / S+E+G": 5.5,
+    "ET / S+E+G": 2.75,
+    "RF / S+E+G": 3.5,
+    "Fusion": 5.25
+   },
+   "Popt": {
+    "LR / S": 4.0,
+    "ET / S": 5.5,
+    "RF / S": 5.5,
+    "ET / S+Git": 4.75,
+    "LR / S+E+G": 5.75,
+    "ET / S+E+G": 3.25,
+    "RF / S+E+G": 3.25,
+    "Fusion": 4.0
+   }
+  }
+ },
+ "sans POI, Xalan ni Log4j": {
+  "projets": [
+   "xerces",
+   "synapse",
+   "velocity"
+  ],
+  "hypotheses": {
+   "H1": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xerces": {
+      "diff": -0.0124,
+      "lo": -0.0494,
+      "hi": 0.0233,
+      "p": 0.481
+     },
+     "synapse": {
+      "diff": -0.0089,
+      "lo": -0.055,
+      "hi": 0.038,
+      "p": 0.708
+     },
+     "velocity": {
+      "diff": 0.0484,
+      "lo": -0.059,
+      "hi": 0.1493,
+      "p": 0.405
+     }
+    },
+    "moyenne": 0.009,
+    "ic95": [
+     -0.0323,
+     0.0514
+    ],
+    "p_bootstrap": 0.706,
+    "positifs": "1/3",
+    "p_wilcoxon": null
+   },
+   "H2": {
+    "comparaison": "ET / S+E+G vs LR / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.0092,
+      "lo": 0.0022,
+      "hi": 0.0382,
+      "p": 0.049
+     },
+     "synapse": {
+      "diff": 0.0698,
+      "lo": 0.0,
+      "hi": 0.093,
+      "p": 0.102
+     },
+     "velocity": {
+      "diff": 0.0128,
+      "lo": -0.0375,
+      "hi": 0.0769,
+      "p": 0.665
+     }
+    },
+    "moyenne": 0.0306,
+    "ic95": [
+     0.0006,
+     0.0527
+    ],
+    "p_bootstrap": 0.045,
+    "positifs": "3/3",
+    "p_wilcoxon": null
+   },
+   "H3a": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "AP",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.029,
+      "lo": 0.0034,
+      "hi": 0.0525,
+      "p": 0.031
+     },
+     "synapse": {
+      "diff": 0.0019,
+      "lo": -0.032,
+      "hi": 0.0387,
+      "p": 0.866
+     },
+     "velocity": {
+      "diff": 0.1852,
+      "lo": 0.0791,
+      "hi": 0.2804,
+      "p": 0.0
+     }
+    },
+    "moyenne": 0.072,
+    "ic95": [
+     0.0334,
+     0.1069
+    ],
+    "p_bootstrap": 0.0,
+    "positifs": "3/3",
+    "p_wilcoxon": null
+   },
+   "H3b": {
+    "comparaison": "ET / S+E+G vs ET / S",
+    "metrique": "R@20LOC_density",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.1442,
+      "lo": 0.1136,
+      "hi": 0.1765,
+      "p": 0.0
+     },
+     "synapse": {
+      "diff": 0.0465,
+      "lo": -0.013,
+      "hi": 0.0833,
+      "p": 0.269
+     },
+     "velocity": {
+      "diff": 0.0256,
+      "lo": -0.0267,
+      "hi": 0.0682,
+      "p": 0.575
+     }
+    },
+    "moyenne": 0.0721,
+    "ic95": [
+     0.0405,
+     0.0916
+    ],
+    "p_bootstrap": 0.0,
+    "positifs": "3/3",
+    "p_wilcoxon": null
+   },
+   "H4": {
+    "comparaison": "Fusion vs ET / S+E+G",
+    "metrique": "AP",
+    "par_projet": {
+     "xerces": {
+      "diff": 0.1338,
+      "lo": 0.1002,
+      "hi": 0.1681,
+      "p": 0.0
+     },
+     "synapse": {
+      "diff": 0.0177,
+      "lo": -0.0327,
+      "hi": 0.0682,
+      "p": 0.502
+     },
+     "velocity": {
+      "diff": -0.0525,
+      "lo": -0.1292,
+      "hi": 0.024,
+      "p": 0.167
+     }
+    },
+    "moyenne": 0.033,
+    "ic95": [
+     -0.0,
+     0.0664
+    ],
+    "p_bootstrap": 0.051,
+    "positifs": "2/3",
+    "p_wilcoxon": null
+   }
+  },
+  "rang_moyen": {
+   "AP": {
+    "LR / S": 4.0,
+    "ET / S": 7.0,
+    "RF / S": 6.33,
+    "ET / S+Git": 6.67,
+    "LR / S+E+G": 2.0,
+    "ET / S+E+G": 4.33,
+    "RF / S+E+G": 2.33,
+    "Fusion": 3.33
+   },
+   "R@20": {
+    "LR / S": 4.0,
+    "ET / S": 5.33,
+    "RF / S": 6.67,
+    "ET / S+Git": 6.0,
+    "LR / S+E+G": 4.67,
+    "ET / S+E+G": 1.67,
+    "RF / S+E+G": 3.0,
+    "Fusion": 4.67
+   },
+   "Popt": {
+    "LR / S": 4.33,
+    "ET / S": 7.0,
+    "RF / S": 6.67,
+    "ET / S+Git": 5.0,
+    "LR / S+E+G": 5.0,
+    "ET / S+E+G": 2.0,
+    "RF / S+E+G": 2.33,
+    "Fusion": 3.67
+   }
+  }
+ }
+}

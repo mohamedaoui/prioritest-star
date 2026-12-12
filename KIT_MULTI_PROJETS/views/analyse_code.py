@@ -36,8 +36,8 @@ EXAMPLES = {'Petite classe simple (Temperature)': '1_simple_Temperature.java',
 
 ui.header('Analyser du code', 'Collez une classe Java : risque-t-elle de contenir un bug ?',
           "Les 20 métriques de la classe sont calculées avec l'outil CK, ramenées sur l'échelle du jeu PROMISE, puis "
-          "données à une régression logistique entraînée sur les classes d'Apache Ant. Le résultat est expliqué "
-          "métrique par métrique.")
+          "données à une régression logistique entraînée sur Apache Ant 1.3–1.6 et testée une fois sur 1.7 (le test "
+          "temporel, le plus réaliste). Le résultat est expliqué métrique par métrique.")
 
 # ------------------------------------------------------------------------------------------------ prérequis
 missing = []
@@ -185,7 +185,7 @@ ui.table(rows, [('Métrique', lambda r: f"{LABEL[r['f']]} <span style='color:{T[
 est = [f for f in FEATURES if status[f] == 'estimée']
 if est:
     ui.callout(f"<b>À savoir.</b> Une classe seule ne dit pas qui l'utilise ni ce qu'elle hérite de sa classe parente : "
-               f"{', '.join(LABEL[f].lower() for f in est)} prennent la valeur médiane d'Ant (« estimée »). Sur Ant 1.7, "
+               f"{', '.join(LABEL[f].lower() for f in est)} prennent la valeur médiane d'Ant 1.3–1.6 (« estimée »). Conversion CK ajustée sur Ant 1.6 ; sur Ant 1.7, "
                f"ces approximations changent à peine le modèle (AUC "
                f"{CALIB['end_to_end']['ck_metrics']['auc']:.3f} avec CK contre "
                f"{CALIB['end_to_end']['promise_metrics']['auc']:.3f} avec les vraies valeurs).".replace('0.', '0,'), 'info')

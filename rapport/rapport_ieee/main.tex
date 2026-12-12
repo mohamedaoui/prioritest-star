@@ -90,7 +90,7 @@ défectueuses, mais elles coûtent aussi plus cher à inspecter~\cite{mende2010,
 \centering
 \fcolorbox{black!15}{white}{\includegraphics[width=0.96\columnwidth]{app_code.jpg}}
 \caption{Page «~Analyser du code~» de l'application, pour une classe très complexe (\texttt{PipelineScheduler}) :
-code collé, verdict «~RISQUÉ~» (probabilité de bug de 65\,\%, seuil 41\,\%) et les cinq métriques qui ont le plus
+code collé, verdict «~RISQUÉ~» (probabilité de bug de 51\,\%, seuil 44\,\%) et les cinq métriques qui ont le plus
 pesé d'après leurs valeurs SHAP.}
 \label{fig:dashboard}
 \end{figure}
@@ -732,26 +732,29 @@ positif et par un test de Wilcoxon sur les six écarts (tableau~\ref{tab:confirm
 
 \begin{table}[t]
 \centering
-\caption{Hypothèses de l'étape 5 : écart apparié moyen sur six projets, IC 95\,\% stratifié. ET3 : ExtraTrees sur les
+\caption{Hypothèses de l'étape 5 : écart apparié moyen, IC 95\,\% stratifié, sur les six projets du protocole et
+sur les cinq projets sans POI (POI 3.0 était déjà la version de test de la première partie). ET3 : ExtraTrees sur les
 trois vues ; LR, ET : 20 métriques.}
 \label{tab:confirm}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Hypothèse & Écart [IC 95\,\%] & $p$ & $>0$ & Verdict \\
+ & \multicolumn{2}{c}{six projets (protocole)} & \multicolumn{3}{c}{cinq projets, sans POI} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Hypothèse & Écart [IC 95\,\%] & $p$ & Écart [IC 95\,\%] & $p$ & $>0$ \\
 \midrule
-H1 : ET3 $>$ LR (AP)      & $-0{,}006$ [$-0{,}029$\,;\,$+0{,}016$] & 0,54 & 3/6 & non \\
-H2 : ET3 $>$ LR (R@20)    & $+0{,}003$ [$-0{,}013$\,;\,$+0{,}015$] & 0,92 & 3/6 & non \\
-H3a : ET3 $>$ ET (AP)     & $+0{,}025$ [$+0{,}006$\,;\,$+0{,}044$] & 0,012 & 5/6 & oui$^*$ \\
-H3b : ET3 $>$ ET (R@20)   & $+0{,}030$ [$+0{,}013$\,;\,$+0{,}041$] & $<0{,}001$ & 3/6 & oui$^*$ \\
-H4 : Fusion $>$ ET3 (AP)  & $+0{,}012$ [$-0{,}005$\,;\,$+0{,}031$] & 0,17 & 4/6 & non \\
+H1 : ET3 $>$ LR (AP)      & $-0{,}006$ [$-0{,}029$\,;\,$+0{,}016$] & 0,54 & $+0{,}008$ [$-0{,}019$\,;\,$+0{,}032$] & 0,58 & 3/5 \\
+H2 : ET3 $>$ LR (R@20)    & $+0{,}003$ [$-0{,}013$\,;\,$+0{,}015$] & 0,92 & $+0{,}004$ [$-0{,}014$\,;\,$+0{,}019$] & 0,74 & 3/5 \\
+H3a : ET3 $>$ ET (AP)     & $+0{,}025$ [$+0{,}006$\,;\,$+0{,}044$] & 0,012 & $+0{,}045$ [$+0{,}022$\,;\,$+0{,}067$] & $<0{,}001$ & 5/5 \\
+H3b : ET3 $>$ ET (R@20)   & $+0{,}030$ [$+0{,}013$\,;\,$+0{,}041$] & $<0{,}001$ & $+0{,}038$ [$+0{,}019$\,;\,$+0{,}052$] & $<0{,}001$ & 3/5 \\
+H4 : Fusion $>$ ET3 (AP)  & $+0{,}012$ [$-0{,}005$\,;\,$+0{,}031$] & 0,17 & $+0{,}020$ [$+0{,}001$\,;\,$+0{,}041$] & 0,034 & 4/5 \\
 \bottomrule
 \end{tabular}}
 
 \smallskip
-{\scriptsize $^*$ en moyenne seulement : Wilcoxon sur les six projets, $p\ge0{,}31$.}
+{\scriptsize Wilcoxon sur les projets : $p\ge0{,}06$ dans tous les cas (cinq ou six écarts seulement).}
 \end{table}
 
 \begin{figure}[t]
@@ -827,6 +830,17 @@ Log4j 1.2, plus de 90\,\% des classes sont défectueuses : l'AP y est proche de 
 n'est pas significatif, et la règle aurait dû exiger une significativité. En pratique, la régression logistique triée
 par densité de risque reste le modèle le plus stable entre projets : c'est elle qui a le meilleur rang moyen au rappel
 à 20\,\% des LOC (2,83 sur huit modèles). ExtraTrees sur les trois vues est le meilleur modèle enrichi (rang moyen 3,33).
+
+\paragraph*{Corrections après relecture} Deux sous-ensembles ont été recalculés avec les mêmes scores de test
+(\code{python confirm.py --subsets}). \emph{Sans POI} : POI 3.0 était la version de test de la première partie
+(tableau~\ref{tab:data}) et ne peut donc pas compter parmi les projets «~qui n'ont servi à aucun choix~». Sur les cinq
+autres projets, les conclusions ne changent pas pour H1 et H2 ; l'apport de l'enrichissement à ExtraTrees se renforce
+(H3a : $+0{,}045$, positif sur les cinq projets) et la fusion dépasse ExtraTrees en moyenne (H4 : $+0{,}020$,
+$p=0{,}034$ au bootstrap, mais $p=0{,}44$ au test de Wilcoxon sur cinq projets). \emph{Sans Xalan ni Log4j} (plus de
+90\,\% de classes défectueuses) : H1 reste nulle ($-0{,}012$), H3 reste positive (H3a : $+0{,}036$ ; H3b :
+$+0{,}051$, $p<0{,}001$) et H4 n'est plus significative ($+0{,}018$, $p=0{,}18$). Sans POI, Xalan ni Log4j, il ne
+reste que trois projets : H3a ($+0{,}072$) et H2 ($+0{,}031$, $p=0{,}045$) sont positives sur les trois, mais trois
+projets ne permettent pas de conclusion générale.
 
 
 % ------------------------------------------------------------ Classifieurs classiques
@@ -938,19 +952,23 @@ Cette page (figure~\ref{fig:dashboard}, et figure~\ref{fig:dark} en mode sombre)
 de contenir un bug ?} L'utilisateur colle du code ou dépose un fichier \code{.java}, ou choisit l'un de trois exemples
 (petite, moyenne et très complexe). Les métriques sont calculées par l'outil CK, puis ramenées sur l'échelle de
 PROMISE. Cette conversion est nécessaire : PROMISE a été mesuré par ckjm sur le bytecode compilé, alors que CK lit le
-code source. Une régression par métrique, ajustée sur les 745 classes d'Ant 1.7, fait la correspondance ($R^2$ de
-0,98 pour WMC, 0,96 pour RFC, 0,91 pour LOC). Les métriques qu'une classe seule ne permet pas de calculer (couplage
-entrant, nombre d'enfants, métriques d'héritage) prennent la médiane d'Ant et sont marquées «~estimées~». Ces
-approximations changent à peine le modèle : sur Ant 1.7, l'AUC vaut 0,827 avec les métriques CK contre 0,831 avec
-celles de PROMISE.
+code source. Une régression par métrique, ajustée sur les 351 classes d'Ant 1.6 (une version d'entraînement), fait la
+correspondance ($R^2$ de 0,97 pour WMC, 0,96 pour RFC, 0,90 pour LOC). Les métriques qu'une classe seule ne permet pas
+de calculer (couplage entrant, nombre d'enfants, métriques d'héritage) prennent la médiane d'Ant 1.3--1.6 et sont
+marquées «~estimées~». Ant 1.7, version de test, ne sert ni à la conversion ni au modèle : sur ses 745 classes,
+l'AUC vaut 0,817 avec les métriques CK converties contre 0,805 avec celles de PROMISE ; la conversion ne coûte donc
+rien. (Avant relecture, la conversion était ajustée sur Ant 1.7 elle-même.)
 
-Le modèle affiché est la régression logistique de la section précédente (accuracy 83,3\,\%, AUC 0,847). Il est
-chargé une seule fois et n'est jamais réentraîné. Le résultat est un verdict «~RISQUÉ~» ou «~PAS RISQUÉ~» avec sa
+Le modèle affiché est la régression logistique du \emph{test temporel} de la section précédente : entraînée sur Ant
+1.3--1.6 (820 classes après dédoublonnage, seuil 0,44 choisi par validation croisée sur ces versions), évaluée une
+fois sur Ant 1.7 (724 classes) : accuracy 81,1\,\%, AUC 0,800. C'est la mesure réaliste ; avant relecture,
+l'application utilisait la régression logistique du test aléatoire (83,3\,\%, AUC 0,847). Le modèle est chargé une
+seule fois et n'est jamais réentraîné. Le résultat est un verdict «~RISQUÉ~» ou «~PAS RISQUÉ~» avec sa
 confiance, et les cinq métriques qui ont le plus pesé, d'après leurs valeurs SHAP. Pour un modèle linéaire, ces
 valeurs se calculent exactement : $\phi_j=w_j\,(z_j-\bar z_j)$, où $\bar z_j$ est la moyenne d'entraînement. Le
 panneau de droite rappelle la performance mesurée sur le test : indicateurs avec leur référence, matrice de
 confusion, courbe ROC et importance globale. Un mode sombre est proposé. Sur les trois exemples, le verdict suit la
-complexité : probabilité de bug de 4\,\%, 22\,\% puis 65\,\%. L'analyse demande Java (pour CK) et le paquet
+complexité : probabilité de bug de 7\,\%, 23\,\% puis 51\,\%. L'analyse demande Java (pour CK) et le paquet
 \code{javalang} ; s'ils manquent, la page le dit et les autres pages restent utilisables.
 
 \begin{figure}[!htb]

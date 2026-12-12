@@ -82,9 +82,9 @@ def tune(cands, d, cols, tr, va, yv, tune_seeds=(1, 2)):
     return best
 
 
-def report(n_boot=2000):
+def report(n_boot=2000, keep=None, write=True):
     data = {}
-    for p in RESERVED:
+    for p in (keep or RESERVED):
         f = OUT / f'{p}.npz'
         if f.exists():
             z = dict(np.load(f, allow_pickle=True)); meta = json.loads(str(z['meta']))
@@ -122,6 +122,8 @@ def report(n_boot=2000):
     final = 'Fusion' if 'H4' in hyp and hyp['H4']['moyenne'] > 0 else 'ET / S+E+G'
     res = {'projets': {p: v['meta']['_'] for p, v in data.items()}, 'tests': rows, 'hypotheses': hyp, 'rang_moyen': rank,
            'modele_retenu': final, 'fusion': {p: v['meta'].get('Fusion') for p, v in data.items()}}
+    if not write:
+        return res
     (OUT / 'summary.json').write_text(json.dumps(res, indent=1, default=float))
     fr = lambda x, sg=False: '—' if x is None else (f'{x:+.3f}' if sg else f'{x:.3f}').replace('.', ',')
     md = ['# Étape 5 — confirmation sur six projets réservés', '',
@@ -144,7 +146,31 @@ def report(n_boot=2000):
     (ROOT / 'CONFIRMATION_TABLES.md').write_text('\n'.join(md) + '\n', encoding='utf-8'); print('\n'.join(md))
 
 
+SUBSETS = {'six projets (protocole initial)': list(RESERVED),
+           'sans POI (POI 3.0 était la version de test de la première partie)': ['xalan', 'xerces', 'synapse', 'velocity', 'log4j'],
+           'sans Xalan ni Log4j (plus de 90 % de classes défectueuses)': ['xerces', 'poi', 'synapse', 'velocity'],
+           'sans POI, Xalan ni Log4j': ['xerces', 'synapse', 'velocity']}
+
+
+def report_subsets(n_boot=2000):
+    """Corrections de l'encadrante : mêmes scores de test, hypothèses recalculées sur des sous-ensembles de projets."""
+    fr = lambda x, sg=False: '—' if x is None else (f'{x:+.3f}' if sg else f'{x:.3f}').replace('.', ',')
+    out, md = {}, ['# Étape 5 — hypothèses sur des sous-ensembles de projets réservés', '',
+                   'Mêmes scores de test que `CONFIRMATION_TABLES.md` ; seul l\'ensemble de projets change. Généré par '
+                   '`python confirm.py --subsets`.', '',
+                   '| Projets | Hyp. | Comparaison | Métrique | Moyenne [IC 95 %] | p (bootstrap) | Projets > 0 | p (Wilcoxon) |',
+                   '|---|---|---|---|---|---|---|---|']
+    for lab, keep in SUBSETS.items():
+        r = report(n_boot, keep, write=False); out[lab] = {'projets': keep, 'hypotheses': r['hypotheses'], 'rang_moyen': r['rang_moyen']}
+        for h, x in r['hypotheses'].items():
+            md.append(f"| {lab} ({len(keep)}) | {h} | {x['comparaison']} | {x['metrique'].replace('LOC_density', ' % LOC').replace('_density', '')} | "
+                      f"{fr(x['moyenne'], True)} [{fr(x['ic95'][0], True)} ; {fr(x['ic95'][1], True)}] | {fr(x['p_bootstrap'])} | "
+                      f"{x['positifs']} | {fr(x['p_wilcoxon'])} |")
+    (OUT / 'summary_subsets.json').write_text(json.dumps(out, indent=1, default=float))
+    (ROOT / 'CONFIRMATION_SOUS_ENSEMBLES.md').write_text('\n'.join(md) + '\n', encoding='utf-8'); print('\n'.join(md))
+
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('--project'); a.add_argument('--models', default='tab', choices=['tab', 'fusion', 'all'])
-    a.add_argument('--report', action='store_true'); a = a.parse_args()
-    report() if a.report else run(a.project, a.models)
+    a.add_argument('--report', action='store_true'); a.add_argument('--subsets', action='store_true'); a = a.parse_args()
+    report_subsets() if a.subsets else report() if a.report else run(a.project, a.models)
