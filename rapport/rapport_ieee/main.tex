@@ -1018,15 +1018,18 @@ aléatoire pour les deux méthodes. L'écart-type d'une graine à l'autre (0,04 
 résultats instables : sa variance entre graines est aussi grande que les écarts qu'on cherche à mesurer.
 
 \subsect{Tâche C : modèle tabulaire et ordre d'inspection}
-TabPFN ne peut pas être lancé sur la machine de calcul (téléchargement des poids bloqué) ; le notebook Colab et ses
-entrées sont prêts (\code{notebooks/TabPFN\_validation\_Colab.ipynb}) et les scores seront intégrés dès qu'ils seront
-calculés. En attendant, LightGBM (LGBM3, grille de 18 réglages) remplace TabPFN, comme prévu : il ne dépasse ni ET3 ni la
-LR (Ant 0,443 ; Camel 0,459). L'exposant $\gamma$ de l'ordre $p/\mathrm{LOC}^\gamma$ est choisi sur le Popt moyen des
-plis (tableau~\ref{tab:e6C}) : Ant préfère $\gamma \approx 0{,}5$, Camel $\gamma$ entre 1 et 1,5. Le gain sur
-$\gamma = 1$ reste petit (au plus 0,024 de Popt, pour ET3 sur Camel).
+TabPFN a été lancé sur Colab (GPU T4, TabPFN v2, moyenne de trois graines), car le téléchargement des poids est bloqué
+sur la machine de calcul ; il reçoit les mêmes entrées et les mêmes plis que ET3, et ses scores ont été vérifiés
+classe par classe avant import (\code{notebooks/TabPFN\_validation\_Colab.ipynb}). LightGBM (LGBM3, grille de 18
+réglages) a aussi été évalué. Aucun des deux ne dépasse ET3 ni la LR (tableau~\ref{tab:e6A}) : TabPFN obtient 0,416
+d'AP moyenne sur Ant et 0,452 sur Camel, LightGBM 0,443 et 0,459, contre 0,478 et 0,496 pour ET3. L'exposant $\gamma$
+de l'ordre $p/\mathrm{LOC}^\gamma$ est choisi sur le Popt moyen des plis (tableau~\ref{tab:e6C}) : Ant préfère
+$\gamma \approx 0{,}5$ pour la LR, ET3 et la fusion, Camel $\gamma$ entre 1 et 1,5. Le gain sur $\gamma = 1$ reste petit
+(au plus 0,030 de Popt, pour TabPFN sur Camel).
 
-\textit{Conclusion.} LightGBM n'apporte rien par rapport à ET3, et l'ordre par densité ($\gamma = 1$) est déjà proche
-du meilleur ; le $\gamma$ préféré dépend du projet, donc sa valeur figée devra être choisie sur les deux projets à la fois.
+\textit{Conclusion.} Ni TabPFN ni LightGBM n'apportent quelque chose par rapport à ET3, qui reste le modèle tabulaire
+retenu ; l'ordre par densité ($\gamma = 1$) est déjà proche du meilleur, et comme le $\gamma$ préféré dépend du projet,
+sa valeur figée devra être choisie sur les deux projets à la fois.
 
 \subsect{Tâche D : label précédent et activité récente}
 Deux nouvelles informations sont ajoutées à la vue évolutive, un groupe à la fois (tableau~\ref{tab:e6D}) : le label de
