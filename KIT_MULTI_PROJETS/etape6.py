@@ -42,7 +42,8 @@ warnings.filterwarnings('ignore')
 import retour_encadrante as RE  # noqa: E402
 import stats as S  # noqa: E402
 
-OUT = ROOT / 'results' / 'etape6'
+import os
+OUT = ROOT / 'results' / os.environ.get('E6_OUT', 'etape6')   # E6_OUT : dossier séparé pour une relance (Colab)
 GAMMAS = [0, .25, .5, .75, 1, 1.25, 1.5]
 FEAT = RE.FEAT
 ADD = {'prev_bug': ['prev_bug'], 'act30': ['commits_30d', 'churn_30d'], 'act90': ['commits_90d', 'churn_90d']}
