@@ -1,0 +1,22 @@
+{
+ "project": "ant",
+ "models": {
+  "Rhazi20": {
+   "N": 51,
+   "epochs": 200,
+   "D": 64,
+   "val_AP_mean": 0.4336
+  },
+  "RhaziEnr": {
+   "N": 71,
+   "epochs": 5,
+   "D": 16,
+   "val_AP_mean": 0.4252
+  }
+ },
+ "inputs": {
+  "Rhazi20": 20,
+  "RhaziEnr": 57
+ },
+ "seconds": 1331
+}

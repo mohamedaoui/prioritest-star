@@ -979,6 +979,69 @@ levier principal est l'ordre d'inspection par densité de risque, et une régres
 les métriques et l'activité Git suffit.
 
 
+\sect{Deuxième relecture : validation sur plusieurs versions et comparaison avec Rhazi et al.}
+La deuxième relecture demande quatre tâches avant de figer la configuration finale. Tout se fait sur les versions de
+validation : la table est construite sans la version de test, dont le fichier n'est jamais ouvert, et un test
+automatique le vérifie (\code{etape6.py}, \code{tests/test\_etape6\_leakage.py}). Les règles de choix ont été fixées
+et datées avant tout calcul (commit \code{5a1152a}). Les valeurs rapportées sont celles des plis de validation au
+réglage choisi sur ces mêmes plis : elles comparent les variantes entre elles et n'annoncent pas une performance.
+Les entrées de base sont celles retenues par la règle des étapes~4--5 (configuration R0). LR20 désigne la LR sur les
+20 métriques ; LR3, ET3 et LGBM3 les mêmes modèles sur les trois vues concaténées.
+
+\subsect{Tâche A : réglage sur plusieurs versions}
+Les réglages sont choisis sur l'AP moyenne de deux plis, chacun entraîné sur toutes les versions antérieures : Ant
+1.3--1.4~$\to$~1.5 et 1.3--1.5~$\to$~1.6 ; Camel 1.0~$\to$~1.2 et 1.0--1.2~$\to$~1.4 (tableau~\ref{tab:e6A}). Le pli
+Ant~1.5 est beaucoup plus difficile que le pli 1.6 (AP de 0,26 à 0,40 contre 0,58 à 0,64) : l'ancien réglage sur une
+seule version s'appuyait sur le pli le plus facile. Les réglages de LR3, ET3 et LGBM3 ne changent pas ; ceux de LR20
+(Ant) et de la fusion changent, et la fusion réglée sur deux plis gagne un peu en moyenne (Ant 0,486 contre 0,468 ;
+Camel 0,484 contre 0,476). Pour les fenêtres strictes (tableau~\ref{tab:e6S}), entraîner sur toutes les versions
+antérieures au lieu de la seule fenêtre précédente ne fait pas mieux sur Ant~1.6 (LR 0,715 contre 0,727 ; ET 0,691
+contre 0,700).
+
+\textit{Conclusion.} Le réglage multi-versions rend les choix plus robustes mais ne change pas le classement : la LR
+et ET3 restent au niveau de la fusion (Ant : LR20 0,504, fusion 0,486 ; Camel : ET3 0,496, LR3 0,494, fusion 0,484).
+
+\subsect{Tâche B : Rhazi et al. sur toutes les classes}
+La méthode de Rhazi et al. est appliquée à toutes les classes, sur les mêmes plis, en version 20 métriques et en
+version enrichie (mêmes entrées que ET3 sans les variations entre versions), avec $N$ et le nombre d'époques réglés
+comme les autres modèles (tableau~\ref{tab:e6B}). Elle reste en dessous de la LR en AP sur les deux projets (Ant 0,434
+contre 0,504 ; Camel 0,368 contre 0,434). L'enrichissement aide sur Camel (0,431) mais pas sur Ant (0,425).
+
+Le découpage aléatoire de l'article (80/20 dans la version, proportion non précisée par l'article, neuf graines de
+l'article) est comparé au découpage chronologique sur la même version de validation (tableau~\ref{tab:e6B2}). L'écart
+en AP est faible et de signe variable (Rhazi sur Ant~1.6 : 0,568~$\pm$~0,076 contre 0,574 ; LR : 0,652~$\pm$~0,058
+contre 0,611 ; Camel~1.4 : écarts inférieurs à 0,011), alors que le F1 pondéré est plus haut d'environ 0,03 en
+aléatoire pour les deux méthodes. L'écart-type d'une graine à l'autre (0,04 à 0,08 en AP) est du même ordre que les
+écarts entre méthodes.
+
+\textit{Conclusion.} À entrées égales, Rhazi et al. ne dépasse pas une LR, et le découpage aléatoire surtout rend les
+résultats instables : sa variance entre graines est aussi grande que les écarts qu'on cherche à mesurer.
+
+\subsect{Tâche C : modèle tabulaire et ordre d'inspection}
+TabPFN ne peut pas être lancé sur la machine de calcul (téléchargement des poids bloqué) ; le notebook Colab et ses
+entrées sont prêts (\code{notebooks/TabPFN\_validation\_Colab.ipynb}) et les scores seront intégrés dès qu'ils seront
+calculés. En attendant, LightGBM (LGBM3, grille de 18 réglages) remplace TabPFN, comme prévu : il ne dépasse ni ET3 ni la
+LR (Ant 0,443 ; Camel 0,459). L'exposant $\gamma$ de l'ordre $p/\mathrm{LOC}^\gamma$ est choisi sur le Popt moyen des
+plis (tableau~\ref{tab:e6C}) : Ant préfère $\gamma \approx 0{,}5$, Camel $\gamma$ entre 1 et 1,5. Le gain sur
+$\gamma = 1$ reste petit (au plus 0,024 de Popt, pour ET3 sur Camel).
+
+\textit{Conclusion.} LightGBM n'apporte rien par rapport à ET3, et l'ordre par densité ($\gamma = 1$) est déjà proche
+du meilleur ; le $\gamma$ préféré dépend du projet, donc sa valeur figée devra être choisie sur les deux projets à la fois.
+
+\subsect{Tâche D : label précédent et activité récente}
+Deux nouvelles informations sont ajoutées à la vue évolutive, un groupe à la fois (tableau~\ref{tab:e6D}) : le label de
+la classe dans la version précédente, connu à la date de prédiction, et l'activité dans les 30 et 90 jours avant la
+sortie (commits et lignes modifiées, \code{classic\_ml/recent\_activity.py}). Le label précédent améliore nettement
+Camel (AP $+0{,}040$ pour LR3, $+0{,}030$ pour ET3, $+0{,}038$ pour la fusion, avec R@20 et Popt aussi en hausse) et ne
+change presque rien sur Ant. L'activité récente donne des effets faibles et de signe variable (fusion sur Ant
+$+0{,}027$, mais ET3 $-0{,}026$). Les trois ajouts ensemble ne font pas mieux que le label seul sur Camel et dégradent
+ET3 et LightGBM sur Ant.
+
+\textit{Conclusion.} Le label de la version précédente est le seul ajout utile de façon nette (sur Camel, sans perte sur
+Ant) ; l'activité récente n'est pas retenue.
+
+\input{tab_etape6}
+
 % ------------------------------------------------------------ Classifieurs classiques
 \sect{Classification binaire et métriques de processus}
 \subsect{Protocole}

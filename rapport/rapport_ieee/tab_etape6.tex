@@ -1,0 +1,68 @@
+% Généré par python etape6.py latex -- ne pas modifier à la main
+\begin{table*}[!t]\centering\caption{Tâche A : réglage sur deux plis de validation (toutes les classes, ordre $p/\mathrm{LOC}$). AP par pli, puis moyennes des plis. Valeurs de validation, au réglage choisi sur ces mêmes plis.}\label{tab:e6A}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccccc}
+\toprule
+ & \multicolumn{5}{c}{Ant} & \multicolumn{5}{c}{Camel} \\
+Modèle & AP 1.5 & AP 1.6 & AP moy. & R@20 & Popt & AP 1.2 & AP 1.4 & AP moy. & R@20 & Popt \\ \midrule
+LR20 & 0{,}397 & 0{,}611 & 0{,}504 & 0{,}276 & 0{,}640 & 0{,}489 & 0{,}379 & 0{,}434 & 0{,}517 & 0{,}768 \\
+LR3 & 0{,}339 & 0{,}576 & 0{,}457 & 0{,}271 & 0{,}643 & 0{,}566 & 0{,}422 & 0{,}494 & 0{,}549 & 0{,}792 \\
+ET3 & 0{,}319 & 0{,}636 & 0{,}478 & 0{,}287 & 0{,}644 & 0{,}513 & 0{,}478 & 0{,}496 & 0{,}513 & 0{,}760 \\
+LGBM3 & 0{,}255 & 0{,}632 & 0{,}443 & 0{,}278 & 0{,}652 & 0{,}487 & 0{,}431 & 0{,}459 & 0{,}454 & 0{,}750 \\
+Fusion & 0{,}372 & 0{,}599 & 0{,}486 & 0{,}287 & 0{,}631 & 0{,}537 & 0{,}431 & 0{,}484 & 0{,}548 & 0{,}782 \\
+\bottomrule\end{tabular}}\end{table*}
+
+\begin{table}[!t]\centering\caption{Tâche A, fenêtres strictes : entraînement sur la seule fenêtre précédente ou sur toutes les versions antérieures (20 métriques + variations, moyenne des plis).}\label{tab:e6S}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llcccc}\toprule Projet & Modèle & Entraînement & AP & R@20 & Popt \\ \midrule
+Ant & LR & toutes ant. (1.5, 1.6) & 0{,}547 & 0{,}283 & 0{,}632 \\
+Ant & ET & toutes ant. (1.5, 1.6) & 0{,}601 & 0{,}292 & 0{,}648 \\
+Ant & LR & une version (1.6) & 0{,}727 & 0{,}317 & 0{,}703 \\
+Ant & ET & une version (1.6) & 0{,}700 & 0{,}317 & 0{,}644 \\
+Camel & LR & toutes ant. (1.4) & 0{,}438 & 0{,}421 & 0{,}723 \\
+Camel & ET & toutes ant. (1.4) & 0{,}514 & 0{,}491 & 0{,}765 \\
+\bottomrule\end{tabular}}\end{table}
+
+\begin{table}[!t]\centering\caption{Tâche B : Rhazi et al. sur toutes les classes, mêmes plis que la tâche A (moyennes des plis).}\label{tab:e6B}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{Ant} & \multicolumn{3}{c}{Camel} \\
+Modèle & AP & R@20 & Popt & AP & R@20 & Popt \\ \midrule
+Rhazi, 20 métriques & 0{,}434 & 0{,}299 & 0{,}665 & 0{,}368 & 0{,}417 & 0{,}644 \\
+Rhazi, enrichi & 0{,}425 & 0{,}229 & 0{,}646 & 0{,}431 & 0{,}356 & 0{,}592 \\
+LR, 20 métriques & 0{,}504 & 0{,}276 & 0{,}640 & 0{,}434 & 0{,}517 & 0{,}768 \\
+LR, trois vues & 0{,}457 & 0{,}271 & 0{,}643 & 0{,}494 & 0{,}549 & 0{,}792 \\
+ET3 & 0{,}478 & 0{,}287 & 0{,}644 & 0{,}496 & 0{,}513 & 0{,}760 \\
+\bottomrule\end{tabular}}\end{table}
+
+\begin{table}[!t]\centering\caption{Tâche B : découpage aléatoire (80/20 dans la version, 9 graines, moyenne $\pm$ écart-type) contre découpage chronologique (toutes les versions antérieures), sur la même version de validation, 20 métriques.}\label{tab:e6B2}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lllcc}\toprule Version & Modèle & Découpage & AP & F1 pondéré \\ \midrule
+Ant 1.6 & Rhazi & aléatoire & 0{,}568 $\pm$ 0{,}076 & 0{,}764 $\pm$ 0{,}045 \\
+Ant 1.6 & Rhazi & chronologique & 0{,}574 & 0{,}733 \\
+Ant 1.6 & LR & aléatoire & 0{,}652 $\pm$ 0{,}058 & 0{,}801 $\pm$ 0{,}055 \\
+Ant 1.6 & LR & chronologique & 0{,}611 & 0{,}770 \\
+Camel 1.4 & Rhazi & aléatoire & 0{,}285 $\pm$ 0{,}044 & 0{,}695 $\pm$ 0{,}025 \\
+Camel 1.4 & Rhazi & chronologique & 0{,}280 & 0{,}667 \\
+Camel 1.4 & LR & aléatoire & 0{,}368 $\pm$ 0{,}058 & 0{,}729 $\pm$ 0{,}025 \\
+Camel 1.4 & LR & chronologique & 0{,}379 & 0{,}699 \\
+\bottomrule\end{tabular}}\end{table}
+
+\begin{table}[!t]\centering\caption{Tâche C : exposant $\gamma$ de l\'ordre $p/\mathrm{LOC}^\gamma$, choisi sur le Popt moyen des plis. Popt à $\gamma=1$ puis au $\gamma$ choisi.}\label{tab:e6C}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{Ant} & \multicolumn{3}{c}{Camel} \\
+Modèle & $\gamma$ & Popt$_{1}$ & Popt$_\gamma$ & $\gamma$ & Popt$_{1}$ & Popt$_\gamma$ \\ \midrule
+LR20 & 0{,}5 & 0{,}640 & 0{,}652 & 1{,}5 & 0{,}768 & 0{,}770 \\
+LR3 & 0{,}75 & 0{,}643 & 0{,}646 & 1 & 0{,}792 & 0{,}792 \\
+ET3 & 0{,}5 & 0{,}644 & 0{,}652 & 1{,}5 & 0{,}760 & 0{,}784 \\
+LGBM3 & 1{,}25 & 0{,}652 & 0{,}662 & 1{,}5 & 0{,}750 & 0{,}772 \\
+Fusion & 0{,}5 & 0{,}631 & 0{,}638 & 1{,}25 & 0{,}782 & 0{,}783 \\
+\bottomrule\end{tabular}}\end{table}
+
+\begin{table*}[!t]\centering\caption{Tâche D : ajouts à la vue évolutive, un groupe à la fois. AP moyenne des plis (écart à la base). R@20 et Popt dans \code{ETAPE6\_VALIDATION.md}.}\label{tab:e6D}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}\toprule
+ & \multicolumn{4}{c}{Ant} & \multicolumn{4}{c}{Camel} \\
+Variante & LR3 & ET3 & LGBM3 & Fusion & LR3 & ET3 & LGBM3 & Fusion \\ \midrule
+Base (R0) & 0{,}457 & 0{,}478 & 0{,}443 & 0{,}486 & 0{,}494 & 0{,}496 & 0{,}459 & 0{,}484 \\
++ label précédent & 0{,}458 (+0{,}001) & 0{,}479 (+0{,}001) & 0{,}446 (+0{,}003) & 0{,}458 (-0{,}028) & 0{,}534 (+0{,}040) & 0{,}525 (+0{,}030) & 0{,}460 (+0{,}001) & 0{,}522 (+0{,}038) \\
++ activité 30 j & 0{,}464 (+0{,}007) & 0{,}452 (-0{,}026) & 0{,}443 (-0{,}000) & 0{,}513 (+0{,}027) & 0{,}498 (+0{,}004) & 0{,}506 (+0{,}010) & 0{,}458 (-0{,}001) & 0{,}488 (+0{,}004) \\
++ activité 90 j & 0{,}462 (+0{,}004) & 0{,}463 (-0{,}015) & 0{,}404 (-0{,}039) & 0{,}513 (+0{,}027) & 0{,}496 (+0{,}002) & 0{,}495 (-0{,}001) & 0{,}442 (-0{,}017) & 0{,}485 (+0{,}001) \\
++ les trois & 0{,}468 (+0{,}010) & 0{,}418 (-0{,}060) & 0{,}401 (-0{,}043) & 0{,}467 (-0{,}019) & 0{,}538 (+0{,}044) & 0{,}521 (+0{,}026) & 0{,}462 (+0{,}003) & 0{,}523 (+0{,}039) \\
+\bottomrule\end{tabular}}\end{table*}
+

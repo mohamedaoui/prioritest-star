@@ -193,6 +193,10 @@ def task_A(project, fusion=True):
     d0 = load(project); d, cols = represent(d0); masks = fold_masks(project, d)
     res = {'project': project, 'folds': [[tr, va] for tr, va in folds(project)],
            'n_val': {v: int(va.sum()) for _, va, v in masks}, 'models': {}}; preds = {}
+    for _, va, v in masks:
+        preds[f'y|{v}'] = d.y.to_numpy()[va]; preds[f'loc|{v}'] = d.loc_raw.to_numpy()[va]
+        preds[f'strict|{v}'] = d.strict.to_numpy()[va]; preds[f'new|{v}'] = d.new_1.to_numpy()[va]
+        preds[f'name|{v}'] = d.name.to_numpy()[va]
     for m in TAB:
         r = run_tab(m, d, cols, masks)
         res['models'][m] = {'param': str(r['param']), 'param_last_fold_only': str(r['param_last_fold_only']), 'grid': r['grid']}
@@ -257,7 +261,7 @@ def task_B(project, seeds=(1, 2)):
     """Rhazi sur toutes les classes : 20 métriques (D = 64) et entrées enrichies (vues S + E + G de R0, sans les
     variations entre versions ; D = 16, écart à l'article déjà documenté dans rhazi_full.py). Réglage de N et du nombre
     d'époques sur l'AP moyenne des plis (2 graines), comme les autres modèles."""
-    import torch, rhazi as R; torch.set_num_threads(2); t0 = time.time()
+    import torch, rhazi as R; torch.set_num_threads(1); t0 = time.time()
     d0 = load(project); d, cols = represent(d0); masks = fold_masks(project, d); y = d.y.to_numpy()
     E_nodelta = [c for c in cols['E'] if not c.startswith(('d1_', 'd2_'))]
     variants = {'Rhazi20': (FEAT, 64), 'RhaziEnr': (cols['S'] + E_nodelta + cols['G'], 16)}
@@ -266,7 +270,15 @@ def task_B(project, seeds=(1, 2)):
         X = d[fc].to_numpy(float); grid = {}
         for tr, va, v in masks:
             for s in seeds:
-                for key, (pv,) in rhazi_scores(X[tr], y[tr], [X[va]], R.N_GRID, R.EPOCH_GRID, s, D).items():
+                cache = OUT / 'cache' / f'B_{project}_{name}_{v}_{s}.npz'
+                if cache.exists():
+                    sc = {tuple(int(x) for x in k.split('_')): z for k, z in np.load(cache).items()}
+                else:
+                    sc = {k: pv for k, (pv,) in rhazi_scores(X[tr], y[tr], [X[va]], R.N_GRID, R.EPOCH_GRID, s, D).items()}
+                    cache.parent.mkdir(parents=True, exist_ok=True)
+                    np.savez_compressed(cache, **{f'{k[0]}_{k[1]}': z for k, z in sc.items()})
+                print(project, name, v, 'graine', s, round(time.time() - t0), 's', flush=True)
+                for key, pv in sc.items():
                     grid.setdefault(key, {}).setdefault(v, []).append(pv)
         mean_ap = {k: np.mean([ap_(np.mean(g[v], 0), y[va]) for _, va, v in masks]) for k, g in grid.items()}
         best = max(mean_ap, key=mean_ap.get)
@@ -285,8 +297,8 @@ def task_B2(project, test_size=0.2):
     """Découpage aléatoire (Rhazi et al. : découpage aléatoire dans une version, 9 graines ; la proportion n'est pas
     donnée dans l'article : 80/20 stratifié ici) contre découpage chronologique, sur la DERNIÈRE version de validation
     (Ant 1.6 — la version utilisée par l'article —, Camel 1.4), toutes les classes, 20 métriques.
-      aléatoire : pour chaque graine, 80 % / 20 % stratifié ; N, époques (Rhazi) et C (LR) choisis par 3 plis stratifiés
-                  dans les 80 % ; évaluation sur les 20 %.
+      aléatoire : pour chaque graine, 80 % / 20 % stratifié ; N, époques (Rhazi) et C (LR) choisis sur une retenue
+                  stratifiée de 25 % des 80 % (une seule retenue, pour le coût de calcul) ; évaluation sur les 20 %.
       chronologique : entraînement sur toutes les versions antérieures ; réglage sur le pli précédent seulement
                   (Ant 1.3–1.4 -> 1.5 ; Camel 1.0 -> 1.2), donc sans regarder la version évaluée ; évaluation sur toute la
                   version, Rhazi moyenné sur les 9 graines.
@@ -294,7 +306,7 @@ def task_B2(project, test_size=0.2):
     import torch, rhazi as R
     from sklearn.metrics import f1_score
     from sklearn.model_selection import StratifiedKFold, train_test_split
-    torch.set_num_threads(2); t0 = time.time()
+    torch.set_num_threads(1); t0 = time.time()
     d0 = load(project); d, cols = represent(d0); y = d.y.to_numpy(); X = d[FEAT].to_numpy(float); loc = d.loc_raw.to_numpy()
     F = folds(project); target = F[-1][1]; tg = (d.version == target).to_numpy()
     mkLR, gLR = RE.CLF['LR']
@@ -302,34 +314,64 @@ def task_B2(project, test_size=0.2):
     allm = lambda p, yy, ll: {**metr(p, yy, ll), 'wF1': wf1(p, yy)}
     res = {'project': project, 'release': target, 'random': {'Rhazi': [], 'LR': []}, 'chrono': {}}
     idx = np.where(tg)[0]
+    old, _ = _load('B2', project)
+    if old and old.get('random', {}).get('Rhazi'):
+        res['random'] = {k: old['random'][k] for k in ('Rhazi', 'LR')}; print('reprise :', len(res['random']['Rhazi']), 'graines', flush=True)
+    import os
+    chrono_only = bool(os.environ.get('E6_CHRONO_ONLY'))
     for s in PAPER_SEEDS:
+        if chrono_only or s in [r['seed'] for r in res['random']['Rhazi']]:
+            continue
         itr, ite = train_test_split(idx, test_size=test_size, stratify=y[idx], random_state=s)
-        cv = list(StratifiedKFold(3, shuffle=True, random_state=s).split(itr, y[itr]))
+        a_, b_ = train_test_split(np.arange(len(itr)), test_size=0.25, stratify=y[itr], random_state=s); cv = [(a_, b_)]
         g = {}
         for a, b in cv:
             for key, (pv,) in rhazi_scores(X[itr[a]], y[itr[a]], [X[itr[b]]], R.N_GRID, R.EPOCH_GRID, s, 64).items():
                 g.setdefault(key, []).append(ap_(pv, y[itr[b]]))
         bk = max(g, key=lambda k: np.mean(g[k]))
         p = rhazi_scores(X[itr], y[itr], [X[ite]], [bk[0]], [bk[1]], s, 64)[bk][0]
-        res['random']['Rhazi'].append({**allm(p, y[ite], loc[ite]), 'N': bk[0], 'epochs': bk[1]})
+        res['random']['Rhazi'].append({**allm(p, y[ite], loc[ite]), 'N': bk[0], 'epochs': bk[1], 'seed': s})
         c = max(gLR, key=lambda c: np.mean([ap_(mkLR(c, 1).fit(X[itr[a]], y[itr[a]]).predict_proba(X[itr[b]])[:, 1], y[itr[b]]) for a, b in cv]))
         p = mkLR(c, 1).fit(X[itr], y[itr]).predict_proba(X[ite])[:, 1]
-        res['random']['LR'].append({**allm(p, y[ite], loc[ite]), 'C': c})
+        res['random']['LR'].append({**allm(p, y[ite], loc[ite]), 'C': c, 'seed': s}); save(f'B2_{project}', res)
         print(project, 'random seed', s, res['random']['Rhazi'][-1]['AP'], res['random']['LR'][-1]['AP'], round(time.time() - t0), 's', flush=True)
-    for k in ('Rhazi', 'LR'):
+    for k in ('Rhazi', 'LR') if not chrono_only else ():
         L = res['random'][k]
         res['random'][k + '_mean'] = {m: float(np.mean([r[m] for r in L])) for m in ('AP', 'wF1', 'R@20', 'Popt')}
         res['random'][k + '_sd'] = {m: float(np.std([r[m] for r in L], ddof=1)) for m in ('AP', 'wF1', 'R@20', 'Popt')}
     # chronologique : réglage sur les plis antérieurs à `target`
     tune = [(d.version.isin(tr).to_numpy(), (d.version == va).to_numpy()) for tr, va in F[:-1]]
     trm = d.version.isin(F[-1][0]).to_numpy()
+    import os
+    only = [int(x) for x in os.environ.get('E6_SEEDS', '').split(',') if x]
+    cdir = OUT / 'cache'; cdir.mkdir(parents=True, exist_ok=True)
     g = {}
-    for a, b in tune:
+    for i, (a, b) in enumerate(tune):
         for s in (1, 2):
-            for key, (pv,) in rhazi_scores(X[a], y[a], [X[b]], R.N_GRID, R.EPOCH_GRID, s, 64).items():
+            cf = cdir / f'B2_{project}_tune_{i}_{s}.npz'
+            if cf.exists():
+                sc = {tuple(int(x) for x in k.split('_')): z for k, z in np.load(cf).items()}
+            else:
+                sc = {k: pv for k, (pv,) in rhazi_scores(X[a], y[a], [X[b]], R.N_GRID, R.EPOCH_GRID, s, 64).items()}
+                np.savez_compressed(cf, **{f'{k[0]}_{k[1]}': z for k, z in sc.items()})
+            for key, pv in sc.items():
                 g.setdefault(key, []).append(ap_(pv, y[b]))
-    bk = max(g, key=lambda k: np.mean(g[k]))
-    p = np.mean([rhazi_scores(X[trm], y[trm], [X[tg]], [bk[0]], [bk[1]], s, 64)[bk][0] for s in PAPER_SEEDS], 0)
+    bk = max(g, key=lambda k: np.mean(g[k])); ps = []
+    for s in PAPER_SEEDS:
+        cf = cdir / f'B2_{project}_chrono_{s}.npy'
+        if not cf.exists() and (not only or s in only):
+            np.save(cf, rhazi_scores(X[trm], y[trm], [X[tg]], [bk[0]], [bk[1]], s, 64)[bk][0])
+            print(project, 'chrono graine', s, round(time.time() - t0), 's', flush=True)
+        if cf.exists():
+            ps.append(np.load(cf))
+    if len(ps) < len(PAPER_SEEDS):
+        print(project, 'chrono incomplet :', len(ps), '/', len(PAPER_SEEDS), flush=True)
+        if not chrono_only:
+            save(f'B2_{project}', res)
+        return
+    if chrono_only:
+        print(project, 'chrono complet (relancer sans E6_CHRONO_ONLY pour assembler)', flush=True); return
+    p = np.mean(ps, 0)
     res['chrono']['Rhazi'] = {**allm(p, y[tg], loc[tg]), 'N': bk[0], 'epochs': bk[1], 'tuned_on': [F[i][1] for i in range(len(F) - 1)]}
     c = max(gLR, key=lambda c: np.mean([ap_(mkLR(c, 1).fit(X[a], y[a]).predict_proba(X[b])[:, 1], y[b]) for a, b in tune]))
     p = mkLR(c, 1).fit(X[trm], y[trm]).predict_proba(X[tg])[:, 1]
@@ -346,7 +388,12 @@ def task_D(project, fusion=True):
     variants = {'base': (), '+prev_bug': ('prev_bug',), '+act30': ('act30',), '+act90': ('act90',),
                 '+all': ('prev_bug', 'act30', 'act90')}
     res = {'project': project, 'variants': {}}; preds = {}
+    oj, oz = _load('D', project)
+    if oj and oz is not None:
+        res, preds = oj, oz; print('reprise :', list(res['variants']), flush=True)
     for vn, add in variants.items():
+        if vn in res['variants']:
+            continue
         d, cols = represent(d0, add); masks = fold_masks(project, d); r = {}
         for m in ('LR3', 'ET3', 'LGBM3'):
             t = run_tab(m, d, cols, masks); r[m] = {'param': str(t['param'])}
@@ -374,9 +421,289 @@ def export_tabpfn(projects=('ant', 'camel')):
     (out / 'folds.json').write_text(json.dumps({p: folds(p) for p in projects}, indent=1)); print('->', out)
 
 
+def import_tabpfn(path):
+    """Scores TabPFN de validation calculés sur Colab -> ajoutés aux prédictions de la tâche A (modèle TabPFN3)."""
+    s = pd.read_csv(path, dtype={'version': str})
+    for p, g in s.groupby('project'):
+        zf = OUT / f'A_{p}.npz'; Z = dict(np.load(zf, allow_pickle=True))
+        for v, gv in g.groupby('version'):
+            sc = dict(zip(gv.name, gv.score)); Z[f'TabPFN3|multi|{v}'] = np.array([sc[n] for n in Z[f'name|{v}']])
+            print(p, v, 'TabPFN3 AP =', round(ap_(Z[f'TabPFN3|multi|{v}'], Z[f'y|{v}']), 3))
+        np.savez_compressed(zf, **Z)
+
+
+# ---------------------------------------------------------------------------------------------------- rapport
+def _load(prefix, p):
+    j, z = OUT / f'{prefix}_{p}.json', OUT / f'{prefix}_{p}.npz'
+    return (json.loads(j.read_text()) if j.exists() else None), (dict(np.load(z, allow_pickle=True)) if z.exists() else None)
+
+
+def summary_A(p, gamma=None):
+    """{modèle: {schéma: {pli|mean: métriques}}} (toutes les classes et fenêtre stricte) depuis A_<p>.npz."""
+    R, Z = _load('A', p)
+    if Z is None:
+        return None
+    vs = [va for _, va in folds(p)]; out = {}
+    for k in Z:
+        if k.count('|') != 2 or k.split('|')[0] in ('y', 'loc', 'strict', 'new', 'name'):
+            continue
+        m, tag, v = k.split('|'); g = (gamma or {}).get(m, 1.0)
+        for pop in ('all', 'strict'):
+            msk = np.ones(len(Z[f'y|{v}']), bool) if pop == 'all' else Z[f'strict|{v}'] == 1
+            yy = Z[f'y|{v}'][msk]
+            if msk.sum() == 0 or yy.min() == yy.max():
+                continue
+            out.setdefault(m, {}).setdefault(tag, {}).setdefault(pop, {})[v] = metr(Z[k][msk], yy, Z[f'loc|{v}'][msk], g)
+    for m in out:
+        for tag in out[m]:
+            for pop, r in out[m][tag].items():
+                r['mean'] = {q: float(np.mean([r[v][q] for v in vs if v in r])) for q in ('AP', 'R@20', 'Popt')}
+    return out
+
+
+def gamma_grid(p, models):
+    """Popt et R@20 moyens sur les plis pour chaque γ (réglage multi-plis), toutes les classes."""
+    _, Z = _load('A', p); vs = [va for _, va in folds(p)]; res = {}
+    for m in models:
+        if f'{m}|multi|{vs[0]}' not in Z:
+            continue
+        for g in GAMMAS:
+            r = [metr(Z[f'{m}|multi|{v}'], Z[f'y|{v}'], Z[f'loc|{v}'], g) for v in vs]
+            res.setdefault(m, {})[g] = {q: float(np.mean([x[q] for x in r])) for q in ('R@20', 'Popt')}
+    return res
+
+
+def report(projects=('ant', 'camel')):
+    f3 = lambda x: '—' if x is None else f'{x:.3f}'.replace('.', ',')
+    sg = lambda x: '—' if x is None else f'{x:+.3f}'.replace('.', ',')
+    md = ['# Retour du 17/12/2026 : tâches A à D (validation uniquement)', '',
+          'Généré par `python etape6.py report`. Aucune version de test n\'a été lue (tests/test_etape6_leakage.py). '
+          'Règles de choix fixées avant calcul (commit 5a1152a). Les valeurs sont celles des plis de validation au réglage '
+          'choisi : elles servent à comparer les variantes entre elles, pas à annoncer une performance.', '']
+    fold_txt = {p: ' ; '.join(f"{'–'.join([tr[0], tr[-1]]) if len(tr) > 1 else tr[0]} → {va}" for tr, va in folds(p)) for p in projects}
+    allsum = {}
+    # ---------------- A
+    md += ['## Tâche A : réglage sur plusieurs versions', '',
+           'Plis : ' + ' | '.join(f'{p} : {fold_txt[p]}' for p in projects) + '. Chaque pli entraîne sur toutes les '
+           'versions antérieures. « Multi » : réglage sur l\'AP moyenne des deux plis ; « une version » : réglage sur le '
+           'dernier pli seul (ancien protocole). Toutes les classes ; ordre d\'inspection p / LOC.', '']
+    for p in projects:
+        A = summary_A(p); R, _ = _load('A', p); allsum[p] = A
+        if not A:
+            continue
+        vs = [va for _, va in folds(p)]
+        md += [f'### {p}', '', '| Modèle | Réglage | Paramètre | ' + ' | '.join(f'AP {v}' for v in vs) +
+               ' | AP moy. | R@20 moy. | Popt moy. | AP strict moy. |', '|---' * (7 + len(vs)) + '|']
+        for m in ['LR20', 'LR3', 'ET3', 'LGBM3', 'Fusion', 'TabPFN3']:
+            for tag in ('multi', 'last_only'):
+                r = A.get(m, {}).get(tag)
+                if not r:
+                    continue
+                par = (R['models'][m]['param'] if tag == 'multi' else R['models'][m]['param_last_fold_only']) if m in R['models'] and m != 'Fusion' else \
+                      (f"ép. {R['models'][m][tag]['epochs']}, λ1 {R['models'][m][tag]['cfg'].get('l1')}, λ2 {R['models'][m][tag]['cfg'].get('l2')}" if m == 'Fusion' else '')
+                a, s_ = r['all'], r.get('strict', {})
+                md.append(f"| {m} | {'multi' if tag == 'multi' else 'une version'} | {par} | " + ' | '.join(f3(a[v]['AP']) if v in a else '—' for v in vs) +
+                          f" | **{f3(a['mean']['AP'])}** | {f3(a['mean']['R@20'])} | {f3(a['mean']['Popt'])} | {f3(s_.get('mean', {}).get('AP'))} |")
+        md.append('')
+    # ---------------- strict
+    md += ['### Fenêtres strictes : une version ou toutes les versions antérieures', '',
+           'LR et ET sur 20 métriques + variations (entrées du tableau RQ2), évalués sur les classes de la fenêtre stricte '
+           '(présentes dans les deux versions précédentes). « Une version » n\'existe que lorsque la version précédente a '
+           'elle-même une fenêtre stricte (Ant 1.5 → 1.6).', '',
+           '| Projet | Modèle | Entraînement | Plis | AP | R@20 | Popt |', '|---|---|---|---|---|---|---|']
+    for p in projects:
+        Sj, _ = _load('S', p)
+        for k, r in (Sj or {}).get('models', {}).items():
+            m, plan = k.split('|'); mt = r['metrics']
+            md.append(f"| {p} | {m} | {'toutes antérieures' if plan == 'all_earlier' else 'une version'} | "
+                      f"{', '.join(v for v in mt if v != 'mean')} | {f3(mt['mean']['AP'])} | {f3(mt['mean']['R@20'])} | {f3(mt['mean']['Popt'])} |")
+    # ---------------- B
+    md += ['', '## Tâche B : Rhazi et al. sur toutes les classes', '',
+           'Rhazi 20 métriques (D = 64) et Rhazi enrichi (mêmes entrées que ET3 sans les variations entre versions ; D = 16). '
+           'N et époques réglés sur l\'AP moyenne des plis ; mêmes plis et mêmes classes que la tâche A.', '',
+           '| Projet | Modèle | Réglage | AP moy. | R@20 moy. | Popt moy. |', '|---|---|---|---|---|---|']
+    for p in projects:
+        Bj, Bz = _load('B', p); A = allsum.get(p) or {}
+        _, Z = _load('A', p)
+        if Bj and Z is not None:
+            vs = [va for _, va in folds(p)]
+            for m, info in Bj['models'].items():
+                r = [metr(Bz[f'{m}|{v}'], Z[f'y|{v}'], Z[f'loc|{v}']) for v in vs if f'{m}|{v}' in Bz]
+                mm = {q: float(np.mean([x[q] for x in r])) for q in ('AP', 'R@20', 'Popt')}
+                md.append(f"| {p} | {m} ({Bj['inputs'][m]} var.) | N = {info['N']}, {info['epochs']} ép. | {f3(mm['AP'])} | {f3(mm['R@20'])} | {f3(mm['Popt'])} |")
+        for m in ('LR20', 'LR3', 'ET3'):
+            r = A.get(m, {}).get('multi', {}).get('all', {}).get('mean')
+            if r:
+                md.append(f"| {p} | {m} (tâche A) | multi | {f3(r['AP'])} | {f3(r['R@20'])} | {f3(r['Popt'])} |")
+    md += ['', '### Découpage aléatoire (protocole de Rhazi et al.) contre découpage chronologique', '',
+           'Même version évaluée : la dernière version de validation (Ant 1.6, celle de l\'article ; Camel 1.4). 20 métriques, '
+           'toutes les classes. Aléatoire : 80/20 stratifié dans la version (proportion non donnée dans l\'article), 9 graines '
+           'de l\'article, réglage sur une retenue stratifiée de 25 % des 80 %, moyenne ± écart-type. Chronologique : entraînement sur toutes les '
+           'versions antérieures, réglage sur le pli précédent seulement, version entière évaluée. F1 pondéré au seuil 0,5.', '',
+           '| Projet | Modèle | Découpage | AP | F1 pondéré | R@20 | Popt |', '|---|---|---|---|---|---|---|']
+    for p in projects:
+        B2, _ = _load('B2', p)
+        if not B2:
+            continue
+        for m in ('Rhazi', 'LR'):
+            mu, sd = B2['random'][m + '_mean'], B2['random'][m + '_sd']
+            md.append(f"| {p} {B2['release']} | {m} | aléatoire | {f3(mu['AP'])} ± {f3(sd['AP'])} | {f3(mu['wF1'])} ± {f3(sd['wF1'])} | {f3(mu['R@20'])} | {f3(mu['Popt'])} |")
+            c = B2['chrono'][m]
+            md.append(f"| {p} {B2['release']} | {m} | chronologique | {f3(c['AP'])} | {f3(c['wF1'])} | {f3(c['R@20'])} | {f3(c['Popt'])} |")
+    # ---------------- C
+    md += ['', '## Tâche C : modèle tabulaire supplémentaire et exposant γ', '',
+           'LightGBM (LGBM3) sur les entrées de ET3, réglé comme les autres (grille de 18 réglages) ; TabPFN : voir la ligne '
+           'TabPFN3 si les scores Colab ont été importés. γ choisi par modèle sur le Popt moyen des plis.', '']
+    chosen = {}
+    for p in projects:
+        G = gamma_grid(p, ['LR20', 'LR3', 'ET3', 'LGBM3', 'Fusion', 'TabPFN3'])
+        if not G:
+            continue
+        md += [f'### {p} : Popt (R@20) moyen selon γ', '', '| Modèle | ' + ' | '.join(str(g).replace('.', ',') for g in GAMMAS) + ' | γ choisi |',
+               '|---' * (len(GAMMAS) + 2) + '|']
+        for m, r in G.items():
+            gb = max(GAMMAS, key=lambda g: r[g]['Popt']); chosen.setdefault(p, {})[m] = gb
+            md.append(f'| {m} | ' + ' | '.join(f"{f3(r[g]['Popt'])} ({f3(r[g]['R@20'])})" for g in GAMMAS) + f' | **{str(gb).replace(".", ",")}** |')
+        md.append('')
+    # ---------------- D
+    md += ['## Tâche D : label de la version précédente et activité récente', '',
+           'Ajouts à la vue évolutive des entrées R0, un groupe à la fois. prev_bug = label de la classe dans la version '
+           'précédente ; act30 / act90 = commits et lignes modifiées dans les 30 / 90 jours avant la sortie. Moyenne des plis, '
+           'écart à la base entre parenthèses. Fusion : réglage allégé (cfg et hp de la tâche A, époques re-choisies).', '']
+    for p in projects:
+        Dj, Dz = _load('D', p)
+        if not Dj:
+            continue
+        vs = [va for _, va in folds(p)]
+        models = [m for m in ('LR3', 'ET3', 'LGBM3', 'Fusion') if m in Dj['variants']['base']]
+        md += [f'### {p}', '', '| Variante | ' + ' | '.join(f'{m} AP / R@20 / Popt' for m in models) + ' |', '|---' * (len(models) + 1) + '|']
+        base = {}
+        for vn in Dj['variants']:
+            cells = []
+            for m in models:
+                r = [metr(Dz[f'{vn}|{m}|{v}'], Dz[f'y|{v}'], Dz[f'loc|{v}']) for v in vs if f'{vn}|{m}|{v}' in Dz]
+                if not r:
+                    cells.append('—'); continue
+                mm = {q: float(np.mean([x[q] for x in r])) for q in ('AP', 'R@20', 'Popt')}
+                if vn == 'base':
+                    base[m] = mm; cells.append(' / '.join(f3(mm[q]) for q in ('AP', 'R@20', 'Popt')))
+                else:
+                    cells.append(' / '.join(f'{f3(mm[q])} ({sg(mm[q] - base[m][q])})' for q in ('AP', 'R@20', 'Popt')))
+            md.append(f'| {vn} | ' + ' | '.join(cells) + ' |')
+        md.append('')
+    (OUT / 'gamma_chosen.json').write_text(json.dumps(chosen, indent=1))
+    (ROOT / 'ETAPE6_VALIDATION.md').write_text('\n'.join(md) + '\n', encoding='utf-8'); print('\n'.join(md))
+
+
+def latex(projects=('ant', 'camel'), dest=ROOT.parent / 'rapport' / 'rapport_ieee' / 'tab_etape6.tex'):
+    """Tableaux LaTeX de la section « Deuxième relecture » du rapport, générés depuis results/etape6/."""
+    f3 = lambda x: '--' if x is None else f'{x:.3f}'.replace('.', '{,}')
+    sg = lambda x: f'{x:+.3f}'.replace('.', '{,}')
+    L = []
+    A = {p: summary_A(p) for p in projects}
+    vs = {p: [va for _, va in folds(p)] for p in projects}
+    models = [m for m in ('LR20', 'LR3', 'ET3', 'LGBM3', 'TabPFN3', 'Fusion') if all(m in (A[p] or {}) for p in projects)]
+    L += [r'\begin{table*}[!t]\centering\caption{Tâche A : réglage sur deux plis de validation (toutes les classes, ordre $p/\mathrm{LOC}$). '
+          r'AP par pli, puis moyennes des plis. Valeurs de validation, au réglage choisi sur ces mêmes plis.}\label{tab:e6A}',
+          r'\begin{tabular}{l' + 'c' * (sum(len(vs[p]) + 3 for p in projects)) + '}', r'\toprule']
+    L.append(' & ' + ' & '.join(rf'\multicolumn{{{len(vs[p]) + 3}}}{{c}}{{{p.capitalize()}}}' for p in projects) + r' \\')
+    L.append('Modèle & ' + ' & '.join(' & '.join([f'AP {v}' for v in vs[p]] + ['AP moy.', 'R@20', 'Popt']) for p in projects) + r' \\ \midrule')
+    for m in models:
+        cells = []
+        for p in projects:
+            a = A[p][m]['multi']['all']
+            cells += [f3(a[v]['AP']) for v in vs[p]] + [f3(a['mean'][q]) for q in ('AP', 'R@20', 'Popt')]
+        L.append(f'{m} & ' + ' & '.join(cells) + r' \\')
+    L += [r'\bottomrule\end{tabular}\end{table*}', '']
+    # strict
+    L += [r'\begin{table}[!t]\centering\caption{Tâche A, fenêtres strictes : entraînement sur la seule fenêtre précédente ou sur '
+          r'toutes les versions antérieures (20 métriques + variations, moyenne des plis).}\label{tab:e6S}',
+          r'\begin{tabular}{llcccc}\toprule Projet & Modèle & Entraînement & AP & R@20 & Popt \\ \midrule']
+    for p in projects:
+        Sj, _ = _load('S', p)
+        for k, r in (Sj or {}).get('models', {}).items():
+            m, plan = k.split('|'); mt = r['metrics']['mean']
+            pl = 'toutes ant.' if plan == 'all_earlier' else 'une version'
+            L.append(f"{p.capitalize()} & {m} & {pl} ({', '.join(v for v in r['metrics'] if v != 'mean')}) & {f3(mt['AP'])} & {f3(mt['R@20'])} & {f3(mt['Popt'])} \\\\")
+    L += [r'\bottomrule\end{tabular}\end{table}', '']
+    # B
+    L += [r'\begin{table}[!t]\centering\caption{Tâche B : Rhazi et al. sur toutes les classes, mêmes plis que la tâche A (moyennes des plis).}\label{tab:e6B}',
+          r'\begin{tabular}{l' + 'ccc' * len(projects) + '}\\toprule',
+          ' & ' + ' & '.join(rf'\multicolumn{{3}}{{c}}{{{p.capitalize()}}}' for p in projects) + r' \\',
+          'Modèle & ' + ' & '.join(['AP & R@20 & Popt'] * len(projects)) + r' \\ \midrule']
+    rows = {}
+    for p in projects:
+        Bj, Bz = _load('B', p); _, Z = _load('A', p)
+        for m in ('Rhazi20', 'RhaziEnr'):
+            if Bj and m in Bj['models']:
+                r = [metr(Bz[f'{m}|{v}'], Z[f'y|{v}'], Z[f'loc|{v}']) for v in vs[p]]
+                rows.setdefault(m, {})[p] = {q: float(np.mean([x[q] for x in r])) for q in ('AP', 'R@20', 'Popt')}
+        for m in ('LR20', 'LR3', 'ET3'):
+            rows.setdefault(m, {})[p] = A[p][m]['multi']['all']['mean']
+    lab = {'Rhazi20': 'Rhazi, 20 métriques', 'RhaziEnr': 'Rhazi, enrichi', 'LR20': 'LR, 20 métriques', 'LR3': 'LR, trois vues', 'ET3': 'ET3'}
+    for m, r in rows.items():
+        L.append(lab[m] + ' & ' + ' & '.join(' & '.join(f3(r.get(p, {}).get(q)) for q in ('AP', 'R@20', 'Popt')) for p in projects) + r' \\')
+    L += [r'\bottomrule\end{tabular}\end{table}', '']
+    # B2
+    L += [r'\begin{table}[!t]\centering\caption{Tâche B : découpage aléatoire (80/20 dans la version, 9 graines, moyenne $\pm$ écart-type) '
+          r'contre découpage chronologique (toutes les versions antérieures), sur la même version de validation, 20 métriques.}\label{tab:e6B2}',
+          r'\begin{tabular}{lllcc}\toprule Version & Modèle & Découpage & AP & F1 pondéré \\ \midrule']
+    for p in projects:
+        B2, _ = _load('B2', p)
+        if not B2:
+            continue
+        for m in ('Rhazi', 'LR'):
+            mu, sd, c = B2['random'][m + '_mean'], B2['random'][m + '_sd'], B2['chrono'][m]
+            L.append(f"{p.capitalize()} {B2['release']} & {m} & aléatoire & {f3(mu['AP'])} $\\pm$ {f3(sd['AP'])} & {f3(mu['wF1'])} $\\pm$ {f3(sd['wF1'])} \\\\")
+            L.append(f"{p.capitalize()} {B2['release']} & {m} & chronologique & {f3(c['AP'])} & {f3(c['wF1'])} \\\\")
+    L += [r'\bottomrule\end{tabular}\end{table}', '']
+    # C
+    G = {p: gamma_grid(p, models) for p in projects}
+    L += [r'\begin{table}[!t]\centering\caption{Tâche C : exposant $\gamma$ de l\'ordre $p/\mathrm{LOC}^\gamma$, choisi sur le Popt moyen des plis. '
+          r'Popt à $\gamma=1$ puis au $\gamma$ choisi.}\label{tab:e6C}',
+          r'\begin{tabular}{l' + 'ccc' * len(projects) + '}\\toprule',
+          ' & ' + ' & '.join(rf'\multicolumn{{3}}{{c}}{{{p.capitalize()}}}' for p in projects) + r' \\',
+          'Modèle & ' + ' & '.join([r'$\gamma$ & Popt$_{1}$ & Popt$_\gamma$'] * len(projects)) + r' \\ \midrule']
+    for m in models:
+        cells = []
+        for p in projects:
+            r = G[p][m]; gb = max(GAMMAS, key=lambda g: r[g]['Popt'])
+            cells += [str(gb).replace('.', '{,}'), f3(r[1]['Popt']), f3(r[gb]['Popt'])]
+        L.append(f'{m} & ' + ' & '.join(cells) + r' \\')
+    L += [r'\bottomrule\end{tabular}\end{table}', '']
+    # D
+    L += [r'\begin{table*}[!t]\centering\caption{Tâche D : ajouts à la vue évolutive, un groupe à la fois. AP moyenne des plis '
+          r'(écart à la base). R@20 et Popt dans \code{ETAPE6\_VALIDATION.md}.}\label{tab:e6D}']
+    Dd = {p: _load('D', p) for p in projects}
+    dm = [m for m in ('LR3', 'ET3', 'LGBM3', 'Fusion') if all(Dd[p][0] and m in Dd[p][0]['variants']['base'] for p in projects)]
+    L += [r'\begin{tabular}{l' + 'c' * (len(dm) * len(projects)) + '}\\toprule',
+          ' & ' + ' & '.join(rf'\multicolumn{{{len(dm)}}}{{c}}{{{p.capitalize()}}}' for p in projects) + r' \\',
+          'Variante & ' + ' & '.join(dm * len(projects)) + r' \\ \midrule']
+    lab = {'base': 'Base (R0)', '+prev_bug': '+ label précédent', '+act30': '+ activité 30 j', '+act90': '+ activité 90 j', '+all': '+ les trois'}
+    for vn in lab:
+        cells = []
+        for p in projects:
+            Dj, Dz = Dd[p]
+            for m in dm:
+                ap = float(np.mean([ap_(Dz[f'{vn}|{m}|{v}'], Dz[f'y|{v}']) for v in vs[p]]))
+                b = float(np.mean([ap_(Dz[f'base|{m}|{v}'], Dz[f'y|{v}']) for v in vs[p]]))
+                cells.append(f3(ap) if vn == 'base' else f'{f3(ap)} ({sg(ap - b)})')
+        L.append(lab[vn] + ' & ' + ' & '.join(cells) + r' \\')
+    L += [r'\bottomrule\end{tabular}\end{table*}', '']
+    import re
+    txt = '\n'.join(L)
+    txt = re.sub(r'(\\begin\{table\}\[!t\].*?)(\\begin\{tabular\}.*?\\end\{tabular\})',
+                 lambda m: m.group(1) + r'\resizebox{\columnwidth}{!}{' + m.group(2) + '}', txt, flags=re.S)
+    txt = re.sub(r'(\\begin\{table\*\}\[!t\][^\n]*\n)(\\begin\{tabular\}.*?\\end\{tabular\})',
+                 lambda m: m.group(1) + r'\resizebox{\textwidth}{!}{' + m.group(2) + '}', txt, flags=re.S)
+    dest.write_text('% Généré par python etape6.py latex -- ne pas modifier à la main\n' + txt + '\n', encoding='utf-8')
+    print('->', dest)
+
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('task'); a.add_argument('--project', default='ant')
-    a.add_argument('--no-fusion', action='store_true'); a = a.parse_args()
+    a.add_argument('--no-fusion', action='store_true'); a.add_argument('--file'); a = a.parse_args()
     {'A': lambda: task_A(a.project, not a.no_fusion), 'strict': lambda: task_strict(a.project), 'B': lambda: task_B(a.project),
      'B2': lambda: task_B2(a.project), 'D': lambda: task_D(a.project, not a.no_fusion),
-     'export-tabpfn': lambda: export_tabpfn()}[a.task]()
+     'export-tabpfn': lambda: export_tabpfn(), 'import-tabpfn': lambda: import_tabpfn(a.file),
+     'report': lambda: report(), 'latex': lambda: latex()}[a.task]()
