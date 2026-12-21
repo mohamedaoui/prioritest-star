@@ -1,0 +1,68 @@
+{
+ "project": "hbase",
+ "versions": {
+  "0.94.0": {
+   "tag": "rel/0.94.0",
+   "yatish_java_files": 1055,
+   "test_share": 0.339,
+   "no_key": 2,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 2890,
+   "no_ck_toplevel_class": 11,
+   "no_ck_examples": [
+    "src/main/java/org/apache/hadoop/hbase/client/coprocessor/package-info.java",
+    "src/main/java/org/apache/hadoop/hbase/client/package-info.java",
+    "src/main/java/org/apache/hadoop/hbase/constraint/package-info.java",
+    "src/main/java/org/apache/hadoop/hbase/coprocessor/package-info.java",
+    "src/main/java/org/apache/hadoop/hbase/filter/package-info.java"
+   ],
+   "rows_kept": 1042,
+   "bug_rate": 0.2073,
+   "git_matched_share": 0.991,
+   "import_edges": 4609,
+   "import_isolated_share": 0.088
+  },
+  "0.95.0": {
+   "tag": "rel/0.95.0",
+   "yatish_java_files": 1653,
+   "test_share": 0.358,
+   "no_key": 1,
+   "dup_key_dropped": 82,
+   "ck_classes_at_tag": 4978,
+   "no_ck_toplevel_class": 10,
+   "no_ck_examples": [
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/client/coprocessor/package-info.java",
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/client/package-info.java",
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/filter/package-info.java",
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/security/KerberosInfo.java",
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/security/TokenInfo.java"
+   ],
+   "rows_kept": 1560,
+   "bug_rate": 0.2397,
+   "git_matched_share": 0.964,
+   "import_edges": 7689,
+   "import_isolated_share": 0.079
+  },
+  "0.95.2": {
+   "tag": "rel/0.95.2",
+   "yatish_java_files": 1814,
+   "test_share": 0.374,
+   "no_key": 0,
+   "dup_key_dropped": 60,
+   "ck_classes_at_tag": 5432,
+   "no_ck_toplevel_class": 9,
+   "no_ck_examples": [
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/client/coprocessor/package-info.java",
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/client/package-info.java",
+    "hbase-client/src/main/java/org/apache/hadoop/hbase/filter/package-info.java",
+    "hbase-common/src/main/java/org/apache/hadoop/hbase/types/package-info.java",
+    "hbase-common/src/main/java/org/apache/hadoop/hbase/VersionAnnotation.java"
+   ],
+   "rows_kept": 1745,
+   "bug_rate": 0.263,
+   "git_matched_share": 0.989,
+   "import_edges": 8879,
+   "import_isolated_share": 0.081
+  }
+ }
+}

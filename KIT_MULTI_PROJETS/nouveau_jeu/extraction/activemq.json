@@ -1,0 +1,84 @@
+{
+ "project": "activemq",
+ "versions": {
+  "5.0.0": {
+   "tag": "activemq-5.0.0",
+   "yatish_java_files": 1884,
+   "test_share": 0.34,
+   "no_key": 8,
+   "dup_key_dropped": 22,
+   "ck_classes_at_tag": 2359,
+   "no_ck_toplevel_class": 0,
+   "no_ck_examples": [],
+   "rows_kept": 1854,
+   "bug_rate": 0.157,
+   "git_matched_share": 0.913,
+   "import_edges": 5386,
+   "import_isolated_share": 0.172
+  },
+  "5.1.0": {
+   "tag": "activemq-5.1.0",
+   "yatish_java_files": 1970,
+   "test_share": 0.344,
+   "no_key": 12,
+   "dup_key_dropped": 10,
+   "ck_classes_at_tag": 2510,
+   "no_ck_toplevel_class": 0,
+   "no_ck_examples": [],
+   "rows_kept": 1948,
+   "bug_rate": 0.0791,
+   "git_matched_share": 0.922,
+   "import_edges": 5633,
+   "import_isolated_share": 0.176
+  },
+  "5.2.0": {
+   "tag": "activemq-5.2.0",
+   "yatish_java_files": 2040,
+   "test_share": 0.35,
+   "no_key": 12,
+   "dup_key_dropped": 10,
+   "ck_classes_at_tag": 2687,
+   "no_ck_toplevel_class": 0,
+   "no_ck_examples": [],
+   "rows_kept": 2018,
+   "bug_rate": 0.1085,
+   "git_matched_share": 0.928,
+   "import_edges": 5821,
+   "import_isolated_share": 0.178
+  },
+  "5.3.0": {
+   "tag": "activemq-5.3.0",
+   "yatish_java_files": 2367,
+   "test_share": 0.369,
+   "no_key": 14,
+   "dup_key_dropped": 10,
+   "ck_classes_at_tag": 3207,
+   "no_ck_toplevel_class": 1,
+   "no_ck_examples": [
+    "activemq-core/src/main/java/org/apache/activemq/broker/jmx/MBeanInfo.java"
+   ],
+   "rows_kept": 2342,
+   "bug_rate": 0.1097,
+   "git_matched_share": 0.944,
+   "import_edges": 6420,
+   "import_isolated_share": 0.246
+  },
+  "5.8.0": {
+   "tag": "activemq-5.8.0",
+   "yatish_java_files": 3420,
+   "test_share": 0.434,
+   "no_key": 14,
+   "dup_key_dropped": 14,
+   "ck_classes_at_tag": 5199,
+   "no_ck_toplevel_class": 1,
+   "no_ck_examples": [
+    "activemq-broker/src/main/java/org/apache/activemq/broker/jmx/MBeanInfo.java"
+   ],
+   "rows_kept": 3391,
+   "bug_rate": 0.0602,
+   "git_matched_share": 0.966,
+   "import_edges": 9354,
+   "import_isolated_share": 0.311
+  }
+ }
+}
