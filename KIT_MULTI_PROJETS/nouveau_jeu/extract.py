@@ -27,7 +27,7 @@ DATA = HERE / 'data_csv'
 TAGS = {
     'activemq': {'5.0.0': 'activemq-5.0.0', '5.1.0': 'activemq-5.1.0', '5.2.0': 'activemq-5.2.0', '5.3.0': 'activemq-5.3.0',
                  '5.8.0': 'activemq-5.8.0'},
-    'groovy': {'1_5_7': 'GROOVY_1_5_7', '1_6_BETA_1': 'GROOVY_1_6_BETA_1', '1_6_BETA_2': 'GROOVY_1_6_BETA_2'},
+    'groovy': {'1_6_BETA_1': 'GROOVY_1_6_BETA_1', '1_5_7': 'GROOVY_1_5_7', '1_6_BETA_2': 'GROOVY_1_6_BETA_2'},   # ordre des dates de sortie (DECISIONS.md, 1)
     'hbase': {'0.94.0': 'rel/0.94.0', '0.95.0': 'rel/0.95.0', '0.95.2': 'rel/0.95.2'},
     'hive': {'0.9.0': 'release-0.9.0', '0.10.0': 'release-0.10.0', '0.12.0': 'release-0.12.0'},
     'jruby': {'1.1': '1.1', '1.4.0': '1.4.0', '1.5.0': '1.5.0', '1.7.0.preview1': '1.7.0.preview1'},
@@ -39,8 +39,30 @@ TAGS = {
 KEY_ROOTS = ('org', 'com', 'net', 'groovy', 'gls', 'javax', 'jline')
 
 
+ALIAS = {}   # projet -> (ancien préfixe, nouveau préfixe), DECISIONS.md, 2
+ALIAS_ON = {'wicket': ('wicket.', 'org.apache.wicket.')}
+
+
 def key_of(path):
-    """Chemin -> nom qualifié (à partir du premier dossier racine de paquet) ; None si pas un fichier Java."""
+    """Chemin -> nom qualifié (à partir du premier dossier racine de paquet) ; None si pas un fichier Java.
+    Pour Wicket, l'ancien paquet wicket.* est réécrit en org.apache.wicket.* (DECISIONS.md, 2)."""
+    k = _key_of(path)
+    if k is None and ALIAS and path.endswith('.java'):      # ancien chemin Wicket : .../src/[main|test]/[java]/wicket/...
+        parts = path[:-5].split('/')
+        if 'src' in parts:
+            j = len(parts) - 1 - parts[::-1].index('src') + 1
+            while j < len(parts) - 1 and parts[j] in ('main', 'test', 'java'):
+                j += 1
+            if parts[j] == ALIAS['cur'][0].rstrip('.'):
+                k = '.'.join(parts[j:])
+    if k is not None and ALIAS:
+        old, new = ALIAS['cur']
+        if k.startswith(old):
+            k = new + k[len(old):]
+    return k
+
+
+def _key_of(path):
     if not path.endswith('.java'):
         return None
     parts = path[:-5].split('/')
@@ -93,7 +115,10 @@ def ck_metrics(repo, tag, files, calib):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--repo', required=True)
-    a = ap.parse_args(); p = a.project; calib = CK.load_calibration(); rep = {'project': p, 'versions': {}}
+    a = ap.parse_args(); p = a.project
+    if p in ALIAS_ON:
+        ALIAS['cur'] = ALIAS_ON[p]
+    calib = CK.load_calibration(); rep = {'project': p, 'versions': {}}
     (DATA / p).mkdir(parents=True, exist_ok=True)
     for ver, tag in TAGS[p].items():
         y = labels(p, ver); r = {'tag': tag, 'yatish_java_files': int(len(y)), 'test_share': round(float(y.test.mean()), 3)}
