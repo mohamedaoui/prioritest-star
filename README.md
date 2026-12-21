@@ -302,3 +302,11 @@ Lancer la phase 1 en premier : les phases 2, 3 et 6.3 lisent ses réglages figé
 | 2. Trois corrections du rapport | Faites (tableau XIII, tâche D, section IX reportée, coquille). | `rapport/rapport_ieee/main.tex` |
 | 3. Nouveau jeu jamais vu | Yatish et al. 2019 : 7 projets, 25 versions extraites (liste fixée avant extraction) ; Wicket et Groovy à problème ; Herbold non récupéré (Zenodo inaccessible). Aucun modèle. | `KIT_MULTI_PROJETS/nouveau_jeu/` |
 | 4. Test de faisabilité | Arrêt : Spearman +0,19 [−0,37 ; +0,61], le décalage Git ne prévoit pas le gain. | `KIT_MULTI_PROJETS/FAISABILITE.md` |
+
+## 5 sexies. Retour du 21/12
+
+| Point | Résultat | Fichiers |
+|---|---|---|
+| 1. Run final complet | Sur les 6 projets réservés, Final contre Rhazi 20 métriques : AP −0,022 [−0,045 ; +0,001] (3/6 projets), R@20 +0,016, Popt +0,019 [+0,006 ; +0,032] ; contre Rhazi enrichi : AP +0,019 ; contre ManualUp : AP +0,201, R@20 −0,030 ; contre EALR : AP −0,024, R@20 +0,134. Aussi sans POI et sans Xalan ni Log4j. | `KIT_MULTI_PROJETS/FINAL_COMPARE.md` |
+| 2. Décisions Yatish | Commitées avant les résultats. Wicket relié (95 à 100 % d'historique), Groovy trié par date (fenêtre de 1.6-beta-2 = 0 jour, signalé), Lucene 3.1 gardée (70 défauts). Herbold : archive de 616 Mo sur Zenodo, à télécharger depuis une autre machine. | `KIT_MULTI_PROJETS/nouveau_jeu/DECISIONS.md`, `EXTRACTION.md` |
+| 3. Faisabilité v2 | Règle prudente contre LR : AP +0,006 [+0,002 ; +0,010], R@20 +0,001 ; critère passé de justesse ; sous ET3 en AP (−0,010). | `KIT_MULTI_PROJETS/FAISABILITE_V2.md` |
