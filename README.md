@@ -293,3 +293,12 @@ Lancer la phase 1 en premier : les phases 2, 3 et 6.3 lisent ses réglages figé
 - Bai, Kolter, Koltun (2018) : réseaux convolutifs temporels. Hamilton, Ying, Leskovec (2017) : GraphSAGE.
 - van den Oord et al. (2018) : InfoNCE. Khosla et al. (2020) : apprentissage contrastif supervisé.
 - Jeux de données PROMISE / tera-PROMISE (Jureczko et Madeyski).
+
+## 5 quinquies. Retour du 20/12 : points 1 à 4
+
+| Point | État | Fichiers |
+|---|---|---|
+| 1. Configuration finale figée | Figée le 21/12 sur la validation d'Ant et Camel : R0 + label précédent, ensemble LR3 + ET3 (rangs), LR3 seule sans historique Git, sans Rhazi, γ = 1 (AP de validation 0,523). Script vérifié sur Ant et Camel. **Passage unique sur les 6 projets réservés : pas encore lancé** (`FINAL_GO=1 python final_config.py heldout`). | `KIT_MULTI_PROJETS/final_config.py`, `results/final/`, `REPLICATION.md` |
+| 2. Trois corrections du rapport | Faites (tableau XIII, tâche D, section IX reportée, coquille). | `rapport/rapport_ieee/main.tex` |
+| 3. Nouveau jeu jamais vu | Yatish et al. 2019 : 7 projets, 25 versions extraites (liste fixée avant extraction) ; Wicket et Groovy à problème ; Herbold non récupéré (Zenodo inaccessible). Aucun modèle. | `KIT_MULTI_PROJETS/nouveau_jeu/` |
+| 4. Test de faisabilité | Arrêt : Spearman +0,19 [−0,37 ; +0,61], le décalage Git ne prévoit pas le gain. | `KIT_MULTI_PROJETS/FAISABILITE.md` |
