@@ -32,6 +32,10 @@ Règles fixées AVANT toute exécution (ce fichier est commité avant de tourner
   * Critère fixé d'avance : si la règle prudente (H = même projet) ne fait pas au moins aussi bien que LR20 sur les
     22 paires, c'est-à-dire si l'écart moyen d'AP OU l'écart moyen de R@20 avec LR20 est < 0, on arrête cette piste.
 
+Correction d'implémentation après une première exécution (documentée, règles inchangées) : sans source retenue,
+la règle renvoie les probabilités de LR20 elles-mêmes, et non leurs rangs. Résultats d'avant la correction gardés dans
+results/faisabilite_v2/*_avant_correction.*.
+
 Usage : python faisabilite_v2.py -> results/faisabilite_v2/{paires.csv, resultats.json}, FAISABILITE_V2.md
 """
 import json, sys, warnings
@@ -137,7 +141,9 @@ def rule(t, keep, mode):
             if lo > 0 and gA >= 0 and gR >= 0:
                 w = float(min(3.0, gA / max(bs.std(), 1e-9))); kept[s] = round(w, 3)
                 num = num + w * prank(k[s]); den += w
-        sc = num / den; m = mets(sc, k['y'], k['loc'])
+        # Correction (22/12, avant de relancer) : sans source retenue, la règle renvoie EXACTEMENT LR20 (ses probabilités),
+        # pas ses rangs — l'ordre « score / LOC » des rangs n'est pas celui des probabilités et changeait le R@20 à tort.
+        sc = num / den if kept else k['LR20']; m = mets(sc, k['y'], k['loc'])
         out[key] = {'sources': kept, 'n_hist': len(H), 'AP': m['AP'], 'R@20': m['R@20'], 'score': sc}
     return out
 
