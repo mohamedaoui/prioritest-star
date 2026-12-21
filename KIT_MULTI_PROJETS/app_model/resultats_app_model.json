@@ -1,0 +1,605 @@
+{
+ "regles": "PRIORITEST-STAR — choix du modèle de l'application (20 métriques CK), optimisé pour l'accuracy, SANS regarder le test.\n\nRègles fixées avant tout calcul :\n  * Données : Apache Ant (PROMISE), 20 métriques ; label = au moins un bug. Seules les 20 métriques sont utilisables par\n    l'application (elle ne reçoit que du code Java collé : pas d'historique Git).\n  * Choix (modèle, réglage, seuil) sur deux plis temporels, chacun dédoublonné comme le script d'origine :\n        1.3–1.4 -> 1.5   et   1.3–1.5 -> 1.6\n    critère = accuracy moyenne des deux plis, au seuil commun qui la maximise (grille 0,05 … 0,95).\n    En cas d'égalité à 0,001 près, le modèle le plus simple (ordre de la liste) l'emporte.\n  * Puis entraînement sur Ant 1.3–1.6 (dédoublonné) et UNE évaluation sur Ant 1.7 (dédoublonné) : accuracy, AUC, F1.\n    Ant 1.7 a déjà servi auparavant dans le projet : ce chiffre est indicatif, pas une confirmation indépendante.\nUsage : python app_model_select.py --data <dossier contenant ant-1.3.csv … ant-1.7.csv>\n",
+ "retenu": {
+  "modele": "LR équilibrée",
+  "reglage": {
+   "C": 0.01
+  },
+  "seuil": 0.66,
+  "acc_validation": 0.8471,
+  "acc_plis": [
+   0.8931,
+   0.8012
+  ],
+  "auc_validation": 0.7969
+ },
+ "test_ant_1.7": {
+  "n_train": 820,
+  "n_test": 724,
+  "accuracy": 0.8177,
+  "auc": 0.8095,
+  "f1_bug": 0.5286,
+  "toujours_sans_bug": 0.7707
+ },
+ "tous_les_candidats": [
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.001
+   },
+   "seuil": 0.28,
+   "acc_validation": 0.8154,
+   "acc_plis": [
+    0.8931,
+    0.7378
+   ],
+   "auc_validation": 0.8052
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.003
+   },
+   "seuil": 0.28,
+   "acc_validation": 0.8235,
+   "acc_plis": [
+    0.8862,
+    0.7608
+   ],
+   "auc_validation": 0.8045
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.01
+   },
+   "seuil": 0.29,
+   "acc_validation": 0.8284,
+   "acc_plis": [
+    0.8586,
+    0.7983
+   ],
+   "auc_validation": 0.8011
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.03
+   },
+   "seuil": 0.45,
+   "acc_validation": 0.8244,
+   "acc_plis": [
+    0.8966,
+    0.7522
+   ],
+   "auc_validation": 0.7905
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.1
+   },
+   "seuil": 0.57,
+   "acc_validation": 0.8218,
+   "acc_plis": [
+    0.9,
+    0.7435
+   ],
+   "auc_validation": 0.7776
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.144
+   },
+   "seuil": 0.61,
+   "acc_validation": 0.8218,
+   "acc_plis": [
+    0.9,
+    0.7435
+   ],
+   "auc_validation": 0.7752
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 0.3
+   },
+   "seuil": 0.54,
+   "acc_validation": 0.8226,
+   "acc_plis": [
+    0.8931,
+    0.7522
+   ],
+   "auc_validation": 0.7699
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 1
+   },
+   "seuil": 0.56,
+   "acc_validation": 0.8241,
+   "acc_plis": [
+    0.8931,
+    0.755
+   ],
+   "auc_validation": 0.7641
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 3
+   },
+   "seuil": 0.59,
+   "acc_validation": 0.8223,
+   "acc_plis": [
+    0.8897,
+    0.755
+   ],
+   "auc_validation": 0.7606
+  },
+  {
+   "modele": "LR",
+   "reglage": {
+    "C": 10
+   },
+   "seuil": 0.6,
+   "acc_validation": 0.8209,
+   "acc_plis": [
+    0.8897,
+    0.7522
+   ],
+   "auc_validation": 0.7582
+  },
+  {
+   "modele": "LR équilibrée",
+   "reglage": {
+    "C": 0.01
+   },
+   "seuil": 0.66,
+   "acc_validation": 0.8471,
+   "acc_plis": [
+    0.8931,
+    0.8012
+   ],
+   "auc_validation": 0.7969
+  },
+  {
+   "modele": "LR équilibrée",
+   "reglage": {
+    "C": 0.1
+   },
+   "seuil": 0.76,
+   "acc_validation": 0.8249,
+   "acc_plis": [
+    0.8862,
+    0.7637
+   ],
+   "auc_validation": 0.7715
+  },
+  {
+   "modele": "LR équilibrée",
+   "reglage": {
+    "C": 1
+   },
+   "seuil": 0.84,
+   "acc_validation": 0.8223,
+   "acc_plis": [
+    0.8897,
+    0.755
+   ],
+   "auc_validation": 0.7564
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 1,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.92,
+   "acc_validation": 0.806,
+   "acc_plis": [
+    0.8655,
+    0.7464
+   ],
+   "auc_validation": 0.7098
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 1,
+    "max_features": 0.5
+   },
+   "seuil": 0.92,
+   "acc_validation": 0.8028,
+   "acc_plis": [
+    0.8621,
+    0.7435
+   ],
+   "auc_validation": 0.7001
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 3,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.53,
+   "acc_validation": 0.8223,
+   "acc_plis": [
+    0.8897,
+    0.755
+   ],
+   "auc_validation": 0.763
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 3,
+    "max_features": 0.5
+   },
+   "seuil": 0.71,
+   "acc_validation": 0.8186,
+   "acc_plis": [
+    0.8966,
+    0.7406
+   ],
+   "auc_validation": 0.7456
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 5,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.35,
+   "acc_validation": 0.8304,
+   "acc_plis": [
+    0.8828,
+    0.7781
+   ],
+   "auc_validation": 0.7888
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 5,
+    "max_features": 0.5
+   },
+   "seuil": 0.52,
+   "acc_validation": 0.8223,
+   "acc_plis": [
+    0.8897,
+    0.755
+   ],
+   "auc_validation": 0.7718
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 10,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.31,
+   "acc_validation": 0.8385,
+   "acc_plis": [
+    0.8931,
+    0.7839
+   ],
+   "auc_validation": 0.8001
+  },
+  {
+   "modele": "ExtraTrees",
+   "reglage": {
+    "min_samples_leaf": 10,
+    "max_features": 0.5
+   },
+   "seuil": 0.38,
+   "acc_validation": 0.8385,
+   "acc_plis": [
+    0.8931,
+    0.7839
+   ],
+   "auc_validation": 0.7934
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 1,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.86,
+   "acc_validation": 0.8123,
+   "acc_plis": [
+    0.8897,
+    0.7349
+   ],
+   "auc_validation": 0.7223
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 1,
+    "max_features": 0.5
+   },
+   "seuil": 0.85,
+   "acc_validation": 0.8123,
+   "acc_plis": [
+    0.8897,
+    0.7349
+   ],
+   "auc_validation": 0.7113
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 3,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.61,
+   "acc_validation": 0.8195,
+   "acc_plis": [
+    0.8897,
+    0.7493
+   ],
+   "auc_validation": 0.751
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 3,
+    "max_features": 0.5
+   },
+   "seuil": 0.7,
+   "acc_validation": 0.8169,
+   "acc_plis": [
+    0.8931,
+    0.7406
+   ],
+   "auc_validation": 0.7323
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 5,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.41,
+   "acc_validation": 0.8232,
+   "acc_plis": [
+    0.8828,
+    0.7637
+   ],
+   "auc_validation": 0.7682
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 5,
+    "max_features": 0.5
+   },
+   "seuil": 0.56,
+   "acc_validation": 0.8238,
+   "acc_plis": [
+    0.8897,
+    0.7579
+   ],
+   "auc_validation": 0.7475
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 10,
+    "max_features": "sqrt"
+   },
+   "seuil": 0.39,
+   "acc_validation": 0.835,
+   "acc_plis": [
+    0.9034,
+    0.7666
+   ],
+   "auc_validation": 0.7822
+  },
+  {
+   "modele": "RandomForest",
+   "reglage": {
+    "min_samples_leaf": 10,
+    "max_features": 0.5
+   },
+   "seuil": 0.54,
+   "acc_validation": 0.8301,
+   "acc_plis": [
+    0.8966,
+    0.7637
+   ],
+   "auc_validation": 0.7723
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.03,
+    "max_depth": 2,
+    "l2_regularization": 0.0
+   },
+   "seuil": 0.49,
+   "acc_validation": 0.8177,
+   "acc_plis": [
+    0.8862,
+    0.7493
+   ],
+   "auc_validation": 0.7733
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.03,
+    "max_depth": 2,
+    "l2_regularization": 1.0
+   },
+   "seuil": 0.45,
+   "acc_validation": 0.8215,
+   "acc_plis": [
+    0.8793,
+    0.7637
+   ],
+   "auc_validation": 0.7772
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "l2_regularization": 0.0
+   },
+   "seuil": 0.58,
+   "acc_validation": 0.8175,
+   "acc_plis": [
+    0.8828,
+    0.7522
+   ],
+   "auc_validation": 0.7436
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "l2_regularization": 1.0
+   },
+   "seuil": 0.63,
+   "acc_validation": 0.8157,
+   "acc_plis": [
+    0.8966,
+    0.7349
+   ],
+   "auc_validation": 0.742
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.03,
+    "max_depth": null,
+    "l2_regularization": 0.0
+   },
+   "seuil": 0.83,
+   "acc_validation": 0.8125,
+   "acc_plis": [
+    0.8931,
+    0.732
+   ],
+   "auc_validation": 0.733
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.03,
+    "max_depth": null,
+    "l2_regularization": 1.0
+   },
+   "seuil": 0.86,
+   "acc_validation": 0.8137,
+   "acc_plis": [
+    0.8897,
+    0.7378
+   ],
+   "auc_validation": 0.7301
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "l2_regularization": 0.0
+   },
+   "seuil": 0.73,
+   "acc_validation": 0.812,
+   "acc_plis": [
+    0.8862,
+    0.7378
+   ],
+   "auc_validation": 0.7248
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "l2_regularization": 1.0
+   },
+   "seuil": 0.71,
+   "acc_validation": 0.8123,
+   "acc_plis": [
+    0.8897,
+    0.7349
+   ],
+   "auc_validation": 0.7281
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "l2_regularization": 0.0
+   },
+   "seuil": 0.8,
+   "acc_validation": 0.814,
+   "acc_plis": [
+    0.8759,
+    0.7522
+   ],
+   "auc_validation": 0.7098
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "l2_regularization": 1.0
+   },
+   "seuil": 0.86,
+   "acc_validation": 0.8134,
+   "acc_plis": [
+    0.8862,
+    0.7406
+   ],
+   "auc_validation": 0.7103
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.1,
+    "max_depth": null,
+    "l2_regularization": 0.0
+   },
+   "seuil": 0.95,
+   "acc_validation": 0.8048,
+   "acc_plis": [
+    0.869,
+    0.7406
+   ],
+   "auc_validation": 0.7278
+  },
+  {
+   "modele": "GradientBoosting",
+   "reglage": {
+    "learning_rate": 0.1,
+    "max_depth": null,
+    "l2_regularization": 1.0
+   },
+   "seuil": 0.94,
+   "acc_validation": 0.8105,
+   "acc_plis": [
+    0.8862,
+    0.7349
+   ],
+   "auc_validation": 0.7133
+  }
+ ],
+ "modele_actuel_de_l_application": {
+  "accuracy": 0.811,
+  "auc": 0.8,
+  "modele": "LR, C = 0,144, seuil 0,44"
+ },
+ "secondes": 29
+}

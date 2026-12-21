@@ -153,6 +153,30 @@ Données Git revues (`classic_ml/git_features_v2.py`) : dates de sortie fiables,
 d'Ant 1.7 exclus, commits de masse exclus. Détails : `KIT_MULTI_PROJETS/RETOUR_ENCADRANTE.md`,
 `CONFIRMATION_SOUS_ENSEMBLES.md` et la section « Après relecture » du rapport IEEE. TabPFN : `notebooks/TabPFN_Colab.ipynb`.
 
+## 5 quater. Deuxième relecture : tâches A à D (17/12/2026)
+
+Tout se fait sur les versions de **validation** : la version de test n'est jamais lue (`tests/test_etape6_leakage.py`).
+Règles de choix fixées avant calcul (commit `5a1152a`). Script : `KIT_MULTI_PROJETS/etape6.py` ; tableaux :
+`KIT_MULTI_PROJETS/ETAPE6_VALIDATION.md` et la section « Deuxième relecture » du rapport IEEE.
+
+| Tâche | Ce qui a été fait | Résultat (AP moyenne des plis de validation) |
+|---|---|---|
+| A. Réglage sur plusieurs versions | Deux plis par projet (Ant 1.3–1.4 → 1.5, 1.3–1.5 → 1.6 ; Camel 1.0 → 1.2, 1.0–1.2 → 1.4), entraînement sur toutes les versions antérieures | LR et ET3 au niveau de la fusion (Ant : LR 0,504, fusion 0,486 ; Camel : ET3 0,496, fusion 0,484) |
+| B. Rhazi et al. sur toutes les classes | 20 métriques et version enrichie ; découpage aléatoire (80/20, 9 graines) contre chronologique | Rhazi en dessous de la LR (Ant 0,434 contre 0,504) ; l'aléatoire change peu l'AP mais varie beaucoup d'une graine à l'autre |
+| C. TabPFN (Colab, GPU) et LightGBM, exposant γ | Mêmes entrées et plis que ET3 ; γ dans {0 … 1,5} choisi sur le Popt | Aucun ne dépasse ET3 (TabPFN 0,416 / 0,452) ; gain de γ ≤ 0,030 de Popt |
+| D. Label précédent, activité 30 / 90 jours | Ajoutés un groupe à la fois | Le label précédent aide Camel (+0,04 pour LR3 et la fusion) ; l'activité récente non |
+
+Relancer : `python etape6.py A --project ant` (idem `strict`, `B`, `B2`, `D`, puis `report` et `latex`).
+Sur Colab : `notebooks/Retour_17-12_taches_A-D_Colab.ipynb` (code, relance des parties rapides, tous les tableaux).
+
+**Modèle de l'application.** `KIT_MULTI_PROJETS/app_model/app_model_select.py` choisit le modèle (20 métriques, seules
+utilisables à partir de code collé) et son seuil sur Ant 1.3–1.6 uniquement (deux plis), puis l'évalue une fois sur
+Ant 1.7 : LR équilibrée (C = 0,01, seuil 0,66), **81,8 % d'accuracy, AUC 0,810** (contre 81,1 % et 0,800 pour le modèle
+actuel). Ant 1.7 avait déjà servi : chiffre indicatif. L'application n'a pas encore été basculée sur ce modèle.
+
+**Présentation.** `presentation/PRIORITEST-STAR - Avancement et experimentation.pptx` (19 diapositives, dont la partie
+expérimentation et validation), régénérée par `presentation/build_deck.js`.
+
 ## 6. Plan du dépôt
 
 ```
