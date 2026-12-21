@@ -1,0 +1,72 @@
+{
+ "project": "lucene",
+ "versions": {
+  "2.3.0": {
+   "tag": "releases/lucene/2.3.0",
+   "yatish_java_files": 805,
+   "test_share": 0.282,
+   "no_key": 2,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 1239,
+   "no_ck_toplevel_class": 0,
+   "no_ck_examples": [],
+   "rows_kept": 803,
+   "bug_rate": 0.2441,
+   "git_matched_share": 1.0,
+   "import_edges": 2504,
+   "import_isolated_share": 0.197
+  },
+  "2.9.0": {
+   "tag": "releases/lucene/2.9.0",
+   "yatish_java_files": 1368,
+   "test_share": 0.267,
+   "no_key": 2,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 2253,
+   "no_ck_toplevel_class": 1,
+   "no_ck_examples": [
+    "src/test/org/apache/lucene/search/function/JustCompileSearchSpans.java"
+   ],
+   "rows_kept": 1365,
+   "bug_rate": 0.1993,
+   "git_matched_share": 1.0,
+   "import_edges": 5170,
+   "import_isolated_share": 0.179
+  },
+  "3.0.0": {
+   "tag": "releases/lucene/3.0.0",
+   "yatish_java_files": 1337,
+   "test_share": 0.269,
+   "no_key": 2,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 2221,
+   "no_ck_toplevel_class": 1,
+   "no_ck_examples": [
+    "src/test/org/apache/lucene/search/function/JustCompileSearchSpans.java"
+   ],
+   "rows_kept": 1334,
+   "bug_rate": 0.1154,
+   "git_matched_share": 1.0,
+   "import_edges": 5231,
+   "import_isolated_share": 0.178
+  },
+  "3.1": {
+   "tag": "releases/lucene-solr/3.1",
+   "yatish_java_files": 2803,
+   "test_share": 0.347,
+   "no_key": 2,
+   "dup_key_dropped": 388,
+   "ck_classes_at_tag": 4368,
+   "no_ck_toplevel_class": 2,
+   "no_ck_examples": [
+    "solr/src/java/org/apache/solr/search/DocSetHitCollector.java",
+    "solr/src/solrj/org/apache/solr/client/solrj/beans/Field.java"
+   ],
+   "rows_kept": 2411,
+   "bug_rate": 0.029,
+   "git_matched_share": 1.0,
+   "import_edges": 8800,
+   "import_isolated_share": 0.17
+  }
+ }
+}

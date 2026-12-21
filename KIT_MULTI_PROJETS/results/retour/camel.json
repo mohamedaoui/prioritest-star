@@ -1,0 +1,322 @@
+{
+ "project": "camel",
+ "configs": {
+  "R0": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.1
+    },
+    "epochs": 20,
+    "val_AP": 0.4198
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 5
+    },
+    "RF": {
+     "param": 10
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 54,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  },
+  "P1": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.05,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.0001,
+     "drop": 0.3
+    },
+    "epochs": 20,
+    "val_AP": 0.4229
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 5
+    },
+    "RF": {
+     "param": 3
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 55,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  },
+  "P1+P2": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.05,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.0001,
+     "drop": 0.3
+    },
+    "epochs": 20,
+    "val_AP": 0.4224
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 3
+    },
+    "RF": {
+     "param": 5
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 59,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  },
+  "P1+P2+P3-imp": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.05,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.0001,
+     "drop": 0.3
+    },
+    "epochs": 30,
+    "val_AP": 0.3995
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 3
+    },
+    "RF": {
+     "param": 5
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 56,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  },
+  "P1+P2+P3-cc": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.05,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.3
+    },
+    "epochs": 10,
+    "val_AP": 0.4062
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 5
+    },
+    "RF": {
+     "param": 3
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 56,
+    "G": 5,
+    "IND": 6
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  },
+  "P1+P2+P3-both": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.05,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.0001,
+     "drop": 0.3
+    },
+    "epochs": 20,
+    "val_AP": 0.4423
+   },
+   "tab": {
+    "LR": {
+     "param": 0.003
+    },
+    "ET": {
+     "param": 3
+    },
+    "RF": {
+     "param": 3
+    }
+   },
+   "cols": {
+    "S": 20,
+    "E": 56,
+    "G": 28,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  },
+  "R0+S4": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.1
+    },
+    "epochs": 50,
+    "val_AP": 0.3802,
+    "reglage": "all\u00e9g\u00e9"
+   },
+   "tab": {
+    "LR": {
+     "param": 0.1
+    },
+    "ET": {
+     "param": 5
+    },
+    "RF": {
+     "param": 5
+    }
+   },
+   "cols": {
+    "S": 22,
+    "E": 54,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 3511,
+   "n_train_own": 1819
+  },
+  "R0+Poisson": {
+   "fusion": {
+    "cfg": {
+     "fusion": "adapt",
+     "l1": 0.3,
+     "tau": 0.5,
+     "l2": 0.0,
+     "align": "pondere",
+     "head": "poisson"
+    },
+    "hp": {
+     "lr": 0.003,
+     "wd": 0.001,
+     "drop": 0.1
+    },
+    "epochs": 270,
+    "val_AP": 0.3795,
+    "reglage": "all\u00e9g\u00e9"
+   },
+   "tab": {},
+   "cols": {
+    "S": 20,
+    "E": 54,
+    "G": 23,
+    "IND": 7
+   },
+   "n_train": 1819,
+   "n_train_own": 1819
+  }
+ },
+ "test": {
+  "version": "1.6",
+  "n": 965,
+  "defective": 188,
+  "new": 108,
+  "defective_new": 17
+ },
+ "nouvelles": {
+  "n": 108,
+  "avec_historique_git": 0.907,
+  "vue_evolutive_masquee": 0.093,
+  "commits_depuis_creation_median": 2.0,
+  "age_median_jours": 111.80000000000001
+ },
+ "autospearman": [
+  "dit",
+  "noc",
+  "cbo",
+  "lcom",
+  "ca",
+  "lcom3",
+  "moa",
+  "cam",
+  "cbm",
+  "amc",
+  "avg_cc"
+ ],
+ "seconds": 6272
+}

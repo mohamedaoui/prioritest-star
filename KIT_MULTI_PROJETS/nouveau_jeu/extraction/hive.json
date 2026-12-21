@@ -1,0 +1,68 @@
+{
+ "project": "hive",
+ "versions": {
+  "0.9.0": {
+   "tag": "release-0.9.0",
+   "yatish_java_files": 1326,
+   "test_share": 0.092,
+   "no_key": 0,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 2380,
+   "no_ck_toplevel_class": 12,
+   "no_ck_examples": [
+    "hbase-handler/src/java/org/apache/hadoop/hive/hbase/package-info.java",
+    "metastore/src/java/org/apache/hadoop/hive/metastore/parser/package-info.java",
+    "pdk/src/java/org/apache/hive/pdk/HivePdkUnitTest.java",
+    "pdk/src/java/org/apache/hive/pdk/HivePdkUnitTests.java",
+    "ql/src/java/org/apache/hadoop/hive/ql/exec/Description.java"
+   ],
+   "rows_kept": 1314,
+   "bug_rate": 0.1895,
+   "git_matched_share": 0.949,
+   "import_edges": 5612,
+   "import_isolated_share": 0.148
+  },
+  "0.10.0": {
+   "tag": "release-0.10.0",
+   "yatish_java_files": 1461,
+   "test_share": 0.105,
+   "no_key": 0,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 3548,
+   "no_ck_toplevel_class": 12,
+   "no_ck_examples": [
+    "hbase-handler/src/java/org/apache/hadoop/hive/hbase/package-info.java",
+    "metastore/src/java/org/apache/hadoop/hive/metastore/parser/package-info.java",
+    "pdk/src/java/org/apache/hive/pdk/HivePdkUnitTest.java",
+    "pdk/src/java/org/apache/hive/pdk/HivePdkUnitTests.java",
+    "ql/src/java/org/apache/hadoop/hive/ql/exec/Description.java"
+   ],
+   "rows_kept": 1449,
+   "bug_rate": 0.1208,
+   "git_matched_share": 0.96,
+   "import_edges": 6461,
+   "import_isolated_share": 0.15
+  },
+  "0.12.0": {
+   "tag": "release-0.12.0",
+   "yatish_java_files": 2526,
+   "test_share": 0.171,
+   "no_key": 0,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 5859,
+   "no_ck_toplevel_class": 20,
+   "no_ck_examples": [
+    "common/src/java/org/apache/hive/common/HiveVersionAnnotation.java",
+    "hbase-handler/src/java/org/apache/hadoop/hive/hbase/package-info.java",
+    "hcatalog/src/java/org/apache/hcatalog/package-info.java",
+    "hcatalog/src/java/org/apache/hive/hcatalog/package-info.java",
+    "hcatalog/storage-handlers/hbase/src/java/org/apache/hcatalog/hbase/snapshot/package-info.java"
+   ],
+   "rows_kept": 2506,
+   "bug_rate": 0.083,
+   "git_matched_share": 0.895,
+   "import_edges": 10801,
+   "import_isolated_share": 0.174
+  }
+ }
+}

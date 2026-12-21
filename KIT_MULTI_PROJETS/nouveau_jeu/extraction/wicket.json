@@ -1,0 +1,67 @@
+{
+ "project": "wicket",
+ "versions": {
+  "1.3.0-incubating-beta-1": {
+   "tag": "wicket-1.3.0-incubating-beta-1",
+   "yatish_java_files": 1672,
+   "test_share": 0.286,
+   "no_key": 0,
+   "dup_key_dropped": 11,
+   "ck_classes_at_tag": 2663,
+   "no_ck_toplevel_class": 4,
+   "no_ck_examples": [
+    "jdk-1.5/wicket-auth-roles/src/main/java/org/apache/wicket/authorization/strategies/role/annotations/AuthorizeAction.java",
+    "jdk-1.5/wicket-auth-roles/src/main/java/org/apache/wicket/authorization/strategies/role/annotations/AuthorizeActions.java",
+    "jdk-1.5/wicket-auth-roles/src/main/java/org/apache/wicket/authorization/strategies/role/annotations/AuthorizeInstantiation.java",
+    "jdk-1.5/wicket-spring-annot/src/main/java/org/apache/wicket/spring/injection/annot/SpringBean.java"
+   ],
+   "rows_kept": 1657,
+   "bug_rate": 0.061,
+   "git_matched_share": 0.954,
+   "import_edges": 5454,
+   "import_isolated_share": 0.107
+  },
+  "1.3.0-beta2": {
+   "tag": "wicket-1.3.0-beta2",
+   "yatish_java_files": 1763,
+   "test_share": 0.292,
+   "no_key": 0,
+   "dup_key_dropped": 13,
+   "ck_classes_at_tag": 2826,
+   "no_ck_toplevel_class": 6,
+   "no_ck_examples": [
+    "jdk-1.5/wicket-auth-roles/src/main/java/org/apache/wicket/authorization/strategies/role/annotations/AuthorizeAction.java",
+    "jdk-1.5/wicket-auth-roles/src/main/java/org/apache/wicket/authorization/strategies/role/annotations/AuthorizeActions.java",
+    "jdk-1.5/wicket-auth-roles/src/main/java/org/apache/wicket/authorization/strategies/role/annotations/AuthorizeInstantiation.java",
+    "jdk-1.5/wicket-guice/src/test/java/org/apache/wicket/guice/Blue.java",
+    "jdk-1.5/wicket-guice/src/test/java/org/apache/wicket/guice/Red.java"
+   ],
+   "rows_kept": 1744,
+   "bug_rate": 0.0745,
+   "git_matched_share": 1.0,
+   "import_edges": 5860,
+   "import_isolated_share": 0.105
+  },
+  "1.5.3": {
+   "tag": "wicket-1.5.3",
+   "yatish_java_files": 2578,
+   "test_share": 0.386,
+   "no_key": 9,
+   "dup_key_dropped": 24,
+   "ck_classes_at_tag": 4327,
+   "no_ck_toplevel_class": 8,
+   "no_ck_examples": [
+    "wicket-auth-roles/src/main/java/org/apache/wicket/authroles/authorization/strategies/role/annotations/AuthorizeAction.java",
+    "wicket-auth-roles/src/main/java/org/apache/wicket/authroles/authorization/strategies/role/annotations/AuthorizeActions.java",
+    "wicket-auth-roles/src/main/java/org/apache/wicket/authroles/authorization/strategies/role/annotations/AuthorizeInstantiation.java",
+    "wicket-core/src/main/java/org/apache/wicket/protocol/https/RequireHttps.java",
+    "wicket-devutils/src/main/java/org/apache/wicket/devutils/stateless/StatelessComponent.java"
+   ],
+   "rows_kept": 2537,
+   "bug_rate": 0.0414,
+   "git_matched_share": 0.999,
+   "import_edges": 9067,
+   "import_isolated_share": 0.115
+  }
+ }
+}

@@ -1,0 +1,17 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Architecture de PRIORITEST-STAR. La flèche pointillée indique la perte contrastive InfoNCE, appliquée uniquement pendant l'entraînement.}}{5}{figure.caption.6}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Courbe effort--rappel sur Ant 1.7. $P_{\mathrm {opt}}$ : aire normalisée (1 = oracle, $\approx $0,5 = hasard).}}{21}{figure.caption.20}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Distribution du poids temporel $\alpha $ (gauche) et de l'accord $\cos (z_T,z_S)$ (droite) selon le label, sur Ant 1.7 (moyenne des 10 réseaux).}}{22}{figure.caption.22}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces Page « Prédiction des bugs » : classes d'Ant 1.7 triées par probabilité de bug, indicateurs et répartition des probabilités.}}{31}{figure.caption.32}%
+\contentsline {figure}{\numberline {8.2}{\ignorespaces Tableau de bord, mode clair : la classe très complexe de l'exemple est jugée « RISQUÉE » (65\,\%). Sa taille et le nombre de méthodes appelées (RFC) augmentent le risque.}}{33}{figure.caption.39}%
+\contentsline {figure}{\numberline {8.3}{\ignorespaces Tableau de bord, mode sombre : une petite classe immuable est jugée « PAS RISQUÉE » (probabilité de bug de 4\,\%).}}{34}{figure.caption.40}%
+\contentsline {figure}{\numberline {8.4}{\ignorespaces Import du CSV PROMISE d'Ant 1.7 : les 745 classes sont classées par risque, et la plus risquée (\texttt {\small org.apache.tools.ant.Project}, 81\,\%) est détaillée.}}{35}{figure.caption.41}%
+\addvspace {10\p@ }

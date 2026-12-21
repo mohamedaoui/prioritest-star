@@ -43,6 +43,19 @@ l'ordre d'inspection change, aucun paramètre n'est réglé sur le test.
 | 6.3 — transfert Camel / POI / JEdit (réglages figés depuis Ant) | `python transfer_study.py` | ~5 min | `results/transfer/`, `TRANSFER_RESULTS.md` |
 | 7.3 — analyse du graphe (pourquoi il aide sur Camel) | `python graph_analysis.py` | 15 s | `results/graph_analysis/`, `GRAPH_ANALYSIS.md` |
 | Analyse + application | `python analyse_star.py --project ant` puis `streamlit run app.py` | < 1 min | `results/analysis/` |
+| V1 — corrections (fiche de remarques) | `python corrections_etape1.py` | secondes | `results/corrections_etape1/`, `CORRECTIONS_ETAPE1_TABLES.md` |
+| V2 — Rhazi et al. | `python compare_rhazi.py --project ant` (puis `camel`) ; `python rhazi_full.py --project ant` | ~20 min ; ~2 h 30 | `results/rhazi/`, `RHAZI_RESULTS*.md` |
+| V3a — TCN contre variations | `python tcn_vs_deltas.py --project ant` (puis `camel`) | ~10 min | `results/tcn_vs_deltas/`, `TCN_VS_DELTAS*.md` |
+| V3b — historique Git | `python git_ablation_full.py --project ant` (puis `camel`) | ~15 min | `results/git_ablation/`, `GIT_ABLATION*.md` |
+| V3c — graphe d'imports | `python graph_test.py --project camel` (puis `ant`) | ~10 min | `results/graph_test/`, `GRAPH_TEST*.md` |
+| V4 — fusion adaptative | `python adaptive_fusion.py --project ant` (puis `camel`) | ~40 min | `results/adaptive_fusion/`, `ADAPTIVE_FUSION*.md` |
+| V5 — six projets réservés | `python confirm.py --project <p> --models all` puis `python confirm.py --report` | ~1 h en tout | `results/confirmation/`, `CONFIRMATION*.md` |
+| Relecture — sous-ensembles | `python confirm.py --subsets` | ~5 min | `results/confirmation/summary_subsets.json`, `CONFIRMATION_SOUS_ENSEMBLES.md` |
+| Relecture — pistes P1–P3 | `python classic_ml/git_features_v2.py --repo <dépôt> --project <p>`, puis `python retour_encadrante.py --project <p>` (`--light` pour les projets réservés), `python retour_synthese.py`, `python retour_encadrante.py --report` | ~1 h par projet de développement | `results/retour/`, `RETOUR_ENCADRANTE.md` |
+
+Les variables Git (`data_csv/git/`) et les graphes reconstruits (`data_csv/graph/`) sont versionnés : les études V3b à
+V5 se relancent sans cloner les dépôts Apache. Le protocole de V5 (`PROTOCOLE_CONFIRMATION.md`) a été versionné avant
+tout résultat sur les projets réservés.
 
 Les phases 2, 3 et 6.3 lisent `results/phase1/` (et 6.3 aussi `phase3/`, `phase4/`) : lancer les phases dans l'ordre. Tests : `python -m unittest discover -s tests -v` (34 tests, dont 4 tests anti-fuite).
 

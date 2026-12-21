@@ -1,0 +1,64 @@
+{
+ "project": "groovy",
+ "versions": {
+  "1_6_BETA_1": {
+   "tag": "GROOVY_1_6_BETA_1",
+   "yatish_java_files": 820,
+   "test_share": 0.221,
+   "no_key": 17,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 1373,
+   "no_ck_toplevel_class": 7,
+   "no_ck_examples": [
+    "src/examples/org/codehaus/groovy/grails/compiler/injection/DomainClass.java",
+    "src/main/groovy/beans/Bindable.java",
+    "src/main/groovy/beans/Vetoable.java",
+    "src/main/groovy/lang/Mixin.java",
+    "src/main/org/codehaus/groovy/transform/GroovyASTTransformation.java"
+   ],
+   "rows_kept": 796,
+   "bug_rate": 0.0867,
+   "git_matched_share": 1.0,
+   "import_edges": 1626,
+   "import_isolated_share": 0.244
+  },
+  "1_5_7": {
+   "tag": "GROOVY_1_5_7",
+   "yatish_java_files": 756,
+   "test_share": 0.233,
+   "no_key": 16,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 1195,
+   "no_ck_toplevel_class": 1,
+   "no_ck_examples": [
+    "src/test/org/codehaus/groovy/classgen/ReflectorGeneratorTest.java"
+   ],
+   "rows_kept": 739,
+   "bug_rate": 0.0352,
+   "git_matched_share": 1.0,
+   "import_edges": 1370,
+   "import_isolated_share": 0.263
+  },
+  "1_6_BETA_2": {
+   "tag": "GROOVY_1_6_BETA_2",
+   "yatish_java_files": 883,
+   "test_share": 0.206,
+   "no_key": 17,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 1493,
+   "no_ck_toplevel_class": 16,
+   "no_ck_examples": [
+    "src/examples/org/codehaus/groovy/grails/compiler/injection/DomainClass.java",
+    "src/main/groovy/beans/Bindable.java",
+    "src/main/groovy/beans/Vetoable.java",
+    "src/main/groovy/lang/Category.java",
+    "src/main/groovy/lang/Delegate.java"
+   ],
+   "rows_kept": 850,
+   "bug_rate": 0.0894,
+   "git_matched_share": 1.0,
+   "import_edges": 1745,
+   "import_isolated_share": 0.242
+  }
+ }
+}

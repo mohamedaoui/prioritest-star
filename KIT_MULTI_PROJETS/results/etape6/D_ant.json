@@ -1,0 +1,81 @@
+{
+ "project": "ant",
+ "variants": {
+  "base": {
+   "LR3": {
+    "param": "0.003"
+   },
+   "ET3": {
+    "param": "10"
+   },
+   "LGBM3": {
+    "param": "(15, 40, 100)"
+   },
+   "Fusion": {
+    "epochs": 10,
+    "val_AP": 0.4731
+   }
+  },
+  "+prev_bug": {
+   "LR3": {
+    "param": "0.003"
+   },
+   "ET3": {
+    "param": "10"
+   },
+   "LGBM3": {
+    "param": "(7, 40, 100)"
+   },
+   "Fusion": {
+    "epochs": 10,
+    "val_AP": 0.4528
+   }
+  },
+  "+act30": {
+   "LR3": {
+    "param": "0.003"
+   },
+   "ET3": {
+    "param": "10"
+   },
+   "LGBM3": {
+    "param": "(7, 40, 100)"
+   },
+   "Fusion": {
+    "epochs": 10,
+    "val_AP": 0.499
+   }
+  },
+  "+act90": {
+   "LR3": {
+    "param": "0.003"
+   },
+   "ET3": {
+    "param": "10"
+   },
+   "LGBM3": {
+    "param": "(7, 40, 100)"
+   },
+   "Fusion": {
+    "epochs": 10,
+    "val_AP": 0.4979
+   }
+  },
+  "+all": {
+   "LR3": {
+    "param": "0.003"
+   },
+   "ET3": {
+    "param": "10"
+   },
+   "LGBM3": {
+    "param": "(7, 40, 100)"
+   },
+   "Fusion": {
+    "epochs": 10,
+    "val_AP": 0.4752
+   }
+  }
+ },
+ "seconds": 529
+}

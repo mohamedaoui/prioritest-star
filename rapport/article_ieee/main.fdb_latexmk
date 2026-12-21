@@ -1,0 +1,14 @@
+# Fdb version 4
+["pdflatex"] 1797000408.12154 "main.tex" "main.pdf" "main" 1797000408.32412 2
+  "/etc/texmf/web2c/texmf.cnf" 1796278798 1229 7706eb4027717dda55cce69422de04e0 ""
+  "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
+  "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
+  "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796278798 6830973 ec96d20819b162b09b4bb0e04244a196 ""
+  "IEEEtran.cls" 0 -1 0 ""
+  "main.aux" 1797000408.12107 32 3985256e7290058c681f74d7a3565a19 "pdflatex"
+  "main.tex" 1797000407.97299 42217 b94c6fa54e6c30af06e7d79bdd4da3d6 ""
+  (generated)
+  "main.aux"
+  "main.log"
+  "main.pdf"
+  (rewritten before read)

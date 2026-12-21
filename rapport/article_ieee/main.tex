@@ -68,6 +68,9 @@ pas encore sur la priorisation sous budget. En
 complément, des classifieurs classiques réglés par Optuna prédisent «~bug ou non~» avec 83 à 85\,\% d'accuracy
 (référence : 77\,\%) ; des métriques de processus extraites du dépôt git d'Ant améliorent le classement (AUC 0,825
 sur la version 1.7). Un tableau de bord analyse une classe Java collée par l'utilisateur et explique sa prédiction.
+Enfin, une validation progressive montre que l'historique Git améliore nettement la détection sur Ant et Camel
+($+0{,}04$ à $+0{,}09$ d'AP), mais que, sur six projets réservés évalués selon un protocole fixé à l'avance, aucun
+modèle ne bat de façon fiable la régression logistique.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -542,6 +545,54 @@ Entraînement / validation / test (Ant) & 1.5 / 1.6 / 1.7 \\
 \end{tabular}
 \end{table}
 
+% ------------------------------------------------------------ Validation progressive
+\sect{Validation progressive des améliorations}
+Les améliorations ont ensuite été validées une à une, avec les mêmes classes, le même réglage sur validation et des
+écarts appariés.
+
+\subsect{Rhazi et al.\ et le TCN}
+La méthode de Rhazi et al.~\cite{rhazi2026}, réimplémentée sur nos partitions chronologiques, bat STAR sur Ant (rappel à
+20\,\% des LOC : $+0{,}069$, $p=0{,}037$) mais perd sur Camel (AP : $-0{,}098$, $p=0{,}001$). Avec les mêmes
+classifieurs, ni la représentation du TCN ni de simples variations entre versions n'améliorent significativement le
+rappel sous budget : le TCN n'apporte pas plus que les différences explicites.
+
+\subsect{Historique Git et graphe}
+Variables extraites des dépôts Apache, avant le tag de chaque version : activité, développeurs, défauts antérieurs,
+co-modification. Sur toutes les classes de la version de test, Git améliore l'AP de $+0{,}043$ à $+0{,}074$ sur Ant
+et de $+0{,}050$ à $+0{,}092$ sur Camel ($p\le0{,}01$) ; l'activité porte le gain. Pour le graphe, des descripteurs
+simples (degrés, moyennes des voisins) captent un signal réel sur Camel ($+0{,}069$ d'AP contre aucun graphe, $+0{,}045$
+contre un graphe réordonné à degrés constants), que GraphSAGE ne capte pas.
+
+\subsect{Fusion adaptative et confirmation}
+Une fusion adaptative à trois vues (statique, évolutive, relationnelle), avec masques, contraste supervisé et
+alignement pondéré, ne bat ni les fusions simples ni ExtraTrees avec les mêmes entrées. Le protocole de confirmation
+a été fixé avant d'utiliser six projets réservés (Xalan, Xerces, POI, Synapse, Velocity, Log4j). Le
+tableau~\ref{tab:confirm} résume les hypothèses.
+
+\begin{table}[t]
+\centering
+\caption{Six projets réservés : écart apparié moyen (IC 95\,\% par bootstrap stratifié) et nombre de projets où
+l'écart est positif. ET3 : ExtraTrees sur les trois vues ; LR, ET : 20 métriques.}
+\label{tab:confirm}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccc}
+\toprule
+Comparaison & Écart [IC 95\,\%] & $p$ & $>0$ \\
+\midrule
+ET3 vs LR (AP)        & $-0{,}006$ [$-0{,}029$\,;\,$+0{,}016$] & 0,54 & 3/6 \\
+ET3 vs LR (R@20)      & $+0{,}003$ [$-0{,}013$\,;\,$+0{,}015$] & 0,92 & 3/6 \\
+ET3 vs ET (AP)        & $+0{,}025$ [$+0{,}006$\,;\,$+0{,}044$] & 0,012 & 5/6 \\
+ET3 vs ET (R@20)      & $+0{,}030$ [$+0{,}013$\,;\,$+0{,}041$] & $<0{,}001$ & 3/6 \\
+Fusion vs ET3 (AP)    & $+0{,}012$ [$-0{,}005$\,;\,$+0{,}031$] & 0,17 & 4/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucun modèle ne bat de façon fiable la régression logistique ; l'enrichissement aide ExtraTrees en moyenne, avec de
+fortes différences entre projets (Velocity $+0{,}185$ d'AP, POI $-0{,}070$). Deux versions de test (Xalan 2.7, Log4j
+1.2) ont plus de 90\,\% de classes défectueuses, ce qui rend l'AP peu informative.
+
 % ------------------------------------------------------------ VIII. Discussion
 \sect{Discussion et limites}
 Le protocole est volontairement strict, ce qui révèle ses propres limites. Ant ne compte que 118 classes
@@ -562,14 +613,16 @@ STAR dépasse la régression logistique en détection (AP), dès le TCN seul, sa
 rappel sous budget ; et le tri par densité de risque
 reste le levier le plus fort pour l'effort d'inspection. Les références à base d'arbres restent des concurrents à
 toujours inclure. En classification binaire, aucun modèle ne dépasse nettement 85\,\% d'accuracy avec les métriques
-de code ; les métriques de processus git sont la seule source qui améliore encore le classement. Le tableau de bord
+de code ; les métriques de processus git sont la seule source qui améliore encore le classement. La validation sur
+six projets réservés tempère ces gains : la régression logistique triée par densité de risque reste la référence
+la plus stable, et l'apport de l'historique Git dépend du projet. Le tableau de bord
 rend le modèle utilisable sur n'importe quelle classe Java, avec une explication de chaque prédiction.
 
 % ------------------------------------------------------------ X. Travaux futurs
 \sect{Travaux futurs}
 \subsect{Réglage par projet}
-Terminer le réglage interne sur POI pour vérifier si l'effondrement observé vient des réglages d'Ant, puis classer tous
-les modèles par la méthode de Scott-Knott.
+Comprendre pourquoi l'enrichissement aide sur Velocity et nuit sur POI, exécuter la comparaison avec TabPFN, puis
+évaluer CodeBERT ; exiger un écart significatif dans la règle de choix du modèle final.
 
 \subsect{Données et domaine}
 Tirer parti des données d'autres projets par adaptation de domaine, et étudier les classes nouvelles à partir de
@@ -577,7 +630,7 @@ l'archive PROMISE complète.
 
 \subsect{Métriques de processus}
 Les métriques de changement (modifications, auteurs)~\cite{moser2008} sont désormais extraites pour Ant et aident
-les classifieurs classiques. Il reste à les extraire pour Camel et POI, à les donner en entrée de STAR, et à
+les classifieurs classiques. Elles sont aussi extraites pour Camel et les six projets réservés ; il reste à
 analyser des projets entiers dans le tableau de bord, afin de calculer le couplage entrant et l'héritage au lieu de
 les estimer.
 

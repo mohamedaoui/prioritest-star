@@ -1,0 +1,22 @@
+{
+ "project": "camel",
+ "models": {
+  "Rhazi20": {
+   "N": 71,
+   "epochs": 5,
+   "D": 64,
+   "val_AP_mean": 0.3681
+  },
+  "RhaziEnr": {
+   "N": 41,
+   "epochs": 5,
+   "D": 16,
+   "val_AP_mean": 0.4312
+  }
+ },
+ "inputs": {
+  "Rhazi20": 20,
+  "RhaziEnr": 57
+ },
+ "seconds": 2391
+}

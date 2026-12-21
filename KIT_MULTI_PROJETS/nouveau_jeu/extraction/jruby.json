@@ -1,0 +1,86 @@
+{
+ "project": "jruby",
+ "versions": {
+  "1.1": {
+   "tag": "1.1",
+   "yatish_java_files": 730,
+   "test_share": 0.127,
+   "no_key": 0,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 1447,
+   "no_ck_toplevel_class": 2,
+   "no_ck_examples": [
+    "src/org/jruby/anno/JRubyMethod.java",
+    "src/org/jruby/anno/RDoc.java"
+   ],
+   "rows_kept": 728,
+   "bug_rate": 0.1195,
+   "git_matched_share": 1.0,
+   "import_edges": 3554,
+   "import_isolated_share": 0.18
+  },
+  "1.4.0": {
+   "tag": "1.4.0",
+   "yatish_java_files": 976,
+   "test_share": 0.094,
+   "no_key": 44,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 2110,
+   "no_ck_toplevel_class": 5,
+   "no_ck_examples": [
+    "src/org/jruby/anno/Coercion.java",
+    "src/org/jruby/anno/JRubyClass.java",
+    "src/org/jruby/anno/JRubyConstant.java",
+    "src/org/jruby/anno/JRubyMethod.java",
+    "src/org/jruby/anno/JRubyModule.java"
+   ],
+   "rows_kept": 927,
+   "bug_rate": 0.1942,
+   "git_matched_share": 1.0,
+   "import_edges": 5568,
+   "import_isolated_share": 0.092
+  },
+  "1.5.0": {
+   "tag": "1.5.0",
+   "yatish_java_files": 1128,
+   "test_share": 0.093,
+   "no_key": 51,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 2361,
+   "no_ck_toplevel_class": 6,
+   "no_ck_examples": [
+    "src/org/jruby/anno/Coercion.java",
+    "src/org/jruby/anno/JRubyClass.java",
+    "src/org/jruby/anno/JRubyConstant.java",
+    "src/org/jruby/anno/JRubyMethod.java",
+    "src/org/jruby/anno/JRubyModule.java"
+   ],
+   "rows_kept": 1071,
+   "bug_rate": 0.0738,
+   "git_matched_share": 1.0,
+   "import_edges": 6279,
+   "import_isolated_share": 0.093
+  },
+  "1.7.0.preview1": {
+   "tag": "1.7.0.preview1",
+   "yatish_java_files": 1552,
+   "test_share": 0.073,
+   "no_key": 64,
+   "dup_key_dropped": 0,
+   "ck_classes_at_tag": 3747,
+   "no_ck_toplevel_class": 7,
+   "no_ck_examples": [
+    "src/org/jruby/anno/Coercion.java",
+    "src/org/jruby/anno/JRubyClass.java",
+    "src/org/jruby/anno/JRubyConstant.java",
+    "src/org/jruby/anno/JRubyMethod.java",
+    "src/org/jruby/anno/JRubyModule.java"
+   ],
+   "rows_kept": 1481,
+   "bug_rate": 0.0554,
+   "git_matched_share": 0.972,
+   "import_edges": 9049,
+   "import_isolated_share": 0.117
+  }
+ }
+}
