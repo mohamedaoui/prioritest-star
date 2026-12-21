@@ -61,7 +61,7 @@ contrastive InfoNCE. Sur PROMISE, avec un protocole chronologique, un réglage �
 appariés, STAR fait jeu égal avec une régression logistique sur Ant et la dépasse en précision moyenne (AP) sur Camel
 ($+0{,}056$ à $+0{,}091$), sans gain au rappel sous budget. Suivant les remarques de l'encadrante, les améliorations
 ont ensuite été validées une à une. (1) Les tableaux ont été corrigés. (2) La méthode de Rhazi et al., reproduite sur
-nos partitions, est meilleure sur Ant et moins bonne sur Camel. (3) Le TCN n'apporte pas plus que de simples
+nos fenêtres strictes, est meilleure sur Ant et moins bonne sur Camel ; sur toutes les classes, elle fait moins bien que la LR. (3) Le TCN n'apporte pas plus que de simples
 variations entre versions ; l'historique Git, surtout l'activité de modification, améliore nettement la détection sur
 toutes les classes ($+0{,}04$ à $+0{,}09$ d'AP, $p\le0{,}01$) ; pour le graphe, des descripteurs simples valent mieux
 que GraphSAGE. (4) Une fusion adaptative à trois vues avec contraste supervisé n'apporte aucun gain mesurable. (5) Sur
@@ -70,7 +70,11 @@ logistique, mais l'enrichissement améliore ExtraTrees en moyenne ($+0{,}025$ d'
 ligne de code reste le levier le plus fort : 2,5 fois plus de défauts trouvés à budget égal. Après relecture, trois
 pistes d'information (normalisation par version, classes nouvelles, co-modification) ont été testées : elles aident
 sur Camel mais ni sur Ant ni sur les projets réservés, et un simple tri par taille croissante trouve autant de défauts
-sous budget. Un tableau de bord rend ces modèles utilisables et explique chaque prédiction.
+sous budget. Une deuxième relecture a réglé tous les modèles sur deux versions de validation, sans jamais lire les
+versions de test : la LR et ExtraTrees restent au niveau de la fusion ; sur toutes les classes et à entrées égales, la
+méthode de Rhazi et al.\ fait moins bien que la LR, même avec le découpage aléatoire de l'article ; TabPFN et LightGBM
+n'apportent rien ; seul le label de la version précédente aide, sur Camel. Un tableau de bord rend ces modèles
+utilisables et explique chaque prédiction.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -979,7 +983,7 @@ levier principal est l'ordre d'inspection par densité de risque, et une régres
 les métriques et l'activité Git suffit.
 
 
-\sect{Deuxième relecture : validation sur plusieurs versions et comparaison avec Rhazi et al.}
+\sect{Deuxième relecture : validation sur plusieurs versions et comparaison avec Rhazi et al.}\label{sec:e6}
 La deuxième relecture demande quatre tâches avant de figer la configuration finale. Tout se fait sur les versions de
 validation : la table est construite sans la version de test, dont le fichier n'est jamais ouvert, et un test
 automatique le vérifie (\code{etape6.py}, \code{tests/test\_etape6\_leakage.py}). Les règles de choix ont été fixées
@@ -995,8 +999,8 @@ Ant~1.5 est beaucoup plus difficile que le pli 1.6 (AP de 0,26 à 0,40 contre 0,
 seule version s'appuyait sur le pli le plus facile. Les réglages de LR3, ET3 et LGBM3 ne changent pas ; ceux de LR20
 (Ant) et de la fusion changent, et la fusion réglée sur deux plis gagne un peu en moyenne (Ant 0,486 contre 0,468 ;
 Camel 0,484 contre 0,476). Pour les fenêtres strictes (tableau~\ref{tab:e6S}), entraîner sur toutes les versions
-antérieures au lieu de la seule fenêtre précédente ne fait pas mieux sur Ant~1.6 (LR 0,715 contre 0,727 ; ET 0,691
-contre 0,700).
+antérieures au lieu de la seule fenêtre précédente ne fait pas mieux sur Ant~1.6, les deux entraînements étant comparés
+sur ce même pli (LR 0,715 contre 0,727 ; ET 0,691 contre 0,700).
 
 \textit{Conclusion.} Le réglage multi-versions rend les choix plus robustes mais ne change pas le classement : la LR
 et ET3 restent au niveau de la fusion (Ant : LR20 0,504, fusion 0,486 ; Camel : ET3 0,496, LR3 0,494, fusion 0,484).
@@ -1035,13 +1039,13 @@ sa valeur figée devra être choisie sur les deux projets à la fois.
 Deux nouvelles informations sont ajoutées à la vue évolutive, un groupe à la fois (tableau~\ref{tab:e6D}) : le label de
 la classe dans la version précédente, connu à la date de prédiction, et l'activité dans les 30 et 90 jours avant la
 sortie (commits et lignes modifiées, \code{classic\_ml/recent\_activity.py}). Le label précédent améliore nettement
-Camel (AP $+0{,}040$ pour LR3, $+0{,}030$ pour ET3, $+0{,}038$ pour la fusion, avec R@20 et Popt aussi en hausse) et ne
-change presque rien sur Ant. L'activité récente donne des effets faibles et de signe variable (fusion sur Ant
+Camel (AP $+0{,}040$ pour LR3, $+0{,}030$ pour ET3, $+0{,}038$ pour la fusion, avec R@20 et Popt aussi en hausse). Sur Ant,
+il ne change presque rien pour LR3 et ET3 ($+0{,}001$), mais il fait perdre la fusion ($-0{,}028$). L'activité récente donne des effets faibles et de signe variable (fusion sur Ant
 $+0{,}027$, mais ET3 $-0{,}026$). Les trois ajouts ensemble ne font pas mieux que le label seul sur Camel et dégradent
 ET3 et LightGBM sur Ant.
 
-\textit{Conclusion.} Le label de la version précédente est le seul ajout utile de façon nette (sur Camel, sans perte sur
-Ant) ; l'activité récente n'est pas retenue.
+\textit{Conclusion.} Le label de la version précédente est le seul ajout utile de façon nette : il aide sur Camel, et
+sur Ant il est sans perte pour LR3 et ET3 seulement, la fusion perdant 0,028. L'activité récente n'est pas retenue.
 
 \input{tab_etape6}
 
@@ -1227,8 +1231,11 @@ son apport dépend du projet et de la stabilité de son rythme de développement
 
 \subsect{Validité interne}
 Tous les choix sont faits sur la validation, et quatre tests automatiques vérifient que les scripts de recherche
-n'ouvrent jamais la version de test. Les variables Git sont datées avant chaque tag. Une seule version de validation par
-projet rend toutefois le réglage fragile, comme le montre l'écart de la fusion adaptative entre validation et test.
+n'ouvrent jamais la version de test. Les variables Git sont datées avant chaque tag. Avant la deuxième relecture, une seule version de
+validation par projet rendait le réglage fragile, comme le montre l'écart de la fusion adaptative entre validation et
+test ; depuis, les réglages sont choisis sur deux versions de validation par projet (section~\ref{sec:e6}), et un test
+automatique vérifie qu'aucun pli ne contient la version de test. Les valeurs de validation rapportées restent
+optimistes, puisqu'elles sont mesurées au réglage choisi sur ces mêmes plis.
 Les défauts antérieurs sont repérés par mots-clés, sans lien avec le gestionnaire de tickets.
 
 \subsect{Validité externe}
@@ -1247,7 +1254,9 @@ mélange les versions : le test temporel est la mesure réaliste.
 PRIORITEST-STAR a commencé par un modèle à deux vues, STAR, et s'est poursuivi par une validation progressive
 demandée par l'encadrante. Les réponses aux questions de recherche sont nettes. \textbf{QR1} : STAR fait jeu égal avec
 la régression logistique sur Ant et la dépasse en détection sur Camel, sans gain sous budget. \textbf{QR2} : la méthode
-de Rhazi et al.\ est meilleure sur Ant et moins bonne sur Camel. \textbf{QR3} : le TCN n'apporte pas plus que de simples
+de Rhazi et al.\ est meilleure sur Ant et moins bonne sur Camel sur les fenêtres strictes ; sur toutes les classes,
+avec les mêmes plis, elle fait moins bien que la LR sur les deux projets, y compris avec le découpage aléatoire de
+l'article. \textbf{QR3} : le TCN n'apporte pas plus que de simples
 variations ; l'historique Git améliore nettement la détection ; le graphe porte un signal sur Camel, capté par des
 descripteurs simples et non par GraphSAGE. \textbf{QR4} : la fusion adaptative et le contraste supervisé n'ont pas
 d'effet mesurable. \textbf{QR5} : sur six projets réservés, aucun modèle ne bat de façon fiable la régression
@@ -1255,7 +1264,9 @@ logistique, et l'enrichissement aide ExtraTrees en moyenne (sans POI : $+0{,}045
 projets). Après relecture, la normalisation par version, les variables des classes nouvelles et le graphe de
 co-modification aident sur Camel mais pas sur Ant ni, en moyenne, sur les projets réservés ; la règle fixée à l'avance
 garde donc les entrées des étapes 4--5, et un tri par taille croissante (ManualUp) trouve autant de défauts sous
-budget que les meilleurs modèles. Pour un usage réel, nous recommandons la régression
+budget que les meilleurs modèles. La deuxième relecture (réglage sur deux versions de validation) confirme ce
+classement : TabPFN et LightGBM ne dépassent pas ExtraTrees, et seul le label de la version précédente aide, sur Camel.
+Pour un usage réel, nous recommandons la régression
 logistique triée par densité de risque, complétée par ExtraTrees sur les trois vues quand l'historique Git est
 disponible. Le tableau de bord rend ces modèles utilisables sur n'importe quelle classe Java, avec une explication de
 chaque prédiction.
@@ -1263,12 +1274,12 @@ chaque prédiction.
 % ------------------------------------------------------------ Travaux futurs
 \sect{Travaux futurs}
 \begin{itemize}
-  \item Exécuter TabPFN sur Colab (notebook et entrées prêts), puis évaluer CodeBERT, comme convenu.
-  \item Régler sur plusieurs versions de validation, pour que le choix ne dépende pas d'une seule version (Ant et Camel se
-        contredisent sur les pistes de la relecture).
-  \item Comprendre pourquoi l'enrichissement aide sur Velocity et nuit sur POI, et stabiliser la fusion adaptative.
-  \item Exiger un écart significatif dans la règle de choix du modèle final, et régler sur plusieurs versions de
-        validation.
+  \item Figer la configuration finale (LR et ExtraTrees, un seul $\gamma$), puis la confirmer sur un jeu de données
+        jamais vu (Yatish et al., Herbold et al.), la liste des projets étant fixée avant tout résultat.
+  \item Tester si le changement de distribution des variables Git, mesuré sans label, prévoit quand l'enrichissement
+        aide (Velocity) ou nuit (POI).
+  \item Évaluer CodeBERT, comme convenu.
+  \item Exiger un écart significatif dans la règle de choix du modèle final.
   \item Relier les commits correctifs aux tickets (Bugzilla, JIRA) pour fiabiliser les défauts antérieurs.
   \item Analyser des projets entiers dans le tableau de bord, afin de calculer le couplage entrant et l'héritage au lieu
         de les estimer.

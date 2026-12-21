@@ -618,14 +618,19 @@ def latex(projects=('ant', 'camel'), dest=ROOT.parent / 'rapport' / 'rapport_iee
     L += [r'\bottomrule\end{tabular}\end{table*}', '']
     # strict
     L += [r'\begin{table}[!t]\centering\caption{Tâche A, fenêtres strictes : entraînement sur la seule fenêtre précédente ou sur '
-          r'toutes les versions antérieures (20 métriques + variations, moyenne des plis).}\label{tab:e6S}',
+          r'toutes les versions antérieures (20 métriques + variations), comparés sur le même pli : Ant 1.6 (sur Camel, seul l’entraînement sur toutes les versions antérieures existe).}\label{tab:e6S}',
           r'\begin{tabular}{llcccc}\toprule Projet & Modèle & Entraînement & AP & R@20 & Popt \\ \midrule']
     for p in projects:
         Sj, _ = _load('S', p)
-        for k, r in (Sj or {}).get('models', {}).items():
-            m, plan = k.split('|'); mt = r['metrics']['mean']
+        mods = (Sj or {}).get('models', {})
+        common = None                                    # même pli pour les deux entraînements quand « une version » existe
+        if 'LR|one_release' in mods:
+            common = [v for v in mods['LR|one_release']['metrics'] if v != 'mean']
+        for k, r in mods.items():
+            m, plan = k.split('|'); fv = common or [v for v in r['metrics'] if v != 'mean']
+            mt = {q: float(np.mean([r['metrics'][v][q] for v in fv])) for q in ('AP', 'R@20', 'Popt')}
             pl = 'toutes ant.' if plan == 'all_earlier' else 'une version'
-            L.append(f"{p.capitalize()} & {m} & {pl} ({', '.join(v for v in r['metrics'] if v != 'mean')}) & {f3(mt['AP'])} & {f3(mt['R@20'])} & {f3(mt['Popt'])} \\\\")
+            L.append(f"{p.capitalize()} & {m} & {pl} ({', '.join(fv)}) & {f3(mt['AP'])} & {f3(mt['R@20'])} & {f3(mt['Popt'])} \\\\")
     L += [r'\bottomrule\end{tabular}\end{table}', '']
     # B
     L += [r'\begin{table}[!t]\centering\caption{Tâche B : Rhazi et al. sur toutes les classes, mêmes plis que la tâche A (moyennes des plis).}\label{tab:e6B}',
@@ -660,7 +665,7 @@ def latex(projects=('ant', 'camel'), dest=ROOT.parent / 'rapport' / 'rapport_iee
     L += [r'\bottomrule\end{tabular}\end{table}', '']
     # C
     G = {p: gamma_grid(p, models) for p in projects}
-    L += [r'\begin{table}[!t]\centering\caption{Tâche C : exposant $\gamma$ de l\'ordre $p/\mathrm{LOC}^\gamma$, choisi sur le Popt moyen des plis. '
+    L += [r'\begin{table}[!t]\centering\caption{Tâche C : exposant $\gamma$ de l’ordre $p/\mathrm{LOC}^\gamma$, choisi sur le Popt moyen des plis. '
           r'Popt à $\gamma=1$ puis au $\gamma$ choisi.}\label{tab:e6C}',
           r'\begin{tabular}{l' + 'ccc' * len(projects) + '}\\toprule',
           ' & ' + ' & '.join(rf'\multicolumn{{3}}{{c}}{{{p.capitalize()}}}' for p in projects) + r' \\',
